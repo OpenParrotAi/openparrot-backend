@@ -1,0 +1,21 @@
+{
+  "id": "public-deterministic-skill-setup",
+  "description": "Seed the deterministic provider, agent, and selected skill through Connect.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 40,
+  "serialGroup": "settings-writes",
+  "tags": [
+    "deterministic-skill",
+    "public",
+    "setup"
+  ],
+  "covers": [
+    "Connect:POST /api/auth/login",
+    "Connect:PUT /api/admin/settings/providers/{provider}",
+    "Connect:POST /api/skills",
+    "Connect:PUT /api/agents/{agentId}",
+    "Connect:PUT /api/agents/{agentId}/markdown",
+    "Connect:POST /api/auth/logout"
+  ]
+}

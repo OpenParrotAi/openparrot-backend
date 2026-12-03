@@ -1,0 +1,23 @@
+@OpenParrot.Route_HostAddress = http://localhost:5092
+
+GET {{OpenParrot.Route_HostAddress}}/healthz
+
+###
+
+POST {{OpenParrot.Route_HostAddress}}/api/route
+Content-Type: application/json
+
+{
+	"agentId": "jarvis",
+	"userId": "user-1",
+	"message": "Morning briefing please",
+	"channel": "Cli",
+	"requestedAt": "2026-03-30T00:00:00Z"
+}
+
+###
+
+# Retired internal contract: authorized calls return 409 route_dequeue_retired.
+GET {{OpenParrot.Route_HostAddress}}/api/route/jarvis/next
+
+###

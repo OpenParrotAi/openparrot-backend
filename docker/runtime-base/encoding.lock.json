@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "go_version": "go1.26.10",
+  "go_archive_url": "https://dl.google.com/go/go1.26.10.linux-amd64.tar.gz",
+  "go_archive_bytes": 66936659,
+  "go_archive_sha256": "ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5",
+  "module": "github.com/klauspost/compress",
+  "module_version": "v1.20.3",
+  "gzip_level": 6,
+  "gzip_mtime": 0,
+  "encoded_layers": [6, 7],
+  "layer_count": 8,
+  "encoder_linux_amd64_sha256": "1b303531eb84ab03d11b71e1d8e9be4c0ca3e6047ef95500b3f946dceaf15eeb"
+}

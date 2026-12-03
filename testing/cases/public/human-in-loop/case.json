@@ -1,0 +1,21 @@
+{
+  "id": "public-durable-human-in-loop",
+  "description": "Suspend durable questions, then answer, dismiss, or cancel them through Connect.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 80,
+  "serialGroup": "route-writes",
+  "tags": [
+    "human-in-loop",
+    "public"
+  ],
+  "covers": [
+    "Connect:GET /api/questions/pending",
+    "Connect:POST /api/channels/{channelKind}/questions/{questionId}/answer",
+    "Connect:POST /api/channels/{channelKind}/questions/{questionId}/dismiss",
+    "Connect:POST /api/channels/{channelKind}/questions/{questionId}/cancel-run",
+    "Connect:GET /api/agents/{agentId}/runs",
+    "Connect:GET /api/runs/{runId}",
+    "Connect:GET /api/runs/{runId}/steps"
+  ]
+}

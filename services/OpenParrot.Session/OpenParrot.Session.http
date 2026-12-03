@@ -1,0 +1,22 @@
+@OpenParrot.Session_HostAddress = http://localhost:5093
+
+GET {{OpenParrot.Session_HostAddress}}/healthz
+
+###
+
+POST {{OpenParrot.Session_HostAddress}}/api/sessions/jarvis/messages
+Content-Type: application/json
+
+{
+	"messageId": "",
+	"userId": "user-1",
+	"content": "Morning briefing please",
+	"channel": "Cli",
+	"timestamp": "2026-03-30T00:00:00Z"
+}
+
+###
+
+GET {{OpenParrot.Session_HostAddress}}/api/sessions/jarvis/messages
+
+###

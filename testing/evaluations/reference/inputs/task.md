@@ -1,0 +1,1 @@
+Use the configured user memory to identify the reference customer and its verification number. Create `task-result.md` in the user's workspace with both values, then return both explicitly in the task result.

@@ -1,0 +1,22 @@
+{
+  "id": "public-bearer-admin-auth-user-crud",
+  "description": "Admin bearer authentication supports user creation, automatic personal-vault provisioning, and deletion.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 30,
+  "serialGroup": "identity-writes",
+  "tags": [
+    "auth",
+    "public",
+    "smoke",
+    "users"
+  ],
+  "covers": [
+    "Connect:POST /api/auth/login",
+    "Connect:POST /api/auth/logout",
+    "Connect:GET /api/admin/users",
+    "Connect:POST /api/admin/users",
+    "Connect:GET /api/users/{userId}/vaults",
+    "Connect:DELETE /api/admin/users/{userId}"
+  ]
+}

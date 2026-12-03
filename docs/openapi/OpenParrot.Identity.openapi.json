@@ -1,0 +1,1544 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OpenParrot.Identity",
+    "description": "Authentication, user management, and session lifecycle for the OpenParrot platform. All `/api/identity/users/...` and `/api/identity/auth/sessions` routes require a Bearer JWT issued by `POST /api/identity/auth/login`. `/api/identity/internal/token` is the inter-service mTLS-gated token issuer.\n\nThis document describes the HTTP API of the **OpenParrot.Identity** service. Of its 31 operations, 5 are public, 4 are internal service routes (tagged `x-internal`).",
+    "contact": {
+      "name": "OpenParrot",
+      "url": "https://openparrot.local"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/api/identity/internal/access-token-introspection": {
+      "post": {
+        "tags": [
+          "internal",
+          "security"
+        ],
+        "summary": "Confirm current access-token account state",
+        "description": "Connect-only, fail-closed live account/security-version and JTI revocation check.\n\n**Required OpenParrot scopes:** `identity:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "IntrospectAccessTokenState",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessTokenIntrospectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/identity/users/{userId}/access-token-revocations": {
+      "post": {
+        "tags": [
+          "users",
+          "sessions",
+          "security"
+        ],
+        "summary": "Emergency-revoke one access token",
+        "description": "Validates the supplied token, records its JTI until expiry, and leaves the user's other access tokens active.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "RevokeUserAccessToken",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessTokenRevocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/internal/audit-outbox/health": {
+      "get": {
+        "tags": [
+          "audit",
+          "health"
+        ],
+        "summary": "Report durable security-audit delivery health",
+        "description": "**Required OpenParrot scopes:** `identity:read`.",
+        "operationId": "GetIdentityAuditOutboxHealth",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:read"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness probe",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/identity/internal/token": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Issue an internal service token",
+        "description": "Service-to-service token issuer. Caller identity is derived exclusively from a validated, known mTLS client certificate. The request selects only a known destination audience; the returned JWT carries the caller's configured scopes.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "IssueInternalServiceToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InternalServiceTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServiceTokenResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-internal": true
+      }
+    },
+    "/api/identity/internal/token-exchange": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Exchange a user token for an audience-bound delegated token",
+        "description": "Internal mTLS-only OBO exchange. Identity derives the service caller, user subject, and role from validated credentials and intersects requested capabilities with the caller allowlist.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "ExchangeInternalDelegatedToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InternalTokenExchangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-internal": true
+      }
+    },
+    "/api/identity/auth/account": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Request irreversible deletion of the current user's account",
+        "description": "Disables the account and revokes all sessions immediately. Cleanup starts after 14 days unless an administrator starts it earlier.\n\n**Required OpenParrot scopes:** `identity:sessions:write`.",
+        "operationId": "DeleteOwnAccount",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserErasureJobResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:sessions:write"
+        ]
+      }
+    },
+    "/api/identity/auth/sessions": {
+      "get": {
+        "tags": [
+          "auth",
+          "sessions"
+        ],
+        "summary": "List the current user's active sessions",
+        "description": "Returns the sessions belonging to the calling user. Pass `?includeRevoked=true` to also see revoked sessions.\n\n**Required OpenParrot scopes:** `identity:sessions:read`.",
+        "operationId": "ListOwnSessions",
+        "parameters": [
+          {
+            "name": "includeRevoked",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:sessions:read"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "auth",
+          "sessions"
+        ],
+        "summary": "Revoke all of the current user's sessions",
+        "description": "Logs the caller out of every device. The current request's session is also revoked.\n\n**Required OpenParrot scopes:** `identity:sessions:write`.",
+        "operationId": "RevokeAllOwnSessions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:sessions:write"
+        ]
+      }
+    },
+    "/api/identity/auth/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "auth",
+          "sessions"
+        ],
+        "summary": "Revoke one of the current user's sessions",
+        "description": "Revokes a specific session belonging to the caller. Idempotent: returns 404 if the session is unknown.\n\n**Required OpenParrot scopes:** `identity:sessions:write`.",
+        "operationId": "RevokeOwnSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:sessions:write"
+        ]
+      }
+    },
+    "/api/identity/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Email/password login",
+        "description": "Validates credentials and issues an access token + refresh token pair. The access token is a short-lived JWT; the refresh token is opaque and tied to a session family.",
+        "operationId": "Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "413": {
+            "description": "Content Too Large"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/identity/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Refresh access token",
+        "description": "Exchanges a refresh token for a new access/refresh pair. Returns 401 on invalid or replay-detected tokens (replay triggers full session family revocation).",
+        "operationId": "RefreshToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/identity/auth/logout": {
+      "post": {
+        "tags": [
+          "auth",
+          "sessions"
+        ],
+        "summary": "Revoke the session owning a refresh token",
+        "description": "Possession-authorized logout. Unknown or already-revoked tokens return the same empty response.",
+        "operationId": "LogoutByRefreshToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/identity/auth/password-reset": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Redeem a password-reset token",
+        "description": "Consumes a single-use password-reset token (issued by `POST /api/identity/auth/password-reset-requests`) and sets the new password.",
+        "operationId": "RedeemPasswordReset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRedeemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "413": {
+            "description": "Content Too Large"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/identity/auth/password-reset-requests": {
+      "post": {
+        "tags": [
+          "auth",
+          "password-reset"
+        ],
+        "summary": "Issue a password-reset token for an email",
+        "description": "Admin/operator-only endpoint: triggers the password-reset flow for an arbitrary email and returns the issued token metadata.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "RequestPasswordResetByEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetIssueResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "413": {
+            "description": "Content Too Large"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/users/{userId}/avatar": {
+      "get": {
+        "tags": [
+          "users",
+          "avatar"
+        ],
+        "summary": "Get a user's avatar (100x100 PNG/JPEG/GIF)",
+        "description": "Returns the raw avatar bytes. Avatars are server-side cropped and resized to 100x100 on upload.\n\n**Required OpenParrot scopes:** `identity:read`.",
+        "operationId": "GetUserAvatar",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:read"
+        ]
+      },
+      "put": {
+        "tags": [
+          "users",
+          "avatar"
+        ],
+        "summary": "Upload/replace a user's avatar",
+        "description": "multipart/form-data. Form parts: `avatar` (the image file, <=8 MB), optional `cropX`/`cropY`/`cropSize` integers for square cropping before resize. Server resizes the result to 100x100. Animated uploads use only the first frame; GIF inputs are stored as PNG.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "UpsertUserAvatar",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "users",
+          "avatar"
+        ],
+        "summary": "Delete a user's avatar",
+        "description": "Returns 204 on success, 404 if the user had no avatar.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "DeleteUserAvatar",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/users": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "List all users",
+        "description": "Admin-only. Returns every user record including disabled and locked accounts.\n\n**Required OpenParrot scopes:** `identity:read`.",
+        "operationId": "ListUsers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Create a user",
+        "description": "Admin-only. Returns 409 on duplicate email, 400 on validation failure.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "CreateUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/users/{userId}": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get a user by id",
+        "description": "Admin-only. Returns 404 if no user with the given id exists.\n\n**Required OpenParrot scopes:** `identity:read`.",
+        "operationId": "GetUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:read"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Partially update a user",
+        "description": "Admin-only PATCH. Returns 404 if not found, 409 on conflict, 400 on validation failure.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "UpdateUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Start durable user erasure",
+        "description": "Disables the account immediately and returns 202 with an idempotent erasure-job status resource.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "DeleteUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/user-erasure/{jobId}": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get user-erasure status",
+        "description": "Returns the durable state, retry count, deadline, and SLA status for an erasure request.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "GetUserErasureJob",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/internal/user-lifecycle/{userId}": {
+      "get": {
+        "tags": [
+          "internal",
+          "security"
+        ],
+        "summary": "Check whether background work may run for a subject",
+        "description": "**Required OpenParrot scopes:** `user-lifecycle:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetInternalUserLifecycle",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "user-lifecycle:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "user-lifecycle:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/identity/users/{userId}/password": {
+      "post": {
+        "tags": [
+          "users",
+          "password"
+        ],
+        "summary": "Admin-set a user's password",
+        "description": "Admin-only. Bypasses the old-password check and revokes the user's refresh sessions.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "ChangeUserPassword",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/users/{userId}/password-resets": {
+      "post": {
+        "tags": [
+          "users",
+          "password-reset"
+        ],
+        "summary": "Issue a password-reset token for a specific user",
+        "description": "Admin-only. The token is returned in the response (and may be dispatched via the Connect service's outbound email queue when email is configured).\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "IssueUserPasswordReset",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetIssueRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/users/{userId}/sessions": {
+      "get": {
+        "tags": [
+          "users",
+          "sessions"
+        ],
+        "summary": "List sessions for a user (admin)",
+        "description": "Admin-only. Returns all sessions for the given user id. Pass `?includeRevoked=true` to include revoked sessions.\n\n**Required OpenParrot scopes:** `identity:read`.",
+        "operationId": "ListUserSessions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeRevoked",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:read"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "users",
+          "sessions"
+        ],
+        "summary": "Revoke all sessions for a user (admin)",
+        "description": "Admin-only. Logs the user out of every device. The caller itself is not affected.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "RevokeAllUserSessions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/users/{userId}/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "users",
+          "sessions"
+        ],
+        "summary": "Revoke a specific session for a user (admin)",
+        "description": "Admin-only. Idempotent: returns 404 if the session is unknown.\n\n**Required OpenParrot scopes:** `identity:write`.",
+        "operationId": "RevokeUserSession",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "identity:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "identity:write"
+        ]
+      }
+    },
+    "/api/identity/whoami": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Inspect the current caller's principal",
+        "description": "Returns the kind, name, user id, role, and effective scopes of the caller as resolved by `OpenParrotSecurity.Authorize`.\n\n**Required OpenParrot scopes:** `agents:read`.",
+        "operationId": "WhoAmI",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "agents:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "agents:read"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessTokenIntrospectionRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "securityVersion": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jti": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccessTokenRevocationRequest": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthTokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDto"
+          },
+          "sessionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sessionPolicy": {
+            "$ref": "#/components/schemas/SessionPolicyKind"
+          },
+          "absoluteSessionExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateUserRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InternalServiceTokenRequest": {
+        "type": "object",
+        "properties": {
+          "audience": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InternalServiceTokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "principalName": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InternalTokenExchangeRequest": {
+        "type": "object",
+        "properties": {
+          "subjectToken": {
+            "type": "string"
+          },
+          "targetAudience": {
+            "type": "string"
+          },
+          "requestedCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workspaceId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "deviceName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LogoutRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasswordResetIssueRequest": {
+        "type": "object",
+        "properties": {
+          "ttlSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasswordResetIssueResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasswordResetRedeemRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasswordResetRequestRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          },
+          "deviceName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SessionPolicyKind": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "disabled": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "avatarUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "erasure": {
+            "$ref": "#/components/schemas/UserErasureJobResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserErasureJobResponse": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deadlineAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "attemptCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "slaBreached": {
+            "type": "boolean"
+          },
+          "automaticStartAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastErrorCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserRole": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "OpenParrot JWT. Obtain one from `POST /api/identity/auth/login` (claim: `scopes`, space-separated).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ClientApiKey": {
+        "type": "apiKey",
+        "description": "API key used by trusted OpenParrot integrations.",
+        "name": "X-OpenParrot-ApiKey",
+        "in": "header"
+      },
+      "InternalMesh": {
+        "type": "http",
+        "description": "Internal mTLS — services authenticate via client certificates at the mesh boundary. Consumed automatically by the mesh; no manual header is set.",
+        "scheme": "mtls"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "audit",
+      "description": "Operations grouped under `audit`."
+    },
+    {
+      "name": "auth",
+      "description": "Operations grouped under `auth`."
+    },
+    {
+      "name": "avatar",
+      "description": "Operations grouped under `avatar`."
+    },
+    {
+      "name": "health",
+      "description": "Operations grouped under `health`."
+    },
+    {
+      "name": "internal",
+      "description": "Operations grouped under `internal`."
+    },
+    {
+      "name": "password",
+      "description": "Operations grouped under `password`."
+    },
+    {
+      "name": "password-reset",
+      "description": "Operations grouped under `password-reset`."
+    },
+    {
+      "name": "security",
+      "description": "Operations grouped under `security`."
+    },
+    {
+      "name": "sessions",
+      "description": "Operations grouped under `sessions`."
+    },
+    {
+      "name": "users",
+      "description": "Operations grouped under `users`."
+    }
+  ]
+}

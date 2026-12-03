@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "release-reference",
+  "version": 1,
+  "description": "Canonical world provisioned for manual release-regression testing.",
+  "provider": {
+    "id": "release-openrouter",
+    "kind": "OpenRouter",
+    "model": "openai/gpt-5.6-terra",
+    "apiKeyEnv": "OPENPARROT_E2E_OPENROUTER_API_KEY"
+  },
+  "users": [
+    {
+      "id": "release-user",
+      "email": "release-e2e@example.test",
+      "displayName": "Release Regression User",
+      "passwordEnv": "OPENPARROT_E2E_USER_PASSWORD",
+      "role": "User"
+    }
+  ],
+  "skills": [
+    {
+      "id": "release-brief",
+      "kind": "UserSkill",
+      "instructions": "Return a concise brief with an explicit conclusion and the evidence used."
+    },
+    {
+      "id": "release-verification",
+      "kind": "AgentSkill",
+      "instructions": "Check every claim against the supplied facts and identify contradictions."
+    }
+  ],
+  "agents": [
+    {
+      "id": "release-researcher",
+      "kind": "BackofficeAgent",
+      "displayName": "Release Researcher",
+      "description": "Collects facts for the release workflow.",
+      "instructions": "Use the available evidence. Never invent missing facts.",
+      "providerId": "release-openrouter",
+      "model": "openai/gpt-5.6-terra",
+      "skills": [
+        "release-verification"
+      ],
+      "toolAllowlist": [
+        "clock"
+      ],
+      "delegationAllowlist": []
+    },
+    {
+      "id": "release-reviewer",
+      "kind": "BackofficeAgent",
+      "displayName": "Release Reviewer",
+      "description": "Independently verifies release workflow results.",
+      "instructions": "Verify every claim and explicitly state the verification number.",
+      "providerId": "release-openrouter",
+      "model": "openai/gpt-5.6-terra",
+      "skills": [
+        "release-verification"
+      ],
+      "toolAllowlist": [
+        "math_add",
+        "text_concat"
+      ],
+      "delegationAllowlist": []
+    },
+    {
+      "id": "release-orchestrator",
+      "kind": "UserAgent",
+      "displayName": "Release Orchestrator",
+      "description": "Coordinates the canonical release-regression world.",
+      "instructions": "Delegate research and review work to the configured agents, then return a concise conclusion.",
+      "providerId": "release-openrouter",
+      "model": "openai/gpt-5.6-terra",
+      "skills": [
+        "release-brief"
+      ],
+      "toolAllowlist": [
+        "agent_delegate",
+        "agent_delegation_plan_append",
+        "agent_delegation_status",
+        "agent_delegation_plan",
+        "agent_delegation_plan_status",
+        "clock",
+        "math_add",
+        "text_concat"
+      ],
+      "delegationAllowlist": [
+        "release-researcher",
+        "release-reviewer"
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "userId": "release-user",
+      "agentIds": [
+        "release-orchestrator"
+      ]
+    }
+  ],
+  "memory": [
+    {
+      "id": "release-memory",
+      "userId": "release-user",
+      "agentId": "release-orchestrator",
+      "content": "The release reference customer is Parrot Labs and its verification number is 42."
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "release-vault",
+      "userId": "release-user",
+      "name": "Release Regression Vault"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "release-verification-flow",
+      "ownerUserId": "release-user",
+      "ownerAgentId": "release-orchestrator",
+      "nodes": [
+        {
+          "id": "research",
+          "agentId": "release-researcher",
+          "dependsOn": [],
+          "prompt": "Collect the supplied facts and use the clock tool once."
+        },
+        {
+          "id": "verify",
+          "agentId": "release-reviewer",
+          "dependsOn": [
+            "research"
+          ],
+          "prompt": "Verify the research output and return the verification number."
+        }
+      ],
+      "outputNodeIds": [
+        "verify"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "release-message-job",
+      "agentId": "release-orchestrator",
+      "ownerUserId": "release-user",
+      "cron": "* * * * *",
+      "mode": "Message",
+      "message": "Read the release memory and state the verification number."
+    },
+    {
+      "id": "release-workflow-job",
+      "agentId": "release-orchestrator",
+      "ownerUserId": "release-user",
+      "cron": "* * * * *",
+      "mode": "DelegationTemplate",
+      "workflowId": "release-verification-flow"
+    }
+  ],
+  "fixtures": {
+    "email": true,
+    "telegram": true,
+    "search": true
+  },
+  "semanticOracle": {
+    "providerId": "release-openrouter",
+    "model": "openai/gpt-5.6-terra",
+    "samples": 3,
+    "requiredPasses": 2
+  }
+}

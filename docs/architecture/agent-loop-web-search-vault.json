@@ -1,0 +1,195 @@
+{
+  "type": "flowchart",
+  "title": "Agent Loop: Websuche und Personal Vault",
+  "subtitle": "Fiktives Beispiel: PostgreSQL-Datensicherung recherchieren und speichern",
+  "eyebrow": "OpenParrotAI · Agentenabläufe",
+  "lang": "de",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "agent-loop-web-search-vault.html",
+  "caption": "Beispielreihenfolge: web_search → vault_info → vault_create_note. Nach jedem Toolergebnis entscheidet das Modell erneut. Tool- und Vault-Rechte gelten bei jedem Aufruf. Die Antwort berichtet den tatsächlichen Speicherstatus; Toolfehler sind kein Speichererfolg.",
+  "nodes": [
+    {
+      "id": "request",
+      "row": 0,
+      "col": 1,
+      "label": "Recherche beauftragen",
+      "sub": "Nutzer verlangt Recherche und Speichern",
+      "kind": "input",
+      "shape": "io"
+    },
+    {
+      "id": "model",
+      "row": 1,
+      "col": 1,
+      "label": "Modell abfragen",
+      "sub": "Route → Egress → Provider · aktiver Kontext",
+      "focal": true
+    },
+    {
+      "id": "decision",
+      "row": 2,
+      "col": 1,
+      "label": "Toolaufruf?",
+      "shape": "decision"
+    },
+    {
+      "id": "policy",
+      "row": 3,
+      "col": 1,
+      "label": "Tool prüfen",
+      "sub": "Route · Toolrechte / Argumente / Benutzer",
+      "kind": "security"
+    },
+    {
+      "id": "search",
+      "row": 4,
+      "col": 0,
+      "label": "Web durchsuchen",
+      "sub": "1 · web_search · Egress → Suchprovider"
+    },
+    {
+      "id": "info",
+      "row": 4,
+      "col": 1,
+      "label": "Vault-Regeln lesen",
+      "sub": "2 · vault_info · Settings → Workspace"
+    },
+    {
+      "id": "write",
+      "row": 4,
+      "col": 2,
+      "label": "Notiz erstellen",
+      "sub": "3 · vault_create_note · Workspace / Rechte",
+      "kind": "store",
+      "focal": true
+    },
+    {
+      "id": "result",
+      "row": 5,
+      "col": 1,
+      "label": "Toolergebnis übernehmen",
+      "sub": "Route → Modell · Erfolg oder Toolfehler"
+    },
+    {
+      "id": "answer",
+      "row": 3,
+      "col": 3,
+      "label": "Ergebnis berichten",
+      "sub": "Session → Connect → App · Speicherstatus",
+      "shape": "terminal"
+    }
+  ],
+  "edges": [
+    [
+      "request",
+      "model",
+      "Auftrag",
+      "primary"
+    ],
+    [
+      "model",
+      "decision",
+      "Ergebnis",
+      "primary"
+    ],
+    [
+      "decision",
+      "policy",
+      "ja",
+      "primary"
+    ],
+    [
+      "decision",
+      "answer",
+      "nein",
+      "default"
+    ],
+    [
+      "policy",
+      "search",
+      "Suche",
+      "primary"
+    ],
+    [
+      "policy",
+      "info",
+      "Vault-Regeln",
+      "default"
+    ],
+    [
+      "policy",
+      "write",
+      "Speichern",
+      "default"
+    ],
+    [
+      "search",
+      "result",
+      "Treffer",
+      "primary"
+    ],
+    [
+      "info",
+      "result",
+      "Vorgaben",
+      "default"
+    ],
+    [
+      "write",
+      "result",
+      "Speicherstatus",
+      "default"
+    ],
+    [
+      "result",
+      "model",
+      "nächster Zug",
+      "return"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "model",
+      "file": "services/OpenParrot.Route/Llm/EgressProviderClient.cs",
+      "line": 22
+    },
+    {
+      "id": "decision",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 476
+    },
+    {
+      "id": "policy",
+      "file": "services/OpenParrot.Route/Services/ToolExecutor.cs",
+      "line": 53
+    },
+    {
+      "id": "search",
+      "file": "services/OpenParrot.Route/Services/Tools/Web/WebSearchTool.cs",
+      "line": 60
+    },
+    {
+      "id": "info",
+      "file": "services/OpenParrot.Route/Services/Tools/Vault/VaultPathResolver.cs",
+      "line": 13
+    },
+    {
+      "id": "write",
+      "file": "services/OpenParrot.Workspace/Services/WorkspaceVaultToolService.cs",
+      "line": 105
+    },
+    {
+      "id": "result",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 550
+    },
+    {
+      "id": "answer",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 733
+    }
+  ]
+}

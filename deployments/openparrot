@@ -1,0 +1,886 @@
+#!/bin/sh
+
+set -eu
+
+root_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+
+usage() {
+    cat <<'EOF'
+Usage: ./openparrot <scenario> <command> [arguments]
+
+Scenarios: local-images, home, cloud-cloudflare, cloud-namecheap
+Commands:  init, provision-permissions, validate, update, migrate-authorities, migrate-structural-isolation, jwt-prepare, jwt-activate, jwt-retire, pki-issue, pki-rotate, pull, up, down, status, logs, smoke [--health-only], backup
+EOF
+}
+
+fail() {
+    echo "openparrot: $*" >&2
+    exit 1
+}
+
+[ "$#" -ge 2 ] || { usage >&2; exit 2; }
+scenario=$1
+action=$2
+shift 2
+
+case "$scenario" in
+    local-images|home|cloud-cloudflare|cloud-namecheap) ;;
+    *) fail "unknown scenario: $scenario" ;;
+esac
+
+scenario_dir="$root_dir/$scenario"
+env_file="$scenario_dir/.env"
+defaults_dir="$scenario_dir/defaults"
+
+is_secure() {
+    return 0
+}
+
+env_value() {
+    key=$1
+    awk -v key="$key" 'index($0, key "=") == 1 { value=substr($0, length(key) + 2); sub(/[[:space:]]+#.*/, "", value); sub(/\r$/, "", value); print value; exit }' "$env_file"
+}
+
+validate_release_image_digests() {
+    if [ "$scenario" != "home" ]; then
+        require_value OPENPARROT_WEBSITE_IMAGE
+        case "$(env_value OPENPARROT_WEBSITE_IMAGE)" in
+            *@*) validate_image_digest OPENPARROT_WEBSITE_IMAGE ;;
+        esac
+    fi
+    for key in \
+        OPENPARROT_CONNECT_IMAGE OPENPARROT_ROUTE_IMAGE \
+        OPENPARROT_SESSION_IMAGE OPENPARROT_WORKSPACE_IMAGE OPENPARROT_SETTINGS_IMAGE \
+        OPENPARROT_IDENTITY_IMAGE OPENPARROT_EGRESS_IMAGE \
+        OPENPARROT_MONITOR_IMAGE OPENPARROT_MONITOR_SOCKET_PROXY_IMAGE
+    do
+        [ -n "$(env_value "$key")" ] || continue
+        validate_image_digest "$key"
+    done
+}
+
+validate_image_digest() {
+    key=$1
+    require_value "$key"
+    image=$(env_value "$key")
+    case "$image" in *@sha256:*) ;; *) fail "$key must use an immutable @sha256 digest from the release lock" ;; esac
+    digest=${image##*@sha256:}
+    [ "${#digest}" -eq 64 ] || fail "$key has an invalid sha256 digest"
+    case "$digest" in *[!0-9a-f]*) fail "$key has an invalid sha256 digest" ;; esac
+}
+
+validate_policy_config() {
+    policy_path="$scenario_dir/openparrot-policy.json"
+    [ -f "$policy_path" ] || fail "missing openparrot-policy.json; run './openparrot $scenario init'"
+    if stat -c '%a' "$policy_path" >/dev/null 2>&1; then
+        policy_mode=$(stat -c '%a' "$policy_path")
+    else
+        policy_mode=$(stat -f '%Lp' "$policy_path")
+    fi
+    [ "$policy_mode" = "644" ] || fail "openparrot-policy.json must have mode 0644; rerun './openparrot $scenario init'"
+}
+
+validate_postgres_init_permissions() {
+    init_dir="$root_dir/common/postgres-init"
+    [ -f "$init_dir/01-create-databases.sh" ] || fail "missing common/postgres-init/01-create-databases.sh"
+    if stat -c '%a' "$init_dir" >/dev/null 2>&1; then
+        init_dir_mode=$(stat -c '%a' "$init_dir")
+        init_script_mode=$(stat -c '%a' "$init_dir/01-create-databases.sh")
+    else
+        init_dir_mode=$(stat -f '%Lp' "$init_dir")
+        init_script_mode=$(stat -f '%Lp' "$init_dir/01-create-databases.sh")
+    fi
+    [ "$init_dir_mode" = "755" ] && [ "$init_script_mode" = "755" ] || fail "common/postgres-init must be mode 0755; rerun './openparrot $scenario init'"
+}
+
+file_mode() {
+    if stat -c '%a' "$1" >/dev/null 2>&1; then
+        stat -c '%a' "$1"
+    else
+        stat -f '%Lp' "$1"
+    fi
+}
+
+file_uid() {
+    if stat -c '%u' "$1" >/dev/null 2>&1; then
+        stat -c '%u' "$1"
+    else
+        stat -f '%u' "$1"
+    fi
+}
+
+file_gid() {
+    if stat -c '%g' "$1" >/dev/null 2>&1; then
+        stat -c '%g' "$1"
+    else
+        stat -f '%g' "$1"
+    fi
+}
+
+validate_monitor_docker_socket() {
+    require_value OPENPARROT_DOCKER_SOCKET_GID
+    configured_gid=$(env_value OPENPARROT_DOCKER_SOCKET_GID)
+    case "$configured_gid" in *[!0-9]*|'') fail "OPENPARROT_DOCKER_SOCKET_GID must be a numeric group ID" ;; esac
+
+    socket_path=/var/run/docker.sock
+    [ -S "$socket_path" ] || fail "Docker daemon socket is missing: $socket_path"
+    actual_gid=$(file_gid "$socket_path")
+    [ "$configured_gid" = "$actual_gid" ] || fail "OPENPARROT_DOCKER_SOCKET_GID must match the group owner of $socket_path (set it to $actual_gid)"
+}
+
+synchronize_monitor_docker_socket_gid() {
+    socket_path=/var/run/docker.sock
+    [ -S "$socket_path" ] || fail "Docker daemon socket is missing: $socket_path"
+    actual_gid=$(file_gid "$socket_path")
+    configured_gid=$(env_value OPENPARROT_DOCKER_SOCKET_GID)
+    if [ "$configured_gid" != "$actual_gid" ]; then
+        set_env_value OPENPARROT_DOCKER_SOCKET_GID "$actual_gid"
+        echo "updated OPENPARROT_DOCKER_SOCKET_GID to $actual_gid"
+    fi
+}
+
+require_runtime_secret_permissions() {
+    runtime_secret=$1
+    [ -f "$runtime_secret" ] && [ ! -L "$runtime_secret" ] || \
+        fail "runtime secret is missing or unsafe: ${runtime_secret#"$scenario_dir"/}"
+    [ "$(file_mode "$runtime_secret")" = 640 ] && [ "$(file_gid "$runtime_secret")" = 10001 ] || \
+        fail "runtime secret must be mode 0640 and group 10001: ${runtime_secret#"$scenario_dir"/}; run 'sudo ./openparrot $scenario provision-permissions'"
+}
+
+require_runtime_public_file_permissions() {
+    runtime_public_file=$1
+    [ -f "$runtime_public_file" ] && [ ! -L "$runtime_public_file" ] || \
+        fail "runtime public file is missing or unsafe: ${runtime_public_file#"$scenario_dir"/}"
+    [ "$(file_mode "$runtime_public_file")" = 644 ] || \
+        fail "runtime public file must be mode 0644: ${runtime_public_file#"$scenario_dir"/}; run 'sudo ./openparrot $scenario provision-permissions'"
+}
+
+validate_runtime_permissions() {
+    for workspace_directory in "$scenario_dir/data/workspaces" "$scenario_dir/data/workspace-quarantine" "$scenario_dir/route-data"; do
+        [ -d "$workspace_directory" ] && [ ! -L "$workspace_directory" ] || \
+            fail "workspace storage directory is missing or unsafe: $workspace_directory"
+        [ "$(file_uid "$workspace_directory")" = 10001 ] && \
+            [ "$(file_gid "$workspace_directory")" = 10001 ] && \
+            [ "$(file_mode "$workspace_directory")" = 700 ] || \
+            fail "workspace storage must be owned by 10001:10001 with mode 0700: $workspace_directory; run 'sudo ./openparrot $scenario provision-permissions'"
+    done
+    require_runtime_public_file_permissions "$scenario_dir/certs/internal-ca.crt"
+    for name in connect route session settings identity monitor egress workspace traefik-client; do
+        require_runtime_public_file_permissions "$scenario_dir/certs/$name.crt"
+        require_runtime_secret_permissions "$scenario_dir/certs/$name.key"
+    done
+    require_runtime_public_file_permissions "$scenario_dir/certs/settings-wrapper.crt"
+    require_runtime_secret_permissions "$scenario_dir/certs/settings-wrapper.pfx"
+    public_jwt_dir="$scenario_dir/jwt/public"
+    [ -d "$public_jwt_dir" ] && [ ! -L "$public_jwt_dir" ] || fail "JWT public-key directory is missing or unsafe"
+    [ "$(file_mode "$public_jwt_dir")" = 755 ] || \
+        fail "jwt/public must be mode 0755; run 'sudo ./openparrot $scenario provision-permissions'"
+    require_runtime_public_file_permissions "$public_jwt_dir/jwks.json"
+    require_runtime_secret_permissions "$scenario_dir/jwt/active-kid"
+    private_dir="$scenario_dir/jwt/private"
+    [ -d "$private_dir" ] && [ ! -L "$private_dir" ] || fail "JWT private-key directory is missing or unsafe"
+    [ "$(file_mode "$private_dir")" = 750 ] && [ "$(file_gid "$private_dir")" = 10001 ] || \
+        fail "jwt/private must be mode 0750 and group 10001; run 'sudo ./openparrot $scenario provision-permissions'"
+    found_private_key=false
+    for private_key in "$private_dir"/*.pem; do
+        [ -e "$private_key" ] || continue
+        found_private_key=true
+        require_runtime_secret_permissions "$private_key"
+    done
+    [ "$found_private_key" = true ] || fail "JWT private-key directory contains no PEM keys"
+    if [ "$scenario" = home ]; then
+        public_dir="$scenario_dir/certs/public"
+        [ -d "$public_dir" ] && [ ! -L "$public_dir" ] || fail "Home ingress certificate directory is missing or unsafe"
+        [ "$(file_mode "$public_dir")" = 750 ] && [ "$(file_gid "$public_dir")" = 10001 ] || \
+            fail "certs/public must be mode 0750 and group 10001; run 'sudo ./openparrot home provision-permissions'"
+        require_runtime_public_file_permissions "$public_dir/openparrot-home-ca.crt"
+        require_runtime_public_file_permissions "$public_dir/openparrot-home.crt"
+        require_runtime_secret_permissions "$public_dir/openparrot-home.key"
+        [ ! -e "$public_dir/openparrot-home-ca.key" ] || \
+            fail "Home CA signer is inside the Traefik mount; run init to move it to certs/offline/home-ingress, then keep it in protected offline storage"
+    fi
+}
+
+provision_runtime_permissions() {
+    [ "$(id -u)" -eq 0 ] || fail "provision-permissions must run as root via sudo"
+    [ -f "$env_file" ] && [ ! -L "$env_file" ] || \
+        fail "scenario environment file is missing or unsafe: $env_file; run init first"
+    synchronize_monitor_docker_socket_gid
+    # init runs as the operator, but Workspace and Route write these mounts as UID 10001.
+    # Only change the mount roots; existing workspace content keeps its permissions.
+    for workspace_directory in "$scenario_dir/data/workspaces" "$scenario_dir/data/workspace-quarantine" "$scenario_dir/route-data"; do
+        [ -d "$workspace_directory" ] && [ ! -L "$workspace_directory" ] || \
+            fail "workspace storage directory is missing or unsafe: $workspace_directory; run init first"
+        chown 10001:10001 "$workspace_directory"
+        chmod 700 "$workspace_directory"
+    done
+    [ -f "$scenario_dir/certs/internal-ca.crt" ] && [ ! -L "$scenario_dir/certs/internal-ca.crt" ] || fail "internal CA certificate is missing or unsafe"
+    chmod 644 "$scenario_dir/certs/internal-ca.crt"
+    for name in connect route session settings identity monitor egress workspace traefik-client; do
+        runtime_certificate="$scenario_dir/certs/$name.crt"
+        runtime_key="$scenario_dir/certs/$name.key"
+        [ -f "$runtime_certificate" ] && [ ! -L "$runtime_certificate" ] || fail "runtime certificate is missing or unsafe: certs/$name.crt"
+        [ -f "$runtime_key" ] && [ ! -L "$runtime_key" ] || fail "runtime private key is missing or unsafe: certs/$name.key"
+        chmod 644 "$runtime_certificate"
+        chgrp 10001 "$runtime_key"
+        chmod 640 "$runtime_key"
+    done
+    [ -d "$scenario_dir/jwt/public" ] && [ ! -L "$scenario_dir/jwt/public" ] || fail "JWT public-key directory is missing or unsafe"
+    for runtime_public_file in \
+        "$scenario_dir/certs/settings-wrapper.crt" \
+        "$scenario_dir/jwt/public/jwks.json"
+    do
+        [ -f "$runtime_public_file" ] && [ ! -L "$runtime_public_file" ] || \
+            fail "runtime public file is missing or unsafe: ${runtime_public_file#"$scenario_dir"/}"
+        chmod 644 "$runtime_public_file"
+    done
+    chmod 755 "$scenario_dir/jwt/public"
+    for runtime_secret in "$scenario_dir/certs/settings-wrapper.pfx" "$scenario_dir/jwt/active-kid"; do
+        [ -f "$runtime_secret" ] && [ ! -L "$runtime_secret" ] || fail "runtime secret is missing or unsafe: ${runtime_secret#"$scenario_dir"/}"
+        chgrp 10001 "$runtime_secret"
+        chmod 640 "$runtime_secret"
+    done
+    private_dir="$scenario_dir/jwt/private"
+    [ -d "$private_dir" ] && [ ! -L "$private_dir" ] || fail "JWT private-key directory is missing or unsafe"
+    chgrp 10001 "$private_dir"
+    chmod 750 "$private_dir"
+    found_private_key=false
+    for private_key in "$private_dir"/*.pem; do
+        [ -e "$private_key" ] || continue
+        [ -f "$private_key" ] && [ ! -L "$private_key" ] || fail "JWT private-key path is unsafe: $private_key"
+        found_private_key=true
+        chgrp 10001 "$private_key"
+        chmod 640 "$private_key"
+    done
+    [ "$found_private_key" = true ] || fail "JWT private-key directory contains no PEM keys"
+    if [ "$scenario" = home ]; then
+        public_dir="$scenario_dir/certs/public"
+        ingress_key="$public_dir/openparrot-home.key"
+        [ -d "$public_dir" ] && [ ! -L "$public_dir" ] || fail "Home ingress certificate directory is missing or unsafe"
+        for ingress_certificate in "$public_dir/openparrot-home-ca.crt" "$public_dir/openparrot-home.crt"; do
+            [ -f "$ingress_certificate" ] && [ ! -L "$ingress_certificate" ] || fail "Home ingress certificate is missing or unsafe: $ingress_certificate"
+            chmod 644 "$ingress_certificate"
+        done
+        [ -f "$ingress_key" ] && [ ! -L "$ingress_key" ] || fail "Home ingress private key is missing or unsafe"
+        chgrp 10001 "$public_dir" "$ingress_key"
+        chmod 750 "$public_dir"
+        chmod 640 "$ingress_key"
+    fi
+    validate_runtime_permissions
+    acme_storage provision
+    echo "$scenario runtime permissions are valid"
+}
+
+jwt_max_token_lifetime() {
+    maximum=900
+    for entry in \
+        "OPENPARROT_IDENTITY_ADMIN_ACCESS_TOKEN_LIFETIME_SECONDS:900" \
+        "OPENPARROT_IDENTITY_END_USER_ACCESS_TOKEN_LIFETIME_SECONDS:900" \
+        "OPENPARROT_INTERNAL_SERVICE_TOKEN_LIFETIME_SECONDS:300"
+    do
+        key=${entry%%:*}
+        fallback=${entry#*:}
+        value=$(env_value "$key")
+        [ -n "$value" ] || value=$fallback
+        case "$value" in *[!0-9]*|'') fail "$key must be a positive integer" ;; esac
+        [ "$value" -gt 0 ] || fail "$key must be a positive integer"
+        [ "$value" -le "$maximum" ] || maximum=$value
+    done
+    printf '%s\n' "$maximum"
+}
+
+set_env_value() {
+    key=$1
+    value=$2
+    [ -f "$env_file" ] && [ ! -L "$env_file" ] || fail "scenario environment file is missing or unsafe: $env_file"
+    env_uid=$(file_uid "$env_file")
+    env_gid=$(file_gid "$env_file")
+    tmp=$(mktemp "$scenario_dir/.env.tmp.XXXXXX") || fail "could not create temporary environment file"
+    if ! awk -v key="$key" -v value="$value" '
+        BEGIN { found=0 }
+        index($0, key "=") == 1 { print key "=" value; found=1; next }
+        { print }
+        END { if (!found) print key "=" value }
+    ' "$env_file" >"$tmp"; then
+        rm -f "$tmp"
+        fail "could not update scenario environment file"
+    fi
+    if ! chmod 600 "$tmp"; then
+        rm -f "$tmp"
+        fail "could not protect temporary environment file"
+    fi
+    if [ "$(file_uid "$tmp")" != "$env_uid" ] || [ "$(file_gid "$tmp")" != "$env_gid" ]; then
+        if [ "$(id -u)" -ne 0 ] || ! chown "$env_uid:$env_gid" "$tmp"; then
+            rm -f "$tmp"
+            fail "could not preserve scenario environment file ownership"
+        fi
+    fi
+    if ! mv "$tmp" "$env_file"; then
+        rm -f "$tmp"
+        fail "could not replace scenario environment file"
+    fi
+}
+
+remove_env_key() {
+    key=$1
+    tmp="$env_file.tmp.$$"
+    awk -v key="$key" 'index($0, key "=") != 1 { print }' "$env_file" >"$tmp"
+    chmod 600 "$tmp"
+    mv "$tmp" "$env_file"
+}
+
+random_secret() {
+    LC_ALL=C od -An -N48 -tx1 /dev/urandom | tr -d ' \n'
+}
+
+generate_secrets() {
+    for key in \
+        OPENPARROT_POSTGRES_PASSWORD \
+        OPENPARROT_SECURITY_CLIENT_API_KEY \
+        OPENPARROT_ROUTE_POSTGRES_PASSWORD \
+        OPENPARROT_SESSION_POSTGRES_PASSWORD \
+        OPENPARROT_SETTINGS_POSTGRES_PASSWORD \
+        OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD \
+        OPENPARROT_IDENTITY_POSTGRES_PASSWORD \
+        OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_PASSWORD
+    do
+        if [ "$(env_value "$key")" = "__GENERATE__" ]; then
+            set_env_value "$key" "$(random_secret)"
+        fi
+    done
+}
+
+render_traefik() {
+    mkdir -p "$scenario_dir/traefik"
+    [ ! -L "$scenario_dir/traefik" ] || fail "Traefik configuration directory must not be a symlink"
+    [ ! -L "$scenario_dir/traefik/traefik.yml" ] || fail "Traefik configuration must not be a symlink"
+    rendered_traefik=$(mktemp "$scenario_dir/.traefik-render.XXXXXX")
+    if [ "$scenario" = "local-images" ]; then
+        if ! cp "$defaults_dir/traefik.yml" "$rendered_traefik"; then
+            rm -f "$rendered_traefik"
+            fail "cannot render Traefik configuration"
+        fi
+    else
+        if [ "$scenario" = "home" ]; then
+            app_host=$(env_value OPENPARROT_HOME_HOSTNAME)
+            website_host=$app_host
+            website_www_host=$app_host
+        else
+            app_host=$(env_value OPENPARROT_PUBLIC_HOST)
+            website_host=$(env_value OPENPARROT_WEBSITE_HOST)
+            website_www_host=$(env_value OPENPARROT_WEBSITE_WWW_HOST)
+            [ -n "$website_host" ] || website_host=$app_host
+            [ -n "$website_www_host" ] || website_www_host=$app_host
+        fi
+
+        case "$app_host$website_host$website_www_host" in
+            *[!A-Za-z0-9.-]*) rm -f "$rendered_traefik"; fail "host values may contain only letters, digits, dots, and hyphens" ;;
+        esac
+
+        sed \
+            -e "s/__APP_HOST__/$app_host/g" \
+            -e "s/__WEBSITE_HOST__/$website_host/g" \
+            -e "s/__WEBSITE_WWW_HOST__/$website_www_host/g" \
+            "$defaults_dir/traefik.yml" >"$rendered_traefik" || {
+                rm -f "$rendered_traefik"
+                fail "cannot render Traefik configuration"
+            }
+    fi
+    chmod 644 "$rendered_traefik"
+    if cmp -s "$rendered_traefik" "$scenario_dir/traefik/traefik.yml"; then
+        rm -f "$rendered_traefik"
+    else
+        mv -f "$rendered_traefik" "$scenario_dir/traefik/traefik.yml"
+    fi
+}
+
+compose() {
+    command -v docker >/dev/null 2>&1 || fail "Docker is required"
+    if [ "$scenario" = "local-images" ]; then
+        docker compose \
+            --project-directory "$scenario_dir" \
+            --project-name "openparrot-$scenario" \
+            --env-file "$env_file" \
+            -f "$scenario_dir/compose.yml" "$@"
+    else
+        docker compose \
+            --project-directory "$scenario_dir" \
+            --project-name "openparrot-$scenario" \
+            --env-file "$env_file" \
+            -f "$root_dir/common/compose/secure.yml" \
+            -f "$scenario_dir/compose.yml" "$@"
+    fi
+}
+
+acme_storage() {
+    case "$scenario" in
+        cloud-namecheap|cloud-cloudflare)
+            compose config --format json | python3 "$root_dir/common/scripts/traefik-acme-storage.py" "$1"
+            ;;
+    esac
+}
+
+synchronize_postgres_passwords() {
+    # The official image applies POSTGRES_* and docker-entrypoint-initdb.d only
+    # to an empty data directory. Reconcile the restricted application roles
+    # before starting dependants so an existing volume follows the current,
+    # validated scenario environment without deleting application data.
+    compose up -d --wait --wait-timeout 180 openparrotai-postgres
+    compose exec -T openparrotai-postgres sh -s \
+        <"$root_dir/common/scripts/synchronize-postgres-passwords.sh"
+    echo "PostgreSQL application-role passwords match the scenario configuration"
+}
+
+initialize() {
+    mkdir -p "$scenario_dir/data/attachments" "$scenario_dir/data/connect" \
+        "$scenario_dir/data/workspaces" "$scenario_dir/data/workspace-quarantine" \
+        "$scenario_dir/workspace" "$scenario_dir/agent-workspaces" "$scenario_dir/route-data" \
+        "$scenario_dir/traefik"
+    if [ ! -f "$env_file" ]; then
+        cp "$defaults_dir/openparrot.env" "$env_file"
+        chmod 600 "$env_file"
+        echo "created $env_file"
+    else
+        echo "preserving existing $env_file"
+    fi
+    if [ ! -f "$scenario_dir/openparrot-policy.json" ]; then
+        cp "$root_dir/common/operations/openparrot-policy.example.json" "$scenario_dir/openparrot-policy.json"
+        echo "created $scenario_dir/openparrot-policy.json"
+    else
+        echo "preserving existing $scenario_dir/openparrot-policy.json"
+    fi
+    # This non-secret policy is mounted read-only by application services.
+    chmod 644 "$scenario_dir/openparrot-policy.json"
+    # The non-root Postgres image must traverse and execute its read-only
+    # initialization mount.
+    chmod 755 "$root_dir/common/postgres-init" "$root_dir/common/postgres-init/01-create-databases.sh"
+
+    generate_secrets
+    if [ ! -s "$scenario_dir/jwt/active-kid" ]; then
+        sh "$root_dir/common/scripts/manage-jwt-keys.sh" prepare "$scenario_dir/jwt" >/dev/null
+    fi
+    render_traefik
+
+    if is_secure && [ ! -f "$scenario_dir/certs/internal-ca.crt" ]; then
+        sh "$root_dir/common/scripts/generate-internal-pki.sh" "$scenario_dir/certs"
+    fi
+    if [ ! -f "$scenario_dir/certs/settings-wrapper.pfx" ]; then
+        OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD=$(env_value OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD) \
+            sh "$root_dir/common/scripts/migrate-structural-isolation.sh" \
+            "$scenario_dir" "$scenario_dir/structural-isolation-initialization.json" initialize-structural-isolation >/dev/null
+    fi
+    mkdir -p "$scenario_dir/certs/providers"
+    if [ "$scenario" = "home" ]; then
+        sh "$root_dir/common/scripts/generate-home-certificate.sh" \
+            "$scenario_dir/certs" \
+            "$(env_value OPENPARROT_HOME_HOSTNAME)" \
+            "$(env_value OPENPARROT_HOME_CERT_IP)"
+    fi
+
+    echo "Initialization is complete. Edit $env_file, then run:"
+    echo "  sudo ./openparrot $scenario provision-permissions"
+    echo "  ./openparrot $scenario validate"
+}
+
+require_value() {
+    key=$1
+    value=$(env_value "$key")
+    [ -n "$value" ] || fail "$key must be set in $env_file"
+    case "$value" in
+        *__GENERATE__*|*__CONFIGURE*|*__SCENARIO*|*replace-with-*|*example.invalid*) fail "$key still contains a placeholder" ;;
+    esac
+}
+
+validate_api_key_secret() {
+    key=$1
+    require_value "$key"
+    value=$(env_value "$key")
+    [ "${#value}" -ge 32 ] || fail "$key must contain at least 32 characters"
+    case "$value" in
+        dev-client-key|dev-internal-key|test-client-key|test-internal-key|legacy-fallback-key)
+            fail "$key contains a known development credential"
+            ;;
+    esac
+}
+
+validate_api_key_auth() {
+    client_enabled=$(env_value OPENPARROT_SECURITY_CLIENT_API_KEY_ENABLED)
+    case "$client_enabled" in
+        true)
+            validate_api_key_secret OPENPARROT_SECURITY_CLIENT_API_KEY
+            require_value OPENPARROT_SECURITY_CLIENT_USER_ID
+            require_value OPENPARROT_SECURITY_CLIENT_ALLOWED_AGENT_IDS
+            case "$(env_value OPENPARROT_SECURITY_CLIENT_ALLOWED_AGENT_IDS)" in
+                *'*'*) fail "OPENPARROT_SECURITY_CLIENT_ALLOWED_AGENT_IDS must list explicit agent IDs, not '*'" ;;
+            esac
+            ;;
+        false) ;;
+        *) fail "OPENPARROT_SECURITY_CLIENT_API_KEY_ENABLED must be true or false" ;;
+    esac
+
+    legacy_enabled=$(env_value OPENPARROT_SECURITY_ALLOW_LEGACY_INTERNAL_API_KEY)
+    case "$legacy_enabled" in
+        true) validate_api_key_secret OPENPARROT_SECURITY_INTERNAL_API_KEY ;;
+        false) ;;
+        *) fail "OPENPARROT_SECURITY_ALLOW_LEGACY_INTERNAL_API_KEY must be true or false" ;;
+    esac
+}
+
+validate_certificates() {
+    command -v openssl >/dev/null 2>&1 || fail "OpenSSL is required"
+    [ -f "$scenario_dir/certs/internal-ca.crt" ] || fail "missing internal CA certificate"
+    openssl x509 -in "$scenario_dir/certs/internal-ca.crt" -noout -text | \
+        grep -F 'CA:TRUE' >/dev/null || fail "internal CA certificate is not a CA"
+    for name in connect route session settings identity monitor egress workspace traefik-client; do
+        [ -f "$scenario_dir/certs/$name.crt" ] || fail "missing certificate: certs/$name.crt"
+        [ -f "$scenario_dir/certs/$name.key" ] || fail "missing private key: certs/$name.key"
+        openssl verify -purpose sslclient -CAfile "$scenario_dir/certs/internal-ca.crt" "$scenario_dir/certs/$name.crt" >/dev/null || \
+            fail "client certificate verification failed: $name"
+        if [ "$name" != "traefik-client" ]; then
+            openssl verify -purpose sslserver -CAfile "$scenario_dir/certs/internal-ca.crt" "$scenario_dir/certs/$name.crt" >/dev/null || \
+                fail "server certificate verification failed: $name"
+            openssl x509 -in "$scenario_dir/certs/$name.crt" -noout -text | \
+                grep -F "DNS:openparrotai-$name" >/dev/null || \
+                fail "$name certificate does not contain its Compose DNS name"
+        fi
+    done
+    if [ "$scenario" = "home" ]; then
+        openssl verify \
+            -CAfile "$scenario_dir/certs/public/openparrot-home-ca.crt" \
+            "$scenario_dir/certs/public/openparrot-home.crt" >/dev/null || \
+            fail "home certificate verification failed"
+        openssl x509 -in "$scenario_dir/certs/public/openparrot-home.crt" -noout -text | \
+            grep -F "DNS:$(env_value OPENPARROT_HOME_HOSTNAME)" >/dev/null || \
+            fail "home certificate does not contain the configured hostname"
+    fi
+
+    require_value OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD
+    wrapper_password=$(env_value OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD)
+    wrapper_path="$scenario_dir/certs/settings-wrapper.pfx"
+    [ -f "$wrapper_path" ] && [ ! -L "$wrapper_path" ] || \
+        fail "Settings wrapping certificate is missing or unsafe: certs/settings-wrapper.pfx"
+    if ! OPENPARROT_WRAPPER_VALIDATION_PASSWORD="$wrapper_password" \
+        openssl pkcs12 -in "$wrapper_path" \
+            -passin env:OPENPARROT_WRAPPER_VALIDATION_PASSWORD -noout >/dev/null 2>&1; then
+        fail "OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD cannot decrypt certs/settings-wrapper.pfx; restore the matching environment secret or re-export the same certificate and private key from protected offline storage"
+    fi
+}
+
+validate_traefik_ingress() {
+    traefik_config="$scenario_dir/traefik/traefik.yml"
+    [ -f "$traefik_config" ] || fail "missing rendered Traefik configuration"
+
+    if [ "$scenario" != "local-images" ]; then
+        grep -F 'minVersion: VersionTLS12' "$traefik_config" >/dev/null || fail "Traefik must require TLS 1.2 or newer"
+        grep -F 'maxVersion: VersionTLS13' "$traefik_config" >/dev/null || fail "Traefik must cap the configured protocol set at TLS 1.3"
+        grep -F 'sniStrict: true' "$traefik_config" >/dev/null || fail "Traefik strict SNI is required"
+        grep -F 'GCM_SHA' "$traefik_config" >/dev/null || fail "Traefik must configure AEAD cipher suites"
+    fi
+
+    if [ "$scenario" = "cloud-cloudflare" ]; then
+        require_value OPENPARROT_TRAEFIK_TRUSTED_PROXY_CIDRS
+        trusted=$(env_value OPENPARROT_TRAEFIK_TRUSTED_PROXY_CIDRS)
+        case ",$trusted," in *,0.0.0.0/0,*|*,::/0,*) fail "wildcard trusted-proxy CIDRs are forbidden" ;; esac
+        proxy_dir="$root_dir/cloud-cloudflare/trusted-proxies"
+        if command -v sha256sum >/dev/null 2>&1; then
+            (cd "$proxy_dir" && sha256sum -c SHA256SUMS >/dev/null) || fail "Cloudflare CIDR checksums are invalid"
+        else
+            (cd "$proxy_dir" && shasum -a 256 -c SHA256SUMS >/dev/null) || fail "Cloudflare CIDR checksums are invalid"
+        fi
+        expected=$(cat "$proxy_dir/cloudflare-ipv4.txt" "$proxy_dir/cloudflare-ipv6.txt" | paste -sd, -)
+        [ "$trusted" = "$expected" ] || fail "trusted proxy CIDRs must exactly match the pinned Cloudflare ranges"
+    fi
+
+    for prefix in /api/projects /api/llm /api/invocations /api/workflows /api/jobs /api/runs; do
+        grep -F "PathPrefix(\`$prefix\`)" "$traefik_config" >/dev/null || \
+            fail "Traefik Connect router is missing $prefix"
+    done
+
+    if grep -E 'service:[[:space:]]+openparrot-(settings|route)|^[[:space:]]+openparrot-(settings|route):|openparrotai-(settings|route)' "$traefik_config" >/dev/null; then
+        fail "Traefik must not target Settings or Route"
+    fi
+    if [ "$scenario" = "home" ] && grep -F 'openparrot-website' "$traefik_config" >/dev/null; then
+        fail "Home Traefik must not target Website"
+    fi
+    if [ "$scenario" = "home" ] && ! awk '
+        /^  certificates:/ { in_certificates = 1; next }
+        in_certificates && /^  [^ ]/ { exit found ? 0 : 1 }
+        in_certificates && index($0, "certFile: /certs/public/openparrot-home.crt") { found = 1 }
+        END { exit found ? 0 : 1 }
+    ' "$traefik_config"; then
+        fail "Home Traefik must explicitly register the ingress certificate when strict SNI is enabled"
+    fi
+
+    unexpected_service=$(awk '
+        $1 == "service:" \
+            && $2 != "openparrot-connect" \
+            && $2 != "openparrot-website" \
+            && $2 != "noop@internal" { print $2; exit }
+    ' "$traefik_config")
+    [ -z "$unexpected_service" ] || \
+        fail "Traefik router targets an unexpected service: $unexpected_service"
+}
+
+validate() {
+    [ -f "$env_file" ] || fail "run './openparrot $scenario init' first"
+    for key in \
+        OPENPARROT_POSTGRES_PASSWORD \
+        OPENPARROT_ROUTE_POSTGRES_PASSWORD \
+        OPENPARROT_SESSION_POSTGRES_PASSWORD \
+        OPENPARROT_SETTINGS_POSTGRES_PASSWORD \
+        OPENPARROT_IDENTITY_POSTGRES_PASSWORD \
+        OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_EMAIL \
+        OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_PASSWORD
+    do
+        require_value "$key"
+    done
+    if grep -Eq '^OPENPARROT_IDENTITY_JWT_SIGNING_KEY=' "$env_file"; then
+        fail "OPENPARROT_IDENTITY_JWT_SIGNING_KEY is retired; run migrate-authorities or remove it from $scenario/.env and use the generated JWKS bundle"
+    fi
+    validate_api_key_auth
+    validate_monitor_docker_socket
+    validate_policy_config
+    validate_postgres_init_permissions
+    validate_release_image_digests
+    validate_runtime_permissions
+
+    case "$scenario" in
+        home)
+            require_value OPENPARROT_HOME_HOSTNAME
+            expected_host=$(env_value OPENPARROT_HOME_HOSTNAME)
+            case ",$(env_value OPENPARROT_MONITOR_EXPECTED_SERVICES)," in
+                *,openparrotai-website,*)
+                    fail "Home monitoring must not expect Website; remove openparrotai-website from OPENPARROT_MONITOR_EXPECTED_SERVICES"
+                    ;;
+            esac
+            ;;
+        cloud-cloudflare)
+            require_value OPENPARROT_PUBLIC_HOST
+            require_value OPENPARROT_TLS_ACME_EMAIL
+            require_value CLOUDFLARE_DNS_API_TOKEN
+            expected_host=$(env_value OPENPARROT_PUBLIC_HOST)
+            ;;
+        cloud-namecheap)
+            require_value OPENPARROT_PUBLIC_HOST
+            require_value OPENPARROT_TLS_ACME_EMAIL
+            require_value NAMECHEAP_API_USER
+            require_value NAMECHEAP_API_KEY
+            expected_host=$(env_value OPENPARROT_PUBLIC_HOST)
+            ;;
+    esac
+
+    render_traefik
+    validate_traefik_ingress
+    validate_certificates
+    [ -s "$scenario_dir/jwt/active-kid" ] || fail "missing jwt/active-kid; run init or migrate-authorities"
+    [ -s "$scenario_dir/jwt/public/jwks.json" ] || fail "missing jwt/public/jwks.json"
+    active_kid=$(cat "$scenario_dir/jwt/active-kid")
+    [ -s "$scenario_dir/jwt/private/$active_kid.pem" ] || fail "missing active JWT private key"
+    [ -s "$scenario_dir/certs/settings-wrapper.pfx" ] || fail "missing Settings wrapping certificate; run migrate-structural-isolation"
+    if compose config \
+        | grep -E '^[[:space:]]+OPENPARROT__Identity__Jwt__SigningKey:' \
+        | grep -Ev ':[[:space:]]*(""|null|~)[[:space:]]*$' >/dev/null; then
+        fail "rendered Compose configuration still injects the retired Identity JWT signing key; update the deployment Compose files"
+    fi
+    compose config --quiet
+    acme_storage check
+    echo "$scenario configuration is valid"
+}
+
+ingress_url() {
+    case "$scenario" in
+        local-images) echo "http://127.0.0.1:$(env_value OPENPARROT_HTTP_PORT)" ;;
+        home) echo "https://$(env_value OPENPARROT_HOME_HOSTNAME)" ;;
+        *) echo "https://$(env_value OPENPARROT_PUBLIC_HOST)" ;;
+    esac
+}
+
+case "$action" in
+    init)
+        [ "$#" -eq 0 ] || fail "init takes no additional arguments"
+        initialize
+        ;;
+    provision-permissions)
+        [ "$#" -eq 0 ] || fail "provision-permissions takes no additional arguments"
+        provision_runtime_permissions
+        ;;
+    validate)
+        [ "$#" -eq 0 ] || fail "validate takes no additional arguments"
+        validate
+        ;;
+    update)
+        command -v python3 >/dev/null 2>&1 || fail "Python 3 is required for guided updates"
+        exec python3 "$root_dir/common/scripts/deployment_update.py" \
+            --root "$root_dir" --scenario "$scenario" "$@"
+        ;;
+    migrate-authorities)
+        [ "$#" -eq 0 ] || fail "migrate-authorities takes no additional arguments"
+        [ "${OPENPARROT_AUTHORITY_MIGRATION_BACKUP_CONFIRMED:-}" = "yes" ] || \
+            fail "set OPENPARROT_AUTHORITY_MIGRATION_BACKUP_CONFIRMED=yes after verifying a current backup"
+        [ -f "$env_file" ] || fail "run init first"
+        running=$(compose ps --services --filter status=running | grep -v '^openparrotai-postgres$' || true)
+        [ -z "$running" ] || fail "stop application services before migration: $running"
+        cp "$env_file" "$env_file.pre-op10.$(date -u +%Y%m%dT%H%M%SZ)"
+        chmod 600 "$env_file".pre-op10.*
+        for key in OPENPARROT_ROUTE_POSTGRES_PASSWORD OPENPARROT_SESSION_POSTGRES_PASSWORD OPENPARROT_SETTINGS_POSTGRES_PASSWORD OPENPARROT_IDENTITY_POSTGRES_PASSWORD; do
+            value=$(env_value "$key")
+            if [ -z "$value" ] || [ "$value" = "__GENERATE__" ]; then
+                set_env_value "$key" "$(random_secret)"
+            fi
+        done
+        remove_env_key OPENPARROT_IDENTITY_JWT_SIGNING_KEY
+        if [ ! -s "$scenario_dir/jwt/active-kid" ]; then
+            sh "$root_dir/common/scripts/manage-jwt-keys.sh" prepare "$scenario_dir/jwt" >/dev/null
+        fi
+        move_partition() {
+            source_path=$1
+            target_path=$2
+            [ -e "$source_path" ] || return 0
+            if [ -e "$target_path" ]; then
+                [ -d "$target_path" ] && [ -z "$(ls -A "$target_path")" ] || fail "partition target is not empty: $target_path"
+                rmdir "$target_path"
+            fi
+            mv "$source_path" "$target_path"
+        }
+        move_partition "$scenario_dir/workspace/agents" "$scenario_dir/agent-workspaces"
+        move_partition "$scenario_dir/workspace/data/route" "$scenario_dir/route-data"
+        mkdir -p "$scenario_dir/data/attachments" "$scenario_dir/data/connect" "$scenario_dir/workspace" \
+            "$scenario_dir/agent-workspaces" "$scenario_dir/route-data"
+        compose up -d openparrotai-postgres
+        compose exec -T openparrotai-postgres sh -s <"$root_dir/common/scripts/migrate-postgres-authorities.sh"
+        validate_certificates
+        compose config --quiet
+        echo "OP-10 authority migration complete; run migrate-structural-isolation before starting this release"
+        ;;
+    migrate-structural-isolation)
+        [ "$#" -eq 0 ] || fail "migrate-structural-isolation takes no additional arguments"
+        [ "${OPENPARROT_STRUCTURAL_MIGRATION_BACKUP_CONFIRMED:-}" = "yes" ] || \
+            fail "set OPENPARROT_STRUCTURAL_MIGRATION_BACKUP_CONFIRMED=yes after verifying a current backup"
+        [ -f "$env_file" ] || fail "run init first"
+        running=$(compose ps --services --filter status=running | grep -v '^openparrotai-postgres$' || true)
+        [ -z "$running" ] || fail "stop application services before migration: $running"
+        wrapper_password=$(env_value OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD)
+        if [ -z "$wrapper_password" ] || [ "$wrapper_password" = "__GENERATE__" ]; then
+            wrapper_password=$(random_secret)
+            set_env_value OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD "$wrapper_password"
+        fi
+        report="$scenario_dir/structural-isolation-migration-$(date -u +%Y%m%dT%H%M%SZ).json"
+        OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD="$wrapper_password" \
+            sh "$root_dir/common/scripts/migrate-structural-isolation.sh" "$scenario_dir" "$report"
+        compose up -d openparrotai-postgres
+        compose run --rm --no-deps openparrotai-settings migrate-structural-isolation
+        compose config --quiet
+        echo "P1 structural-isolation maintenance completed; legacy workspaces require explicit UUID import"
+        ;;
+    jwt-prepare)
+        [ "$#" -le 1 ] || fail "jwt-prepare accepts at most one kid"
+        sh "$root_dir/common/scripts/manage-jwt-keys.sh" prepare "$scenario_dir/jwt" "${1:-}"
+        echo "Run 'sudo ./openparrot $scenario provision-permissions' before activating the new key."
+        ;;
+    jwt-activate)
+        [ "$#" -eq 1 ] || fail "jwt-activate requires a kid"
+        [ -f "$env_file" ] || fail "run './openparrot $scenario init' first"
+        OPENPARROT_JWT_MAX_TOKEN_LIFETIME_SECONDS=$(jwt_max_token_lifetime) \
+            sh "$root_dir/common/scripts/manage-jwt-keys.sh" activate "$scenario_dir/jwt" "$1"
+        ;;
+    jwt-retire)
+        [ "$#" -eq 1 ] || fail "jwt-retire requires a kid"
+        sh "$root_dir/common/scripts/manage-jwt-keys.sh" retire "$scenario_dir/jwt" "$1"
+        ;;
+    pki-issue)
+        [ "$#" -eq 0 ] || fail "pki-issue takes no additional arguments"
+        [ -f "$scenario_dir/certs/internal-ca.crt" ] || fail "run './openparrot $scenario init' first"
+        sh "$root_dir/common/scripts/issue-internal-leaves.sh" \
+            "$scenario_dir/certs" egress
+        echo "Egress leaves are present. Run provision-permissions, then move certs/authority offline again."
+        ;;
+    pki-rotate)
+        [ "$#" -eq 1 ] || fail "pki-rotate requires a protected backup directory"
+        [ -f "$env_file" ] || fail "run init first"
+        if ! running=$(compose ps --services --filter status=running 2>/dev/null); then
+            fail "cannot confirm that the complete stack is stopped; restore Docker access and retry"
+        fi
+        [ -z "$running" ] || fail "stop the complete stack before internal PKI rotation: $running"
+        OPENPARROT_PKI_ROTATION_BACKUP_CONFIRMED=${OPENPARROT_PKI_ROTATION_BACKUP_CONFIRMED:-} \
+            sh "$root_dir/common/scripts/rotate-internal-pki.sh" "$scenario_dir/certs" "$1"
+        validate_certificates
+        compose config --quiet
+        echo "Internal CA and all service leaves rotated; run provision-permissions, then move certs/authority offline before restart."
+        ;;
+    pull)
+        validate
+        compose pull
+        ;;
+    up)
+        validate
+        acme_storage runtime-check
+        synchronize_postgres_passwords
+        compose up -d --remove-orphans "$@"
+        ;;
+    down)
+        [ -f "$env_file" ] || fail "run init first"
+        compose down "$@"
+        ;;
+    status)
+        [ -f "$env_file" ] || fail "run init first"
+        compose ps "$@"
+        ;;
+    logs)
+        [ -f "$env_file" ] || fail "run init first"
+        compose logs "$@"
+        ;;
+    smoke)
+        validate
+        ingress_ca_cert=
+        if [ "$scenario" = "home" ]; then
+            ingress_ca_cert="$scenario_dir/certs/public/openparrot-home-ca.crt"
+        fi
+        OPENPARROT_INGRESS_URL=$(ingress_url) \
+        OPENPARROT_INGRESS_CA_CERT="$ingress_ca_cert" \
+        OPENPARROT_SECURITY_CLIENT_API_KEY=$(env_value OPENPARROT_SECURITY_CLIENT_API_KEY) \
+        OPENPARROT_SMOKE_INTERNAL_MTLS=$(is_secure && echo true || echo false) \
+            sh "$root_dir/common/scripts/smoke-test.sh" "$@"
+        ;;
+    backup)
+        validate
+        backup_env="$scenario_dir/openparrot-backup.env"
+        [ -f "$backup_env" ] || fail "copy common/operations/openparrot-backup.env.example to $backup_env and configure it"
+        [ ! -L "$backup_env" ] || fail "$backup_env must not be a symbolic link"
+        [ "$(file_mode "$backup_env")" = 600 ] || fail "$backup_env must have mode 0600"
+        [ "$(file_uid "$backup_env")" = "$(id -u)" ] || fail "$backup_env must be owned by the deployment operator"
+        requested_backup_set=${OPENPARROT_BACKUP_SET_ID:-}
+        requested_leave_stopped=${OPENPARROT_BACKUP_LEAVE_SERVICES_STOPPED:-false}
+        backup_keys='|'
+        while IFS= read -r backup_line || [ -n "$backup_line" ]; do
+            case "$backup_line" in ''|'#'*) continue ;; esac
+            backup_key=${backup_line%%=*}
+            backup_value=${backup_line#*=}
+            [ "$backup_key" != "$backup_line" ] || fail "invalid backup environment assignment"
+            case "$backup_key" in
+                RESTIC_*|AWS_*|OPENPARROT_BACKUP_*) ;;
+                *) fail "unsupported variable in backup environment: $backup_key" ;;
+            esac
+            case "$backup_key" in *[!A-Z0-9_]*|'') fail "invalid backup environment variable name" ;; esac
+            case "$backup_keys" in *"|$backup_key|"*) fail "duplicate backup environment variable: $backup_key" ;; esac
+            backup_keys="$backup_keys$backup_key|"
+            export "$backup_key=$backup_value"
+        done <"$backup_env"
+        if [ "$scenario" = "local-images" ]; then
+            compose_files="$scenario_dir/compose.yml"
+        else
+            compose_files="$root_dir/common/compose/secure.yml $scenario_dir/compose.yml"
+        fi
+        OPENPARROT_BACKUP_DEPLOYMENT_ROOT="$scenario_dir" \
+        OPENPARROT_BACKUP_ENV_FILE="$env_file" \
+        OPENPARROT_BACKUP_PROJECT_DIRECTORY="$scenario_dir" \
+        OPENPARROT_BACKUP_PROJECT_NAME="openparrot-$scenario" \
+        OPENPARROT_BACKUP_COMPOSE_FILES="$compose_files" \
+        OPENPARROT_BACKUP_SET_ID="$requested_backup_set" \
+        OPENPARROT_BACKUP_LEAVE_SERVICES_STOPPED="$requested_leave_stopped" \
+            bash "$root_dir/common/scripts/backup-openparrot.sh"
+        ;;
+    *)
+        usage >&2
+        fail "unknown command: $action"
+        ;;
+esac

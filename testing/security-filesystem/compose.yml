@@ -1,0 +1,43 @@
+services:
+  glibc:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src
+    environment:
+      OPENPARROT_ROOTED_FS_MOUNT_FIXTURE: /fixture/root
+    volumes:
+      - ../..:/src:ro
+      - rooted-fs-nuget:/root/.nuget/packages
+      - type: tmpfs
+        target: /fixture/root/nested
+    command:
+      - dotnet
+      - test
+      - services/OpenParrot.Tests/OpenParrot.Tests.csproj
+      - --artifacts-path
+      - /tmp/artifacts
+      - --filter
+      - FullyQualifiedName~RootedFileSystemTests
+      - --maxcpucount:1
+
+  musl:
+    image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+    working_dir: /src
+    environment:
+      OPENPARROT_ROOTED_FS_MOUNT_FIXTURE: /fixture/root
+    volumes:
+      - ../..:/src:ro
+      - rooted-fs-nuget:/root/.nuget/packages
+      - type: tmpfs
+        target: /fixture/root/nested
+    command:
+      - dotnet
+      - test
+      - services/OpenParrot.Tests/OpenParrot.Tests.csproj
+      - --artifacts-path
+      - /tmp/artifacts
+      - --filter
+      - FullyQualifiedName~RootedFileSystemTests
+      - --maxcpucount:1
+
+volumes:
+  rooted-fs-nuget:

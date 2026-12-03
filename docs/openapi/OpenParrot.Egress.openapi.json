@@ -1,0 +1,1570 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OpenParrot.Egress",
+    "description": "Purpose-scoped outbound broker for provider completion/discovery and built-in web tools.\n\nThis document describes the HTTP API of the **OpenParrot.Egress** service. Of its 19 operations, 1 are public, 18 are internal service routes (tagged `x-internal`).",
+    "contact": {
+      "name": "OpenParrot",
+      "url": "https://openparrot.local"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Check Egress service health",
+        "operationId": "EgressHealth",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/egress/projects/embed": {
+      "post": {
+        "tags": [
+          "OpenParrot.Egress"
+        ],
+        "summary": "Embed bounded text using a configured local model",
+        "description": "**Required OpenParrot scopes:** `project-index:embed`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "EmbedProjectText",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectEmbedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "project-index:embed"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "project-index:embed"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/providers/discovery": {
+      "post": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Discover models at an approved provider origin",
+        "description": "**Required OpenParrot scopes:** `egress:provider:discover`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "DiscoverProviderModels",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressProviderDiscoveryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:provider:discover"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:provider:discover"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/email/poll": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Poll a configured email account",
+        "description": "**Required OpenParrot scopes:** `egress:email:poll`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "PollEmailChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressEmailPollRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:email:poll"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:email:poll"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/email/send": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Send through a configured email account",
+        "description": "**Required OpenParrot scopes:** `egress:email:send`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "SendEmailChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressEmailSendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:email:send"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:email:send"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/email/fetch": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Fetch bounded messages from a configured email account",
+        "description": "**Required OpenParrot scopes:** `egress:email:poll`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "FetchEmailChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressEmailFetchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:email:poll"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:email:poll"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/email/mark": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Update a message read state",
+        "description": "**Required OpenParrot scopes:** `egress:email:poll`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "MarkEmailChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressEmailMarkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:email:poll"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:email:poll"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/email/test": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Test supplied email connection settings",
+        "description": "**Required OpenParrot scopes:** `egress:email:test`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "TestEmailChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressEmailTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:email:test"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:email:test"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/providers/complete": {
+      "post": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Complete a secret-free turn through the configured provider",
+        "description": "**Required OpenParrot scopes:** `egress:provider:complete`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "CompleteProviderTurn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressProviderCompletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:provider:complete"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:provider:complete"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/telegram/send": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Send through a configured Telegram channel",
+        "description": "**Required OpenParrot scopes:** `egress:telegram:send`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "SendTelegramChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressTelegramSendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:telegram:send"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:telegram:send"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/telegram/poll": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Poll a configured Telegram channel",
+        "description": "**Required OpenParrot scopes:** `egress:telegram:poll`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "PollTelegramChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressTelegramPollRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:telegram:poll"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:telegram:poll"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/telegram/action": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Set a Telegram chat action",
+        "description": "**Required OpenParrot scopes:** `egress:telegram:send`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "TelegramChatAction",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressTelegramActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:telegram:send"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:telegram:send"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/telegram/callback": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Answer a Telegram callback",
+        "description": "**Required OpenParrot scopes:** `egress:telegram:send`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "AnswerTelegramCallback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressTelegramCallbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:telegram:send"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:telegram:send"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/telegram/edit": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Edit a Telegram message",
+        "description": "**Required OpenParrot scopes:** `egress:telegram:send`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "EditTelegramMessage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressTelegramEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:telegram:send"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:telegram:send"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/channels/telegram/file": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Download a bounded Telegram file",
+        "description": "**Required OpenParrot scopes:** `egress:telegram:poll`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "DownloadTelegramFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressTelegramFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:telegram:poll"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:telegram:poll"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/web/fetch": {
+      "post": {
+        "tags": [
+          "web"
+        ],
+        "summary": "Fetch a bounded public web resource",
+        "description": "**Required OpenParrot scopes:** `egress:web:fetch`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "FetchPublicWebResource",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressWebFetchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:web:fetch"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:web:fetch"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/search": {
+      "post": {
+        "tags": [
+          "web"
+        ],
+        "summary": "Search through a fixed built-in provider",
+        "description": "**Required OpenParrot scopes:** `egress:web:search`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "SearchPublicWeb",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgressWebSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:web:search"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:web:search"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/mcp/discover": {
+      "post": {
+        "tags": [
+          "OpenParrot.Egress"
+        ],
+        "summary": "Discover tools at a configured MCP endpoint",
+        "description": "**Required OpenParrot scopes:** `egress:mcp:discover`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "EgressDiscoverMcpTools",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpDiscoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:mcp:discover"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:mcp:discover"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/egress/mcp/call": {
+      "post": {
+        "tags": [
+          "OpenParrot.Egress"
+        ],
+        "summary": "Call an approved MCP tool revision",
+        "description": "**Required OpenParrot scopes:** `egress:mcp:call`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "EgressCallMcpTool",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/McpCallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "egress:mcp:call"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "egress:mcp:call"
+        ],
+        "x-internal": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AttachmentKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ChannelKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "EgressChannelAttachment": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "base64Data": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressEmailFetchRequest": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/EmailFetchRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressEmailMarkRequest": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/EmailMarkRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressEmailPollRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "maximumMessages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressEmailSendRequest": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/EmailOutboundMessage"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EgressChannelAttachment"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressEmailTestRequest": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/EmailAccountSettingsUpsert"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressProviderCompletionRequest": {
+        "type": "object",
+        "properties": {
+          "turn": {
+            "$ref": "#/components/schemas/LlmTurnRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressProviderDiscoveryRequest": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/LlmProviderKind"
+          },
+          "apiKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "baseUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressTelegramActionRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressTelegramCallbackRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "callbackQueryId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "showAlert": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressTelegramEditRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "messageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "replyMarkupJson": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressTelegramFileRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressTelegramPollRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressTelegramSendRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "parseMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "replyMarkupJson": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressWebFetchRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "maxBytes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EgressWebSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "maxResults": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "searchDepth": {
+            "type": "string",
+            "nullable": true
+          },
+          "includeAnswer": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailAccountSettingsUpsert": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "imapHost": {
+            "type": "string"
+          },
+          "imapPort": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "imapUseSsl": {
+            "type": "boolean"
+          },
+          "imapUsername": {
+            "type": "string"
+          },
+          "imapPassword": {
+            "type": "string",
+            "nullable": true
+          },
+          "clearImapPassword": {
+            "type": "boolean"
+          },
+          "smtpHost": {
+            "type": "string"
+          },
+          "smtpPort": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "smtpSecurity": {
+            "type": "string"
+          },
+          "smtpUsername": {
+            "type": "string"
+          },
+          "smtpPassword": {
+            "type": "string",
+            "nullable": true
+          },
+          "clearSmtpPassword": {
+            "type": "boolean"
+          },
+          "fromAddress": {
+            "type": "string"
+          },
+          "ownerUserId": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerUserIdSpecified": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailFetchRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string",
+            "nullable": true
+          },
+          "unseenOnly": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sinceUid": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailMarkRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "imapUid": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "read": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmailOutboundMessage": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "subject": {
+            "type": "string"
+          },
+          "bodyText": {
+            "type": "string"
+          },
+          "bodyHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "inReplyToMessageId": {
+            "type": "string",
+            "nullable": true
+          },
+          "bypassAgentRoutingValidation": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExternalToolCommand": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "parametersSchema": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "runner": {
+            "type": "string",
+            "nullable": true
+          },
+          "passArgumentsJsonOnStdin": {
+            "type": "boolean"
+          },
+          "maxOutputBytes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "workingDirectory": {
+            "type": "string",
+            "nullable": true
+          },
+          "sandbox": {
+            "$ref": "#/components/schemas/ExternalToolSandboxMode"
+          },
+          "networkAccess": {
+            "$ref": "#/components/schemas/ExternalToolNetworkAccess"
+          },
+          "writableDirectory": {
+            "type": "string",
+            "nullable": true
+          },
+          "readOnlyDirectories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "inheritEnvironment": {
+            "type": "boolean"
+          },
+          "environmentVariables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "argumentEnvironmentVariables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExternalToolNetworkAccess": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ExternalToolRuntimeConfigField": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "targetEnvironmentVariable": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ExternalToolRuntimeConfigFieldType"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalToolRuntimeConfigOption"
+            },
+            "nullable": true
+          },
+          "defaultValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExternalToolRuntimeConfigFieldType": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ExternalToolRuntimeConfigOption": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExternalToolSandboxMode": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "LlmMessage": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/LlmMessageRole"
+          },
+          "content": {
+            "type": "string"
+          },
+          "toolCallId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "toolCalls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmToolCall"
+            },
+            "nullable": true
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "nullable": true
+          },
+          "providerContinuationJson": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LlmMessageRole": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "LlmProviderKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "LlmToolCall": {
+        "type": "object",
+        "properties": {
+          "toolCallId": {
+            "type": "string"
+          },
+          "toolName": {
+            "type": "string"
+          },
+          "argumentsJson": {
+            "type": "string"
+          },
+          "thoughtSignature": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LlmTurnRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/LlmProviderKind"
+          },
+          "model": {
+            "type": "string"
+          },
+          "systemPrompt": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmMessage"
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolDefinition"
+            }
+          },
+          "maxToolIterations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "McpCallRequest": {
+        "type": "object",
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/McpToolBinding"
+          },
+          "argumentsJson": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "McpDiscoverRequest": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "McpToolBinding": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "string"
+          },
+          "toolName": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MessageAttachment": {
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttachmentKind"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "base64Data": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "storagePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcriptText": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcriptLanguage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectEmbedRequest": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "query": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ToolDefinition": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "jsonSchema": {
+            "type": "string",
+            "nullable": true
+          },
+          "executionKind": {
+            "type": "string"
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allowedAgents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "riskLevel": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowedChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelKind"
+            },
+            "nullable": true
+          },
+          "command": {
+            "$ref": "#/components/schemas/ExternalToolCommand"
+          },
+          "runtimeConfigSchema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalToolRuntimeConfigField"
+            },
+            "nullable": true
+          },
+          "mcp": {
+            "$ref": "#/components/schemas/McpToolBinding"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "OpenParrot JWT. Obtain one from `POST /api/identity/auth/login` (claim: `scopes`, space-separated).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ClientApiKey": {
+        "type": "apiKey",
+        "description": "API key used by trusted OpenParrot integrations.",
+        "name": "X-OpenParrot-ApiKey",
+        "in": "header"
+      },
+      "InternalMesh": {
+        "type": "http",
+        "description": "Internal mTLS — services authenticate via client certificates at the mesh boundary. Consumed automatically by the mesh; no manual header is set.",
+        "scheme": "mtls"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "channels",
+      "description": "Operations grouped under `channels`."
+    },
+    {
+      "name": "health",
+      "description": "Operations grouped under `health`."
+    },
+    {
+      "name": "providers",
+      "description": "Operations grouped under `providers`."
+    },
+    {
+      "name": "web",
+      "description": "Operations grouped under `web`."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "pull-request",
+  "description": "Current pull-request gate: smoke, authentication, deterministic skills, and durable human-in-the-loop.",
+  "includeTags": [
+    "smoke",
+    "auth",
+    "deterministic-skill",
+    "human-in-loop"
+  ],
+  "excludeTags": [
+    "live-provider"
+  ],
+  "parallelism": 1,
+  "allowPlannedCoverage": true
+}

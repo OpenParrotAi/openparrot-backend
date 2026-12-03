@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Transfer the checkout's published backend images through SSH, preserving digests."""
+
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "common/scripts"))
+from transfer_images import main
+
+if __name__ == "__main__":
+    sys.exit(main())

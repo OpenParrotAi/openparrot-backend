@@ -1,0 +1,19 @@
+{
+  "id": "public-human-in-loop-cleanup",
+  "description": "Remove the human-in-the-loop agent and provider fixtures through Connect.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 90,
+  "serialGroup": "settings-writes",
+  "tags": [
+    "cleanup",
+    "human-in-loop",
+    "public"
+  ],
+  "covers": [
+    "Connect:POST /api/auth/login",
+    "Connect:DELETE /api/agents/{agentId}",
+    "Connect:DELETE /api/admin/settings/providers/{provider}",
+    "Connect:POST /api/auth/logout"
+  ]
+}

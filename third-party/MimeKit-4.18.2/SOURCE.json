@@ -1,0 +1,16 @@
+{
+  "url": "https://raw.githubusercontent.com/jstedfast/MimeKit/9e61116f9b485dec0526909953ecd54d2fe9f809/LICENSE",
+  "sha256": "c613af70a219d1cafd732f2cefd4fca9f1462ac5696f8461108a7d643513f3bf",
+  "packageLicense": "MIT",
+  "package": "MimeKit",
+  "version": "4.18.2",
+  "package_url": "https://api.nuget.org/v3-flatcontainer/mimekit/4.18.2/mimekit.4.18.2.nupkg",
+  "package_sha256": "006060be3ea016787c51d04003959724c201f538fa02473487a23d946a3920cf",
+  "package_sha512": "V8yLENkmzYpDIbNOR7enSEZQbE5AfTMxxYWeZpEK0gtoTYcG0yVU94wJqaYqH90g3BXnI/Mj3rXHDjTqG+WUrA==",
+  "package_retrieved_from_official_nuget_and_matches_restored_archive": true,
+  "nuspec_sha256": "05d34c9ffda2a91c5daa757a0517543a08d734200b86fb9d2dbe7158389193f9",
+  "repository": "https://github.com/jstedfast/MimeKit",
+  "source_commit": "9e61116f9b485dec0526909953ecd54d2fe9f809",
+  "source_commit_evidence": "SourceLink URL embedded in the exact NuGet portable PDB",
+  "portable_pdb_sha256": "69b2c1f402ef963ab8e55c09952d1e9e099b382daf35a875af83aba77334d537"
+}

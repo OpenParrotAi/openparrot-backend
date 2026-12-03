@@ -1,0 +1,228 @@
+name: ${SECURITY_EGRESS_PROJECT_NAME:-openparrot-security-egress}
+
+x-fixture-build: &fixture-build
+  context: .
+  dockerfile: Dockerfile
+
+services:
+  upstream-fixture:
+    build: *fixture-build
+    command: ["python", "/fixture/fixture.py", "upstream"]
+    environment:
+      FIXTURE_PROVIDER_KEY: ${SECURITY_EGRESS_PROVIDER_KEY}
+      FIXTURE_PUBLIC_IP: 11.203.0.10
+      FIXTURE_PRIVATE_IP: 172.30.203.10
+      FIXTURE_SETTINGS_IP: 172.31.203.20
+      FIXTURE_TLS_CERT: /certs/upstream.crt
+      FIXTURE_TLS_KEY: /certs/upstream.key
+      FIXTURE_SLOW_SECONDS: "35"
+    volumes:
+      - ${SECURITY_EGRESS_STATE_DIR}/upstream.crt:/certs/upstream.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/upstream.key:/certs/upstream.key:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9090/__fixture/counters', timeout=2)"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 1s
+    networks:
+      security-egress-upstream-public:
+        ipv4_address: 11.203.0.10
+      security-egress-upstream-private:
+        ipv4_address: 172.30.203.10
+      security-tool-upstream:
+        ipv4_address: 12.203.0.10
+
+  settings-fixture:
+    build: *fixture-build
+    command: ["python", "/fixture/fixture.py", "settings"]
+    environment:
+      FIXTURE_PROVIDER_KEY: ${SECURITY_EGRESS_PROVIDER_KEY}
+      FIXTURE_JWT_PRIVATE_KEY_PATH: /jwt/private.pem
+      FIXTURE_JWT_KEY_ID: security-egress
+    volumes:
+      - ${SECURITY_EGRESS_STATE_DIR}/jwt/private/security-egress.pem:/jwt/private.pem:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 1s
+    networks:
+      security-egress-control:
+        ipv4_address: 172.31.203.20
+        aliases:
+          - identity-fixture
+      security-tool-control:
+        ipv4_address: 172.29.203.20
+
+  openparrotai-egress:
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile.service
+      args:
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
+        RUNTIME_IMAGE: ${OPENPARROT_EGRESS_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SERVICE_PROJECT: services/OpenParrot.Egress/OpenParrot.Egress.csproj
+        SERVICE_DLL: OpenParrot.Egress.dll
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: https://+:8443
+      Logging__LogLevel__Default: Warning
+      Logging__LogLevel__Microsoft__AspNetCore: Warning
+      OPENPARROT__SettingsBaseUrl: http://settings-fixture:8080
+      OPENPARROT__IdentityBaseUrl: http://identity-fixture:8080/identity/egress
+      OPENPARROT__Security__ProviderOrigins__AllowedOrigins: https://provider.test:8443,http://provider.test:8080
+      OPENPARROT__Egress__ProviderCaBundlePath: /certs/providers/security-egress-ca.crt
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: "true"
+      OPENPARROT__Security__InternalMesh__ServiceName: egress
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/internal/egress.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/internal/egress.crt
+      OPENPARROT__Security__InternalApiKey: ${SECURITY_EGRESS_INTERNAL_KEY}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "true"
+      OPENPARROT__Security__InternalScopes: settings:read,route:read
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+      SSL_CERT_FILE: /certs/providers/security-egress-ca.crt
+    volumes:
+      - ${SECURITY_EGRESS_STATE_DIR}/security-egress-ca.crt:/certs/providers/security-egress-ca.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/internal-ca.crt:/certs/internal/internal-ca.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/egress.crt:/certs/internal/egress.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/egress.key:/certs/internal/egress.key:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/jwt/public:/jwt/public:ro
+    dns:
+      - 11.203.0.10
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --cacert
+        - /certs/internal/internal-ca.crt
+        - --cert
+        - /certs/internal/egress.crt
+        - --key
+        - /certs/internal/egress.key
+        - --resolve
+        - openparrotai-egress:8443:127.0.0.1
+        - https://openparrotai-egress:8443/healthz
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 3s
+    depends_on:
+      upstream-fixture:
+        condition: service_healthy
+      settings-fixture:
+        condition: service_healthy
+    networks:
+      security-egress-control:
+        ipv4_address: 172.31.203.30
+      security-egress-upstream-public:
+        ipv4_address: 11.203.0.30
+      security-egress-upstream-private:
+        ipv4_address: 172.30.203.30
+
+  acceptance:
+    build: *fixture-build
+    profiles: ["test-tools"]
+    command: ["python", "/fixture/acceptance.py"]
+    environment:
+      SECURITY_EGRESS_URL: https://openparrotai-egress:8443
+      SECURITY_EGRESS_UPSTREAM_CONTROL_URL: http://upstream-fixture:9090
+      SECURITY_EGRESS_SETTINGS_URL: http://settings-fixture:8080
+      SECURITY_EGRESS_INTERNAL_KEY: ${SECURITY_EGRESS_INTERNAL_KEY}
+      SECURITY_EGRESS_PROVIDER_KEY: ${SECURITY_EGRESS_PROVIDER_KEY}
+      FIXTURE_JWT_PRIVATE_KEY_PATH: /jwt/private.pem
+      FIXTURE_JWT_KEY_ID: security-egress
+      SECURITY_EGRESS_INTERNAL_CA: /certs/internal-ca.crt
+      SECURITY_EGRESS_ROUTE_CERT: /certs/route.crt
+      SECURITY_EGRESS_ROUTE_KEY: /certs/route.key
+      SECURITY_EGRESS_SETTINGS_CERT: /certs/settings.crt
+      SECURITY_EGRESS_SETTINGS_KEY: /certs/settings.key
+    volumes:
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/route.crt:/certs/route.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/route.key:/certs/route.key:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/settings.crt:/certs/settings.crt:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/internal/settings.key:/certs/settings.key:ro
+      - ${SECURITY_EGRESS_STATE_DIR}/jwt/private/security-egress.pem:/jwt/private.pem:ro
+    depends_on:
+      openparrotai-egress:
+        condition: service_healthy
+    networks:
+      - security-egress-control
+      - security-tool-control
+      - security-egress-upstream-public
+
+  route-network-probe:
+    build: *fixture-build
+    profiles: ["test-tools"]
+    command: ["python", "/fixture/network_probe.py"]
+    environment:
+      PROBE_ROLE: Route
+      MUST_FAIL_TARGETS: 11.203.0.10:8080,1.1.1.1:80
+    networks:
+      - security-egress-control
+      - security-tool-control
+
+  settings-network-probe:
+    build: *fixture-build
+    profiles: ["test-tools"]
+    command: ["python", "/fixture/network_probe.py"]
+    environment:
+      PROBE_ROLE: Settings
+      MUST_FAIL_TARGETS: 11.203.0.10:8080,1.1.1.1:80
+    networks:
+      - security-egress-control
+      - security-tool-control
+
+  broker-down-probe:
+    build: *fixture-build
+    profiles: ["test-tools"]
+    command: ["python", "/fixture/network_probe.py"]
+    environment:
+      PROBE_ROLE: Route-with-Egress-down
+      MUST_FAIL_TARGETS: 172.31.203.30:8443,11.203.0.10:8080,1.1.1.1:80
+    networks:
+      - security-egress-control
+      - security-tool-control
+
+networks:
+  security-egress-control:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.203.0/24
+  security-egress-upstream-public:
+    ipam:
+      config:
+        - subnet: 11.203.0.0/24
+  security-egress-upstream-private:
+    ipam:
+      config:
+        - subnet: 172.30.203.0/24
+  security-tool-control:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.203.0/24
+  security-tool-upstream:
+    ipam:
+      config:
+        - subnet: 12.203.0.0/24

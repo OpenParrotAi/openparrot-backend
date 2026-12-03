@@ -1,0 +1,2 @@
+# Preserve upstream license bytes and their pinned SHA-256 on every platform.
+third-party/os-notices/*.txt -text -whitespace

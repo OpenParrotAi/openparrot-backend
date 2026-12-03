@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="OpenParrot.Imaging/OpenParrot.Imaging.csproj" />
+  <Project Path="OpenParrot.Connect/OpenParrot.Connect.csproj" />
+  <Project Path="OpenParrot.Egress/OpenParrot.Egress.csproj" />
+  <Project Path="OpenParrot.Identity/OpenParrot.Identity.csproj" />
+  <Project Path="OpenParrot.Monitor/OpenParrot.Monitor.csproj" />
+  <Project Path="OpenParrot.Monitor.SocketProxy/OpenParrot.Monitor.SocketProxy.csproj" />
+  <Project Path="OpenParrot.Route/OpenParrot.Route.csproj" />
+  <Project Path="OpenParrot.Session/OpenParrot.Session.csproj" />
+  <Project Path="OpenParrot.Settings/OpenParrot.Settings.csproj" />
+  <Project Path="OpenParrot.Shared/OpenParrot.Shared.csproj" />
+  <Project Path="OpenParrot.Tests/OpenParrot.Tests.csproj" />
+  <Project Path="OpenParrot.ToolRunner/OpenParrot.ToolRunner.csproj" />
+  <Project Path="OpenParrot.Workspace/OpenParrot.Workspace.csproj" />
+</Solution>

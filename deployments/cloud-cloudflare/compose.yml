@@ -1,0 +1,24 @@
+volumes:
+  traefik-acme:
+
+services:
+  traefik:
+    depends_on:
+      openparrotai-website:
+        condition: service_healthy
+    command:
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.websecure.address=:8443
+      - --entrypoints.websecure.forwardedheaders.trustedips=${OPENPARROT_TRAEFIK_TRUSTED_PROXY_CIDRS:?set OPENPARROT_TRAEFIK_TRUSTED_PROXY_CIDRS}
+      - --certificatesresolvers.cloudflare.acme.email=${OPENPARROT_TLS_ACME_EMAIL}
+      - --certificatesresolvers.cloudflare.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare
+      - --certificatesresolvers.cloudflare.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --log.level=${OPENPARROT_TRAEFIK_LOG_LEVEL:-INFO}
+      - --accesslog=true
+    environment:
+      CF_DNS_API_TOKEN: ${CLOUDFLARE_DNS_API_TOKEN}
+    volumes:
+      - ./traefik:/etc/traefik/dynamic:ro
+      - traefik-acme:/letsencrypt

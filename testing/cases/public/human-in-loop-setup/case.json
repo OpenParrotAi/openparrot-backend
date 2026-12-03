@@ -1,0 +1,20 @@
+{
+  "id": "public-human-in-loop-setup",
+  "description": "Seed the deterministic provider and human-in-the-loop agent through Connect.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 70,
+  "serialGroup": "settings-writes",
+  "tags": [
+    "human-in-loop",
+    "public",
+    "setup"
+  ],
+  "covers": [
+    "Connect:POST /api/auth/login",
+    "Connect:PUT /api/admin/settings/providers/{provider}",
+    "Connect:PUT /api/agents/{agentId}",
+    "Connect:PUT /api/agents/{agentId}/markdown",
+    "Connect:POST /api/auth/logout"
+  ]
+}

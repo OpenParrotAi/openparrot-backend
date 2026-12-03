@@ -1,0 +1,13 @@
+{
+  "id": "smoke",
+  "description": "Deployment health, ingress, API-key gates, and bearer authentication.",
+  "includeTags": [
+    "smoke"
+  ],
+  "excludeTags": [
+    "deterministic-skill",
+    "live-provider"
+  ],
+  "parallelism": 1,
+  "allowPlannedCoverage": true
+}

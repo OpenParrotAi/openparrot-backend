@@ -1,0 +1,143 @@
+{
+  "type": "flowchart",
+  "title": "How do images reach the server?",
+  "subtitle": "Transfer and activate published backend images",
+  "eyebrow": "OpenParrotAI · Image-only routes",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "legend": false,
+  "out": "backend-image-activation.en.html",
+  "caption": "Requires matching bundle, configuration and necessary third-party images. Use the guided assistant for bundle updates. transfer-images needs local registry access and server Docker Hub access for initial setup.",
+  "nodes": [
+    {
+      "id": "ready",
+      "label": "Matching bundle",
+      "sub": "Installed and configured",
+      "shape": "terminal",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "registry",
+      "label": "Server can pull?",
+      "sub": "Access to source registry available?",
+      "shape": "decision",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "transfer",
+      "label": "Copy over SSH",
+      "sub": "deployments/transfer-images",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "pins",
+      "label": "Apply image pins",
+      "sub": "Only nine backend lines in .env",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "remote",
+      "label": "Automatic over SSH?",
+      "sub": "Activate backend change immediately?",
+      "shape": "decision",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "demo",
+      "label": "Update over SSH",
+      "sub": "deployments/update-demo",
+      "row": 2,
+      "col": 2,
+      "focal": true
+    },
+    {
+      "id": "pull",
+      "label": "Pull on server",
+      "sub": "./openparrot … pull",
+      "row": 3,
+      "col": 1
+    },
+    {
+      "id": "up",
+      "label": "Start manually",
+      "sub": "./openparrot … up --pull never",
+      "row": 3,
+      "col": 0,
+      "focal": true
+    }
+  ],
+  "edges": [
+    [
+      "ready",
+      "registry",
+      "",
+      "primary"
+    ],
+    [
+      "registry",
+      "transfer",
+      "no"
+    ],
+    [
+      "transfer",
+      "pins"
+    ],
+    [
+      "pins",
+      "up"
+    ],
+    [
+      "registry",
+      "remote",
+      "yes",
+      "primary"
+    ],
+    [
+      "remote",
+      "demo",
+      "yes"
+    ],
+    [
+      "remote",
+      "pull",
+      "no",
+      "primary"
+    ],
+    [
+      "pull",
+      "up",
+      "",
+      "primary"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "transfer",
+      "file": "deployments/common/scripts/transfer_images.py",
+      "line": 1
+    },
+    {
+      "id": "demo",
+      "file": "deployments/update-demo",
+      "line": 140
+    },
+    {
+      "id": "pull",
+      "file": "deployments/openparrot",
+      "line": 810
+    },
+    {
+      "id": "up",
+      "file": "deployments/openparrot",
+      "line": 814
+    }
+  ]
+}

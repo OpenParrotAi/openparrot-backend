@@ -1,0 +1,13 @@
+{
+  "id": "skills",
+  "description": "Deterministic selected-skill contract tests.",
+  "includeTags": [
+    "deterministic-skill"
+  ],
+  "excludeTags": [
+    "live-provider"
+  ],
+  "parallelism": 1,
+  "allowPlannedCoverage": true
+}
+

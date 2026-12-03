@@ -1,0 +1,16 @@
+{
+  "url": "https://raw.githubusercontent.com/jstedfast/MailKit/f11e199eb639c14e2c4427630cd3a0865a72e425/LICENSE",
+  "sha256": "35b9fc9bfb7a201a6e0b9e3ce71b639a830a2347d4aea55a2b1affbc487a1fb3",
+  "packageLicense": "MIT",
+  "package": "MailKit",
+  "version": "4.18.2",
+  "package_url": "https://api.nuget.org/v3-flatcontainer/mailkit/4.18.2/mailkit.4.18.2.nupkg",
+  "package_sha256": "cbf71985160f24ae80a2b020a96870782a1606bda6cf1130fe55d735b29d2355",
+  "package_sha512": "cmFaj9Rr6A+lHqAeRCMr8dTGu2/ae91j7V27iUZX2n8lFd7MUywkm9b60XSZwAhqZGW4MxK7//jAMXcnmk1k9w==",
+  "package_retrieved_from_official_nuget_and_matches_restored_archive": true,
+  "nuspec_sha256": "a51c28cf1bd8b6dfe51394570084ef384cc67a7b70095bbf33c28b12c1709f2e",
+  "repository": "https://github.com/jstedfast/MailKit",
+  "source_commit": "f11e199eb639c14e2c4427630cd3a0865a72e425",
+  "source_commit_evidence": "SourceLink URL embedded in the exact NuGet portable PDB",
+  "portable_pdb_sha256": "8b79bc02aa7bb99c53348d76946a8ca9498c652cdf75de9d1e5ed139764a88cc"
+}

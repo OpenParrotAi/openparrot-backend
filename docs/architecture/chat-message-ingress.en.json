@@ -1,0 +1,169 @@
+{
+  "type": "flowchart",
+  "title": "Message ingress",
+  "subtitle": "From the App to the durable queue",
+  "eyebrow": "OpenParrotAI · Chat details 1 / 2",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "chat-message-ingress.en.html",
+  "caption": "Any ingress check can return an error. Route checks limits, chat locks and idempotency when enqueueing. Reset commands clear history without an agent run. 202 Accepted confirms enqueueing; the answer is subsequently produced in the backend.",
+  "nodes": [
+    {
+      "id": "send",
+      "label": "Send message",
+      "sub": "Tauri: send_chat_message · POST /api/messages",
+      "shape": "io",
+      "kind": "input",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "auth",
+      "label": "Check authentication",
+      "sub": "Traefik / Connect · JWT / Identity",
+      "kind": "security",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "validate",
+      "label": "Check access",
+      "sub": "Connect / Settings · rights / data / limits",
+      "kind": "security",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "resolve",
+      "label": "Resolve chat",
+      "sub": "Connect → Session · user / chatSessionId",
+      "row": 3,
+      "col": 1
+    },
+    {
+      "id": "ready",
+      "label": "Chat ready?",
+      "sub": "No active history compression",
+      "shape": "decision",
+      "row": 4,
+      "col": 1
+    },
+    {
+      "id": "reject",
+      "label": "Return error",
+      "sub": "Connect → App · no acceptance confirmation",
+      "shape": "terminal",
+      "kind": "muted",
+      "row": 4,
+      "col": 0
+    },
+    {
+      "id": "attachments",
+      "label": "Store attachments",
+      "sub": "Connect · managed attachment files",
+      "row": 5,
+      "col": 1
+    },
+    {
+      "id": "queue",
+      "label": "Enqueue request",
+      "sub": "POST /api/route · durable queue / PostgreSQL",
+      "kind": "store",
+      "focal": true,
+      "row": 6,
+      "col": 1
+    },
+    {
+      "id": "accepted",
+      "label": "Confirm acceptance",
+      "sub": "Connect → App · 202 Accepted / requestId",
+      "shape": "terminal",
+      "row": 7,
+      "col": 1
+    }
+  ],
+  "edges": [
+    [
+      "send",
+      "auth",
+      "HTTPS",
+      "primary"
+    ],
+    [
+      "auth",
+      "validate",
+      "valid",
+      "primary"
+    ],
+    [
+      "validate",
+      "resolve",
+      "allowed",
+      "primary"
+    ],
+    [
+      "resolve",
+      "ready",
+      "chat",
+      "primary"
+    ],
+    [
+      "ready",
+      "attachments",
+      "yes",
+      "primary"
+    ],
+    [
+      "ready",
+      "reject",
+      "no"
+    ],
+    [
+      "attachments",
+      "queue",
+      "internal",
+      "primary"
+    ],
+    [
+      "queue",
+      "accepted",
+      "queued",
+      "primary"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "auth",
+      "file": "services/OpenParrot.Connect/Services/AccessTokenLiveStateMiddleware.cs",
+      "line": 69
+    },
+    {
+      "id": "validate",
+      "file": "services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs",
+      "line": 30
+    },
+    {
+      "id": "resolve",
+      "file": "services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs",
+      "line": 108
+    },
+    {
+      "id": "ready",
+      "file": "services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs",
+      "line": 118
+    },
+    {
+      "id": "queue",
+      "file": "services/OpenParrot.Route/Services/Endpoints/RouteQueueEndpointModule.cs",
+      "line": 28
+    },
+    {
+      "id": "accepted",
+      "file": "services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs",
+      "line": 195
+    }
+  ]
+}

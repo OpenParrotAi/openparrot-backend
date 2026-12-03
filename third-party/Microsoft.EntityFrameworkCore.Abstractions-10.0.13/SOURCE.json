@@ -1,0 +1,15 @@
+{
+  "url": "https://raw.githubusercontent.com/dotnet/dotnet/4099f83977f4d29604a9aeb971fb0a7bc1d5f699/LICENSE.TXT",
+  "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+  "packageLicense": "MIT",
+  "package": "Microsoft.EntityFrameworkCore.Abstractions",
+  "version": "10.0.13",
+  "package_url": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/10.0.13/microsoft.entityframeworkcore.abstractions.10.0.13.nupkg",
+  "package_sha256": "0b08e68d97e1907d0b04a9a135a10122b083fc069e4e380e2ba43f2fe057f3e1",
+  "package_sha512": "7YswdcOl6wnjiA3rZyDGwYrJmWEMjN2kuszwZ9Vn2JYxJ/c47/H8LirL1GlnWNSyZM4oFAMQK94Og8Aey3+4VA==",
+  "package_retrieved_from_official_nuget_and_matches_restored_archive": true,
+  "nuspec_sha256": "61add38cce8761df178c4e15cbec588d0d4da16c468b143649e93380576b5b32",
+  "repository": "https://github.com/dotnet/dotnet",
+  "source_commit": "4099f83977f4d29604a9aeb971fb0a7bc1d5f699",
+  "source_commit_evidence": "NuGet repository commit"
+}

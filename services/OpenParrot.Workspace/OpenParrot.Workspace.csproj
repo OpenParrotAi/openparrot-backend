@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.153.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OpenParrot.Shared\OpenParrot.Shared.csproj" />
+    <ProjectReference Include="..\OpenParrot.Imaging\OpenParrot.Imaging.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\OpenParrot.Connect\Services\WorkspaceFileService.cs" Link="Services\WorkspaceFileService.cs" />
+    <Compile Include="..\OpenParrot.Connect\Services\WorkspaceFileService.Pictures.cs" Link="Services\WorkspaceFileService.Pictures.cs" />
+    <Compile Include="..\OpenParrot.Connect\Services\WorkspaceFileService.Projects.cs" Link="Services\WorkspaceFileService.Projects.cs" />
+    <Compile Include="..\OpenParrot.Connect\Services\WorkspaceMutationLock.cs" Link="Services\WorkspaceMutationLock.cs" />
+  </ItemGroup>
+</Project>

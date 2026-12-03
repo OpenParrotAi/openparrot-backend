@@ -1,0 +1,15 @@
+{
+  "url": "https://raw.githubusercontent.com/dotnet/dotnet/4099f83977f4d29604a9aeb971fb0a7bc1d5f699/LICENSE.TXT",
+  "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+  "packageLicense": "MIT",
+  "package": "Microsoft.EntityFrameworkCore",
+  "version": "10.0.13",
+  "package_url": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/10.0.13/microsoft.entityframeworkcore.10.0.13.nupkg",
+  "package_sha256": "20dbb8ca069284fe2d6f327f090f3915142ff8e9d69bd2fc94cc8ff9e392ea21",
+  "package_sha512": "tloHWYvmtnQMgQTdZofterb+F2lryCl9/tS330rISTBvsMcZVSl1JxH7cEVjuHHKRmB4aFM8xxBMB6zQBoCT1w==",
+  "package_retrieved_from_official_nuget_and_matches_restored_archive": true,
+  "nuspec_sha256": "b45335d089eb01851442b2a524743abcd5eacdd49555af85d765cb6c5707070b",
+  "repository": "https://github.com/dotnet/dotnet",
+  "source_commit": "4099f83977f4d29604a9aeb971fb0a7bc1d5f699",
+  "source_commit_evidence": "NuGet repository commit"
+}

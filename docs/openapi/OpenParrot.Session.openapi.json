@@ -1,0 +1,5543 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OpenParrot.Session",
+    "description": "Session, task, run, audit, notification, usage, and statistics storage for OpenParrot. Most routes are intended for inter-service callers; only `/healthz` is public.\n\nThis document describes the HTTP API of the **OpenParrot.Session** service. Of its 73 operations, 1 are public, 24 are internal service routes (tagged `x-internal`).",
+    "contact": {
+      "name": "OpenParrot",
+      "url": "https://openparrot.local"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/api/session/internal/attachment-references": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "description": "**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetSessionAttachmentReferences",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentReferencePage"
+                }
+              }
+            }
+          }
+        },
+        "x-internal": true
+      }
+    },
+    "/api/audit/events": {
+      "post": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Append an audit event",
+        "description": "Persists a single audit event. The `Details` payload is sanitised server-side to redact secrets and PII before storage.\n\n**Required OpenParrot scopes:** `audit:write`, `session-audit:append`.",
+        "operationId": "StoreAuditEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "audit:write",
+              "session-audit:append"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "audit:write",
+          "session-audit:append"
+        ]
+      }
+    },
+    "/api/agents/{agentId}/chat-navigation": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "GetChatNavigation",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetChatNavigation",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChatNavigationGroup"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-navigation/groups/{groupKey}": {
+      "patch": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "UpdateChatNavigation",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "UpdateChatNavigation",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatNavigationGroupUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatNavigationGroup"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-navigation/groups/{groupKey}/move": {
+      "post": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "MoveNavigationChat",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "MoveNavigationChat",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatNavigationMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatNavigationGroup"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-sessions": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "List an agent's chats for a user",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "ListChatSessions",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupKey",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSessionRecordCursorPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      },
+      "post": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Create an empty chat",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "CreateChatSession",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSessionRecord"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-sessions/{chatSessionId}": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Get an owned chat without scanning list pages",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetChatSession",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSessionRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      },
+      "patch": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Rename a chat",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "RenameChatSession",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatSessionRename"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSessionRecord"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      },
+      "delete": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Delete an idle chat after acquiring its Route admission gate",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "DeleteChatSession",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-sessions/{chatSessionId}/activity": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Get the current model or tool activity for an owned chat",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetChatActivity",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatActivityStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-sessions/{chatSessionId}/usage": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Get retained usage for an owned chat, including delegated calls",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetChatUsage",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSessionUsage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-sessions/resolve": {
+      "post": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Resolve the default or explicitly selected chat",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "ResolveChatSession",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatSessionResolve"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/monitoring/sample-batches": {
+      "post": {
+        "tags": [
+          "monitoring",
+          "internal"
+        ],
+        "summary": "Ingest a compute monitoring sample batch",
+        "description": "**Required OpenParrot scopes:** `monitoring:write`.",
+        "operationId": "IngestMonitoringSampleBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitoringSampleBatchSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "monitoring:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "monitoring:write"
+        ]
+      }
+    },
+    "/api/monitoring/overview": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get current compute overview",
+        "description": "**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetComputeOverview",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/monitoring/timeseries": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Get compute metric time series",
+        "description": "**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetComputeTimeseries",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "serviceKey",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/monitoring/activity": {
+      "get": {
+        "tags": [
+          "monitoring"
+        ],
+        "summary": "Correlate runs with compute samples",
+        "description": "**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetComputeActivity",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/monitoring/alerts": {
+      "get": {
+        "tags": [
+          "monitoring",
+          "alerts"
+        ],
+        "summary": "List administrator compute alerts",
+        "description": "**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "ListComputeAlerts",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unacknowledgedOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/monitoring/alerts/{eventId}/acknowledge": {
+      "post": {
+        "tags": [
+          "monitoring",
+          "alerts"
+        ],
+        "summary": "Acknowledge an administrator compute alert",
+        "description": "**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:write`.",
+        "operationId": "AcknowledgeComputeAlert",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComputeAlertAcknowledgeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:write"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness probe",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "List user notifications",
+        "description": "Returns the most recent notifications for the calling user (or the userId passed by an internal service). The configured query policy bounds `?limit`; `?cursor` continues an opaque page and `?unreadOnly=true` filters read rows.\n\n**Required OpenParrot scopes:** `session-notifications:read`, `sessions:read`.",
+        "operationId": "ListUserNotifications",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unreadOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-notifications:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-notifications:read",
+          "sessions:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Create a user notification",
+        "description": "Persists a notification destined for a user. Connect polls/queries this to display inboxes in the Tauri desktop and mobile apps.\n\n**Required OpenParrot scopes:** `session-notifications:write`, `sessions:write`.",
+        "operationId": "CreateUserNotification",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserNotificationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-notifications:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-notifications:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/notifications/{notificationId}/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark a single notification as read",
+        "description": "Returns 404 if the notification does not exist or is not owned by the user.\n\n**Required OpenParrot scopes:** `session-notifications:write`, `sessions:write`.",
+        "operationId": "MarkUserNotificationRead",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-notifications:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-notifications:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Mark every unread notification for a user as read",
+        "description": "Returns the count of notifications that transitioned to read.\n\n**Required OpenParrot scopes:** `session-notifications:write`, `sessions:write`.",
+        "operationId": "MarkAllUserNotificationsRead",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserNotificationMarkAllReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-notifications:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-notifications:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/projects/chats/{chatId}": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "GetProjectChat",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetProjectChat",
+        "parameters": [
+          {
+            "name": "chatId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/projects/{id}/chats": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "ListProjectChats",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "ListProjectChats",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/agents/{agentId}/chat-sessions/{chatId}/project": {
+      "put": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "AssignChatProject",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "AssignChatProject",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatProjectWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/questions": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Persist a durable user_question",
+        "description": "Stores a pending agent question (idempotent on questionId) and creates the linked user_question notification so clients learn about it even when no live stream is open. AgentId identifies the asking agent; optional AskingAgentDisplayName preserves its user-facing label, while OwnerAgentId identifies the selectable workflow owner.\n\n**Required OpenParrot scopes:** `session-questions:write`, `sessions:write`.",
+        "operationId": "CreatePendingQuestion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingQuestionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-questions:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-questions:write",
+          "sessions:write"
+        ]
+      },
+      "get": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "List durable questions for a user or a delegation plan",
+        "description": "Requires `?userId` or `?workflowPlanId` (plan cancellation resolves a plan's open questions). Supports `?agentId`, `?state` (Pending/Answered/Dismissed/Cancelled), a query-policy-bounded `?limit`, and an opaque `?cursor`. Results are ordered oldest-first so the longest-waiting question surfaces on top.\n\n**Required OpenParrot scopes:** `session-questions:read`, `sessions:read`.",
+        "operationId": "ListPendingQuestions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workflowPlanId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PendingQuestionState"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-questions:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-questions:read",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/questions/{questionId}": {
+      "get": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Fetch a single durable question by id",
+        "description": "**Required OpenParrot scopes:** `session-questions:read`, `sessions:read`.",
+        "operationId": "GetPendingQuestion",
+        "parameters": [
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-questions:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-questions:read",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/questions/{questionId}/resolve": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Resolve a durable question (answered / dismissed / cancelled)",
+        "description": "Applies a conditional Pending→resolved transition and marks the linked notification read. Returns 409 with `not_pending` when a concurrent resolution already won.\n\n**Required OpenParrot scopes:** `session-questions:write`, `sessions:write`.",
+        "operationId": "ResolvePendingQuestion",
+        "parameters": [
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PendingQuestionResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-questions:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-questions:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/questions/{questionId}/suspend": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Record that the asking run suspended while this question stayed pending",
+        "description": "**Required OpenParrot scopes:** `session-questions:write`, `sessions:write`.",
+        "operationId": "MarkPendingQuestionSuspended",
+        "parameters": [
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-questions:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-questions:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/internal/run-authority/{runId}": {
+      "get": {
+        "tags": [
+          "OpenParrot.Session"
+        ],
+        "summary": "Verify the immutable user and agent authority of a run",
+        "description": "**Required OpenParrot scopes:** `session-run-authority:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "ResolveRunAuthority",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-run-authority:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-run-authority:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/runs": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Create a new run record",
+        "description": "Persists a fresh run in the pending state. Called by the Route worker when it dequeues a request.\n\n**Required OpenParrot scopes:** `session-runs:write`, `sessions:write`.",
+        "operationId": "StoreRun",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Run"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/runs/{runId}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Get a run by id",
+        "description": "Returns 404 if the run does not exist.\n\n**Required OpenParrot scopes:** `session-runs:read`, `sessions:read`.",
+        "operationId": "GetRun",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:read",
+          "sessions:read"
+        ]
+      },
+      "put": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Update a run's status or failure metadata",
+        "description": "Used by the Route worker to transition runs through pending → running → completed/failed states. Returns 404 if the run does not exist.\n\n**Required OpenParrot scopes:** `session-runs:write`, `sessions:write`.",
+        "operationId": "UpdateRun",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/runs/by-correlation/{correlationId}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Look up a run by its correlationId",
+        "description": "Convenience lookup used by SSE stream proxies to find the run for an inbound correlation.\n\n**Required OpenParrot scopes:** `session-runs:read`, `sessions:read`.",
+        "operationId": "GetRunByCorrelation",
+        "parameters": [
+          {
+            "name": "correlationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:read",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/runs/by-job/{agentId}/{jobId}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "List recent runs for a (agent, job) pair",
+        "description": "Returns the most recent N runs (default 3) in reverse chronological order.\n\n**Required OpenParrot scopes:** `session-runs:read`, `sessions:read`.",
+        "operationId": "GetRunsByJob",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:read",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/runs/by-agent/{agentId}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "List recent runs for an agent",
+        "description": "Returns the most recent N runs (default 10) in reverse chronological order.\n\n**Required OpenParrot scopes:** `session-runs:read`, `sessions:read`.",
+        "operationId": "GetRunsByAgent",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:read",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/runs/{runId}/steps": {
+      "post": {
+        "tags": [
+          "runs",
+          "steps"
+        ],
+        "summary": "Append a step to a run",
+        "description": "Persists a single run step. The route's `runId` must match the step's `RunId`. Returns 404 if the parent run does not exist.\n\n**Required OpenParrot scopes:** `session-runs:write`, `sessions:write`.",
+        "operationId": "StoreRunStep",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:write",
+          "sessions:write"
+        ]
+      },
+      "get": {
+        "tags": [
+          "runs",
+          "steps"
+        ],
+        "summary": "List a bounded page of steps for a run, in order",
+        "description": "Returns steps ordered by `StepOrder`; continue with the opaque `nextCursor`.\n\n**Required OpenParrot scopes:** `session-runs:read`, `sessions:read`.",
+        "operationId": "GetRunSteps",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-runs:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-runs:read",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/sessions/{agentId}/messages": {
+      "post": {
+        "tags": [
+          "sessions",
+          "messages"
+        ],
+        "summary": "Append a message to a session",
+        "description": "Stores a single message in the per-(agent, user, channel) session log. Returns the persisted record including its assigned `MessageId` and `Sequence`.\n\n**Required OpenParrot scopes:** `sessions:write`.",
+        "operationId": "StoreSessionMessage",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionMessage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ]
+      },
+      "get": {
+        "tags": [
+          "sessions",
+          "messages"
+        ],
+        "summary": "List messages from a session",
+        "description": "Returns a bounded message page in sequence order. Continue older pages with opaque `?cursor`; the `userId` is forced to the caller's id for non-admin User principals.\n\n**Required OpenParrot scopes:** `sessions:read`.",
+        "operationId": "GetSessionMessages",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ChannelKind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "afterSequence",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "sessions",
+          "messages"
+        ],
+        "summary": "Clear all messages from a session",
+        "description": "Removes every message in the (agent, user, channel) session log. Returns a count of deleted messages.\n\n**Required OpenParrot scopes:** `sessions:write`.",
+        "operationId": "ClearSessionMessages",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChannelKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/sessions/{agentId}/messages/{messageId}/pair": {
+      "delete": {
+        "tags": [
+          "sessions",
+          "messages"
+        ],
+        "summary": "Delete one complete App question-and-answer pair",
+        "description": "Deletes exactly one user question and one assistant answer belonging to the same completed run in an owned chat. Returns 409 for incomplete or complex runs and active chats.\n\n**Required OpenParrot scopes:** `sessions:write`.",
+        "operationId": "DeleteSessionMessagePair",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/sessions/{agentId}/history-metrics": {
+      "post": {
+        "tags": [
+          "sessions",
+          "messages"
+        ],
+        "summary": "Update session history token metrics",
+        "description": "Stores the latest observed prompt input-token count for a user-visible chat and creates an idempotent warning notification when requested.\n\n**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "UpsertSessionHistoryMetrics",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionHistoryMetricsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/sessions/{agentId}/runtime-info": {
+      "get": {
+        "tags": [
+          "sessions",
+          "runtime"
+        ],
+        "summary": "Get the most recent runtime info for a session",
+        "description": "Returns the latest persisted runtime snapshot (model, provider, status, tokens, etc.) for the (agent, user, channel) tuple.\n\n**Required OpenParrot scopes:** `sessions:read`.",
+        "operationId": "GetSessionRuntimeInfo",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChannelKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/sessions/{agentId}/history-compressions": {
+      "post": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Begin chat history compression",
+        "description": "Creates a durable compression operation for one session scope. Internal callers supply the already-authorized user and channel.\n\n**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "BeginSessionHistoryCompression",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryCompressionStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/sessions/{agentId}/history-compressions/current": {
+      "get": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Get current chat history compression",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetCurrentSessionHistoryCompression",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChannelKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/history-compressions/{operationId}/source": {
+      "get": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Get the immutable source snapshot for a compression operation",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetHistoryCompressionSource",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/history-compressions/{operationId}/running": {
+      "post": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Mark a compression operation as running",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "MarkHistoryCompressionRunning",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryCompressionRunningUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/history-compressions/{operationId}/complete": {
+      "post": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Commit a successful compression checkpoint",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "CompleteHistoryCompression",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryCompressionCompleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/history-compressions/{operationId}/fail": {
+      "post": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Fail or cancel a compression operation",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "FailHistoryCompression",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryCompressionFailureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/sessions/{agentId}/model-context": {
+      "get": {
+        "tags": [
+          "sessions",
+          "compression"
+        ],
+        "summary": "Get checkpoint summary and uncompacted messages for an LLM request",
+        "description": "**Required OpenParrot scopes:** `sessions:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetSessionModelContext",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatSessionId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ChannelKind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/statistics/overview": {
+      "get": {
+        "tags": [
+          "statistics"
+        ],
+        "summary": "Aggregate usage overview (totals, costs, success rate)",
+        "description": "Supports `?from&to` (defaults: last 30 days). Returns counts and cost rollups.\n\n**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetStatisticsOverview",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatisticsOverview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/statistics/usage/by-provider": {
+      "get": {
+        "tags": [
+          "statistics",
+          "usage"
+        ],
+        "summary": "Usage grouped by provider",
+        "description": "Token and cost aggregates per provider, optionally filtered by `?from&to`.\n\n**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetUsageByProvider",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatisticsProviderUsage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/statistics/usage/by-agent": {
+      "get": {
+        "tags": [
+          "statistics",
+          "usage"
+        ],
+        "summary": "Usage grouped by agent",
+        "description": "Token and cost aggregates per agent, optionally filtered by `?from&to`.\n\n**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetUsageByAgent",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatisticsAgentUsage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/statistics/usage/by-user": {
+      "get": {
+        "tags": [
+          "statistics",
+          "usage"
+        ],
+        "summary": "Usage grouped by user",
+        "description": "Token and cost aggregates per user, optionally filtered by `?from&to`.\n\n**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetUsageByUser",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatisticsUserUsage"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/statistics/usage/timeseries": {
+      "get": {
+        "tags": [
+          "statistics",
+          "usage"
+        ],
+        "summary": "Usage timeseries (token counts over time)",
+        "description": "Bucket size via `?bucket=hour|day|week` (default `day`). Optionally filtered by `?from&to`.\n\n**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetUsageTimeseries",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatisticsTimePoint"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/statistics/providers/budgets": {
+      "get": {
+        "tags": [
+          "statistics",
+          "budgets"
+        ],
+        "summary": "Per-provider budget consumption snapshot",
+        "description": "Returns the configured monthly cap and current consumption for every provider that has a budget configured.\n\n**Required OpenParrot scopes:** `session-monitoring:admin`, `sessions:read`.",
+        "operationId": "GetProviderBudgets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatisticsProviderBudget"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-monitoring:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-monitoring:admin",
+          "sessions:read"
+        ]
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "List tasks for a user (optionally filtered by agent/status)",
+        "description": "Returns a bounded task page for the given user, optionally narrowed by `?agentId` and `?status`; continue with the opaque `nextCursor`.\n\n**Required OpenParrot scopes:** `session-tasks:read`, `sessions:read`.",
+        "operationId": "ListTasks",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AgentTaskStatus"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:read",
+          "sessions:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Create a task",
+        "description": "Validates and persists a new task in the backlog state.\n\n**Required OpenParrot scopes:** `session-tasks:write`, `sessions:write`.",
+        "operationId": "CreateTask",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTaskCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/tasks/{taskId}": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Get a task by id",
+        "description": "Returns 404 if the task does not exist or is not owned by the given userId.\n\n**Required OpenParrot scopes:** `session-tasks:read`, `sessions:read`.",
+        "operationId": "GetTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:read",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:read",
+          "sessions:read"
+        ]
+      },
+      "put": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Update a backlog task",
+        "description": "Replaces a task's title/description/configured-artifacts while it is still in the backlog state. Returns 404 if the task is not in the backlog.\n\n**Required OpenParrot scopes:** `session-tasks:write`, `sessions:write`.",
+        "operationId": "UpdateTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTaskBacklogUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:write",
+          "sessions:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Delete a task",
+        "description": "Returns 204 on success, 404 if not found, 400 if the task has reached a terminal state.\n\n**Required OpenParrot scopes:** `session-tasks:write`, `sessions:write`.",
+        "operationId": "DeleteTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/tasks/{taskId}/dispatch": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Mark a task as dispatched",
+        "description": "Transitions a backlog task to the dispatched state, ready for the Route worker to pick up. Returns 404 if the task is not in the backlog.\n\n**Required OpenParrot scopes:** `session-tasks:write`, `sessions:write`.",
+        "operationId": "DispatchTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTaskDispatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/tasks/{taskId}/revert-dispatch": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Revert a dispatched task back to the backlog",
+        "description": "Used when dispatch needs to be undone (e.g. the Route worker rejected the task). Returns 404 if the task is not in the dispatched state.\n\n**Required OpenParrot scopes:** `session-tasks:write`, `sessions:write`.",
+        "operationId": "RevertTaskDispatch",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTaskDispatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/tasks/by-correlation/{correlationId}/fail": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Mark the task matching a correlationId as failed",
+        "description": "Looks up a task by its correlation id (set during dispatch) and transitions it to the failed state. Returns 404 if no task matches.\n\n**Required OpenParrot scopes:** `session-tasks:write`, `sessions:write`.",
+        "operationId": "FailTaskByCorrelation",
+        "parameters": [
+          {
+            "name": "correlationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTaskFailureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-tasks:write",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-tasks:write",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/usage": {
+      "post": {
+        "tags": [
+          "usage"
+        ],
+        "summary": "Append a provider-usage record",
+        "description": "Records a single LLM call's token and cost metrics. Feeds the statistics endpoints.\n\n**Required OpenParrot scopes:** `sessions:write`.",
+        "operationId": "AddUsageRecord",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageRecordSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/internal/user-erasure": {
+      "post": {
+        "tags": [
+          "internal-erasure"
+        ],
+        "summary": "Erase one bounded batch of user-owned Session data",
+        "description": "**Required OpenParrot scopes:** `sessions:write`.",
+        "operationId": "EraseSessionUserData",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserErasureDispatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/usage-limits/users/{userId}": {
+      "get": {
+        "tags": [
+          "usage-limits"
+        ],
+        "summary": "Get user usage limit status",
+        "description": "Returns the user's configured monthly agent-usage limit and month-to-date usage.\n\n**Required OpenParrot scopes:** `session-usage:admin`, `sessions:read`.",
+        "operationId": "GetUserUsageLimit",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-usage:admin",
+              "sessions:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-usage:admin",
+          "sessions:read"
+        ]
+      },
+      "put": {
+        "tags": [
+          "usage-limits"
+        ],
+        "summary": "Set user usage limit",
+        "description": "Configures a monthly per-user agent usage limit. Use `Unlimited` to remove the limit.\n\n**Required OpenParrot scopes:** `session-usage:admin`, `sessions:write`.",
+        "operationId": "UpsertUserUsageLimit",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUsageLimitUpsert"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-usage:admin",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-usage:admin",
+          "sessions:write"
+        ]
+      }
+    },
+    "/api/usage-limits/users/{userId}/reset": {
+      "post": {
+        "tags": [
+          "usage-limits"
+        ],
+        "summary": "Reset user usage limit period",
+        "description": "Starts a fresh usage period for the current UTC month by recording `lastManualResetAt`.\n\n**Required OpenParrot scopes:** `session-usage:admin`, `sessions:write`.",
+        "operationId": "ResetUserUsageLimit",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "session-usage:admin",
+              "sessions:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "session-usage:admin",
+          "sessions:write"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentTaskBacklogUpdate": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentTaskCreate": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentTaskDispatchRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentTaskFailureRequest": {
+        "type": "object",
+        "properties": {
+          "failureReason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentTaskStatus": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "AttachmentKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "AttachmentReferencePage": {
+        "type": "object",
+        "properties": {
+          "storageKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChannelKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ChatActivityStatus": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true
+          },
+          "toolName": {
+            "type": "string",
+            "nullable": true
+          },
+          "runCreatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatNavigationGroup": {
+        "type": "object",
+        "properties": {
+          "groupKey": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchingCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "collapsed": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "manualOrder": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatNavigationGroupUpdate": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "collapsed": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "resetOrder": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatNavigationMove": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "chatSessionId": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "targetChatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatProjectWrite": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatSessionRecord": {
+        "type": "object",
+        "properties": {
+          "chatSessionId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isWorking": {
+            "type": "boolean"
+          },
+          "hasPendingQuestion": {
+            "type": "boolean"
+          },
+          "projectId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatSessionRecordCursorPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatSessionRecord"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatSessionRename": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatSessionResolve": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "create": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChatSessionUsage": {
+        "type": "object",
+        "properties": {
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "usageRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missingInputTokenRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "missingOutputTokenRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "usageRetentionDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ComputeAlertAcknowledgeRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryCompressionCompleteRequest": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "estimatedInputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "summarizedMessageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryCompressionFailureRequest": {
+        "type": "object",
+        "properties": {
+          "errorCode": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryCompressionRunningUpdate": {
+        "type": "object",
+        "properties": {
+          "workerId": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryCompressionStartRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryMetricProvenance": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "MessageAttachment": {
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttachmentKind"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "base64Data": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "storagePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcriptText": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcriptLanguage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonitoringFilesystemSampleSubmission": {
+        "type": "object",
+        "properties": {
+          "filesystemKey": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "totalBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "availableBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "usedBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "usedPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonitoringSampleBatchSubmission": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string"
+          },
+          "deploymentId": {
+            "type": "string"
+          },
+          "collectorId": {
+            "type": "string"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "logicalCpuCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hostMemoryTotalBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitoringServiceSampleSubmission"
+            }
+          },
+          "filesystems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitoringFilesystemSampleSubmission"
+            }
+          },
+          "settingsUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonitoringServiceSampleSubmission": {
+        "type": "object",
+        "properties": {
+          "serviceKey": {
+            "type": "string"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "containerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "nullable": true
+          },
+          "cpuPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "cpuCores": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "memoryUsedBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "memoryLimitBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "memoryPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "pids": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "networkReceiveBytesPerSecond": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "networkTransmitBytesPerSecond": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "blockReadBytesPerSecond": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "blockWriteBytesPerSecond": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "networkReceiveBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "networkTransmitBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "blockReadBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "blockWriteBytes": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "restartCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PendingQuestionCreate": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "toolCallId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDescriptor"
+            }
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workflowPlanId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workflowNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerAgentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "askingAgentDisplayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PendingQuestionResolveRequest": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PendingQuestionState"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserQuestionAnswer"
+            },
+            "nullable": true
+          },
+          "resolvedBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PendingQuestionState": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ProviderBudgetSource": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "QuestionDescriptor": {
+        "type": "object",
+        "properties": {
+          "header": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionOption"
+            },
+            "nullable": true
+          },
+          "allowCustom": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuestionOption": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Run": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunStatus": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RunStep": {
+        "type": "object",
+        "properties": {
+          "stepId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "stepOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stepType": {
+            "$ref": "#/components/schemas/RunStepType"
+          },
+          "status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "input": {
+            "type": "string",
+            "nullable": true
+          },
+          "output": {
+            "type": "string",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunStepType": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RunUpdate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SessionHistoryMetricsUpdate": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warningThreshold": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warnForChatHistorySize": {
+            "type": "boolean"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentDisplayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/HistoryMetricProvenance"
+          },
+          "createWarningNotification": {
+            "type": "boolean"
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SessionMessage": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "$ref": "#/components/schemas/SessionMessageRole"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionMessageKind"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "nullable": true
+          },
+          "sequenceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "chatHistoryInputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "chatHistoryInputTokenWarningThreshold": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "warnForChatHistorySize": {
+            "type": "boolean"
+          },
+          "chatHistoryInputTokensObservedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "chatHistoryInputTokensProvenance": {
+            "$ref": "#/components/schemas/HistoryMetricProvenance"
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SessionMessageKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SessionMessageRole": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "StatisticsAgentUsage": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "runCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatisticsOverview": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "agentCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taskTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tasksByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "jobCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "jobsEnabled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "jobsDisabled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "runTotal": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "runsByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "usageRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatisticsProviderBudget": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "monthlyMoneyCap": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "spentMonthToDate": {
+            "type": "number",
+            "format": "double"
+          },
+          "remainingAmount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "capSource": {
+            "$ref": "#/components/schemas/ProviderBudgetSource"
+          },
+          "monthlyTokenCap": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "usedMonthToDateTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "remainingTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "tokenCapSource": {
+            "$ref": "#/components/schemas/ProviderBudgetSource"
+          },
+          "billingSource": {
+            "$ref": "#/components/schemas/ProviderBudgetSource"
+          },
+          "externalAvailableAmount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "externalTotalGrantedAmount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "liveFetchedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "liveError": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthStartUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "externalCurrencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatisticsProviderUsage": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "runCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatisticsTimePoint": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatisticsUserUsage": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "runCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "knownCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reestimatedCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unavailableCostRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UsageRecordSubmission": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "estimatedCost": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "stepId": {
+            "type": "string",
+            "nullable": true
+          },
+          "usageId": {
+            "type": "string",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserErasureDispatchRequest": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "pseudonym": {
+            "type": "string"
+          },
+          "batchSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "collectAttachmentsOnly": {
+            "type": "boolean"
+          },
+          "ownedAgentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ownedJobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserErasureOwnedJob"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserErasureOwnedJob": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserNotificationCreate": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "notificationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "agentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "taskId": {
+            "type": "string",
+            "nullable": true
+          },
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "runId": {
+            "type": "string",
+            "nullable": true
+          },
+          "planId": {
+            "type": "string",
+            "nullable": true
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "metadataJson": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserNotificationMarkAllReadRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserQuestionAnswer": {
+        "type": "object",
+        "properties": {
+          "header": {
+            "type": "string"
+          },
+          "selectedLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "customText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserUsageLimitKind": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "UserUsageLimitUpsert": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/UserUsageLimitKind"
+          },
+          "tokenLimit": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "moneyLimit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "OpenParrot JWT. Obtain one from `POST /api/identity/auth/login` (claim: `scopes`, space-separated).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ClientApiKey": {
+        "type": "apiKey",
+        "description": "API key used by trusted OpenParrot integrations.",
+        "name": "X-OpenParrot-ApiKey",
+        "in": "header"
+      },
+      "InternalMesh": {
+        "type": "http",
+        "description": "Internal mTLS — services authenticate via client certificates at the mesh boundary. Consumed automatically by the mesh; no manual header is set.",
+        "scheme": "mtls"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "alerts",
+      "description": "Operations grouped under `alerts`."
+    },
+    {
+      "name": "audit",
+      "description": "Operations grouped under `audit`."
+    },
+    {
+      "name": "budgets",
+      "description": "Operations grouped under `budgets`."
+    },
+    {
+      "name": "compression",
+      "description": "Operations grouped under `compression`."
+    },
+    {
+      "name": "health",
+      "description": "Operations grouped under `health`."
+    },
+    {
+      "name": "internal",
+      "description": "Operations grouped under `internal`."
+    },
+    {
+      "name": "internal-erasure",
+      "description": "Operations grouped under `internal-erasure`."
+    },
+    {
+      "name": "messages",
+      "description": "Operations grouped under `messages`."
+    },
+    {
+      "name": "monitoring",
+      "description": "Operations grouped under `monitoring`."
+    },
+    {
+      "name": "notifications",
+      "description": "Operations grouped under `notifications`."
+    },
+    {
+      "name": "questions",
+      "description": "Operations grouped under `questions`."
+    },
+    {
+      "name": "runs",
+      "description": "Operations grouped under `runs`."
+    },
+    {
+      "name": "runtime",
+      "description": "Operations grouped under `runtime`."
+    },
+    {
+      "name": "sessions",
+      "description": "Operations grouped under `sessions`."
+    },
+    {
+      "name": "statistics",
+      "description": "Operations grouped under `statistics`."
+    },
+    {
+      "name": "steps",
+      "description": "Operations grouped under `steps`."
+    },
+    {
+      "name": "tasks",
+      "description": "Operations grouped under `tasks`."
+    },
+    {
+      "name": "usage",
+      "description": "Operations grouped under `usage`."
+    },
+    {
+      "name": "usage-limits",
+      "description": "Operations grouped under `usage-limits`."
+    }
+  ]
+}

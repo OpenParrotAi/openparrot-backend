@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Apply a published backend image manifest to existing installations over SSH."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import uuid
+
+
+DEPLOYMENTS = Path(__file__).resolve().parent
+SCRIPTS = DEPLOYMENTS / "common/scripts"
+sys.path.insert(0, str(SCRIPTS))
+from image_pins import SCENARIOS, UpdateError, destination_images, load_json, validate_manifest
+from transfer_images import prepare_images, port, terminate_transfer, TransferTerminated
+
+
+BOOTSTRAP = """import json, sys, types
+payload = json.load(sys.stdin)
+for name in ('image_pins', 'update_images_remote'):
+    module = types.ModuleType(name)
+    sys.modules[name] = module
+    exec(compile(payload['modules'][name], name + '.py', 'exec'), module.__dict__)
+sys.exit(sys.modules['update_images_remote'].entry(payload['request']))
+"""
+
+
+def git(*args):
+    result = subprocess.run(["git", "-C", str(DEPLOYMENTS.parent), *args], capture_output=True, text=True)
+    if result.returncode:
+        raise UpdateError(f"git {args[0]} failed; check origin access and the published backend manifest")
+    return result.stdout.strip()
+
+
+def latest_manifest():
+    remote = git("ls-remote", "origin", "refs/heads/main").split()
+    if len(remote) != 2 or not re.fullmatch(r"[0-9a-f]{40}", remote[0]):
+        raise UpdateError("origin/main could not be resolved")
+    revision = remote[0]
+    # Use the resolved SHA even if another process fetches or main advances.
+    git("fetch", "--no-tags", "--no-write-fetch-head", "origin", revision)
+    manifest = validate_manifest(load_json(git("show", revision + ":deployments/common/backend-images.lock.json")))
+    version = manifest.get("releaseVersion")
+    label = f"{version} ({manifest['sourceRevision']})" if version else manifest["sourceRevision"]
+    print(f"Selected manifest from main {revision}; backend release {label}.", flush=True)
+    return manifest
+
+
+def load_targets(path):
+    document = load_json(path.read_bytes())
+    if (not isinstance(document, dict) or type(document.get("schemaVersion")) is not int
+            or document["schemaVersion"] != 1 or not isinstance(document.get("targets"), dict) or not document["targets"]):
+        raise UpdateError("target configuration requires schemaVersion 1 and a non-empty targets object")
+    installations = set()
+    for name, target in document["targets"].items():
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or not isinstance(target, dict):
+            raise UpdateError("invalid target name or configuration")
+        if set(target) != {"ssh", "deploymentDirectory", "scenario"}:
+            raise UpdateError(f"{name}: specify only ssh, deploymentDirectory, and scenario")
+        if not isinstance(target["ssh"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.@:\[\]-]*", target["ssh"]):
+            raise UpdateError(f"{name}: ssh must be a destination or SSH alias, without options")
+        path = target["deploymentDirectory"]
+        if not isinstance(path, str) or not path.startswith("/") or any(char in path for char in "\x00\r\n"):
+            raise UpdateError(f"{name}: deploymentDirectory must be an absolute server path")
+        if target["scenario"] not in SCENARIOS:
+            raise UpdateError(f"{name}: unknown scenario")
+        identity = (target["ssh"], path.rstrip("/"), target["scenario"])
+        if identity in installations:
+            raise UpdateError("the same installation appears more than once in the target file")
+        installations.add(identity)
+    return document["targets"]
+
+
+def rollback_command(name, update_id, targets_file):
+    return shlex.join(["./deployments/update-demo", "--targets", str(targets_file),
+                       "--target", name, "--rollback", update_id])
+
+
+def deploy(name, target, manifest, args):
+    update_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
+    request = {"target": target, "manifest": manifest, "dryRun": args.dry_run,
+               "rollback": args.rollback, "updateId": update_id}
+    if getattr(args, "transfer", False):
+        request["registryPort"] = args.registry_port
+    payload = json.dumps({"request": request, "modules": {
+        module: (SCRIPTS / (module + ".py")).read_text()
+        for module in ("image_pins", "update_images_remote")
+    }})
+    command = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+               "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3",
+               target["ssh"], "exec python3 -c " + shlex.quote(BOOTSTRAP)]
+    print(f"[{name}] Inspecting installation; request {update_id}.", flush=True)
+    last_id, final_status, activation = update_id, None, False
+    # Keep SSH diagnostics separate from application output; remote commands may
+    # contain secrets in stderr, so only the helper's safe JSON events are shown.
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True) as process:
+        try:
+            process.stdin.write(payload)
+            process.stdin.close()
+            for line in process.stdout:
+                event = load_json(line)
+                if not isinstance(event, dict):
+                    raise UpdateError("invalid remote deployment response")
+                if event.get("updateId"):
+                    last_id = event["updateId"]
+                status = event.get("status")
+                if status == "preview":
+                    for image, change in event["changes"].items():
+                        print(f"[{name}] {image}: {change['before']} -> {change['after']}", flush=True)
+                    print(f"[{name}] Affected services: {', '.join(event['affectedServices']) or 'none'}.", flush=True)
+                    if event.get("recovering"):
+                        print(f"[{name}] Reconciling unfinished update {last_id}.", flush=True)
+                elif status in {"error", "failed"}:
+                    print(f"[{name}] {event['error']}", file=sys.stderr, flush=True)
+                elif status:
+                    print(f"[{name}] {status}" + (f" ({last_id})" if event.get("updateId") else ""), flush=True)
+                activation = activation or status in {"activating", "failed"}
+                if status in {"succeeded", "current", "dry-run"}:
+                    final_status = status
+            code = process.wait()
+        except (KeyboardInterrupt, BrokenPipeError, UpdateError):
+            process.terminate()
+            process.wait()
+            print(f"[{name}] SSH interrupted; server outcome is uncertain. Request/update: {last_id}.", file=sys.stderr)
+            if not args.dry_run:
+                print("Inspect the server record or retry the same manifest. Rollback, if a record exists:\n" +
+                      rollback_command(name, last_id, args.targets), file=sys.stderr)
+            raise UpdateError("deployment interrupted; no further targets were updated") from None
+    if code != 0 or final_status is None:
+        if code == 255 or final_status is None:
+            print(f"[{name}] Update not confirmed; inspect the server record for {last_id} before assuming an outcome.", file=sys.stderr)
+        if not args.dry_run and (activation or code == 255):
+            print("Rollback, if a record exists:\n" + rollback_command(name, last_id, args.targets), file=sys.stderr)
+        raise UpdateError(f"{name}: deployment failed; no further targets were updated")
+
+
+def transfer_for_target(target, manifest, args):
+    transfer_args = argparse.Namespace(remote=target["ssh"], registry_port=args.registry_port,
+                                       local_port=args.local_port, dry_run=args.dry_run)
+    previous_handler = signal.signal(signal.SIGTERM, terminate_transfer)
+    try:
+        images = prepare_images(transfer_args, manifest)
+        if not args.dry_run and images != destination_images(manifest["images"], args.registry_port):
+            raise UpdateError("transferred image references do not match the selected release")
+    finally:
+        signal.signal(signal.SIGTERM, previous_handler)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    selected = parser.add_mutually_exclusive_group(required=True)
+    selected.add_argument("--target", help="name in the local target configuration")
+    selected.add_argument("--all", action="store_true", help="update all targets sequentially in name order")
+    parser.add_argument("--targets", type=Path, default=DEPLOYMENTS / "targets.local.json")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--manifest", type=Path, help="saved backend image manifest instead of fetching origin/main")
+    source.add_argument("--rollback", help="restore image references saved by a server update record")
+    parser.add_argument("--dry-run", action="store_true", help="inspect over SSH without changing the installation")
+    parser.add_argument("--transfer", action="store_true",
+                        help="transfer published images over SSH, then update pins and activate backend services")
+    parser.add_argument("--registry-port", type=port, help="server loopback registry port with --transfer (default: 5000)")
+    parser.add_argument("--local-port", type=port, help="local SSH tunnel port with --transfer (default: 15000)")
+    args = parser.parse_args(argv)
+    if args.rollback and (args.all or not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}", args.rollback)):
+        parser.error("--rollback requires one --target and a valid update identifier")
+    if args.transfer and args.rollback:
+        parser.error("--rollback uses recorded image references and cannot be combined with --transfer")
+    if not args.transfer and (args.registry_port is not None or args.local_port is not None):
+        parser.error("--registry-port and --local-port require --transfer")
+    args.registry_port = args.registry_port if args.registry_port is not None else 5000
+    args.local_port = args.local_port if args.local_port is not None else 15000
+    try:
+        targets = load_targets(args.targets)
+        if args.target and args.target not in targets:
+            raise UpdateError("target is not in the local configuration")
+        names = [args.target] if args.target else sorted(targets)
+        manifest = None if args.rollback else (validate_manifest(load_json(args.manifest.read_bytes()))
+                                              if args.manifest else latest_manifest())
+        if args.manifest and manifest.get("releaseVersion"):
+            print(f"Selected backend release {manifest['releaseVersion']} ({manifest['sourceRevision']}).", flush=True)
+        for name in names:
+            if args.transfer:
+                # Refuse incompatible installations before provisioning the registry.
+                # Activation re-inspects under its own installation lock after transfer.
+                preview = argparse.Namespace(**vars(args))
+                preview.dry_run = True
+                deploy(name, targets[name], manifest, preview)
+                transfer_for_target(targets[name], manifest, args)
+                if args.dry_run:
+                    continue
+                print(f"[{name}] Transfer verified; activating backend services.", flush=True)
+            deploy(name, targets[name], manifest, args)
+    except UpdateError as error:
+        parser.exit(1, f"update-demo: {error}\n")
+    except OSError:
+        parser.exit(1, "update-demo: could not access required files or tools; check the target file, manifest, Git, and SSH\n")
+    except (KeyboardInterrupt, TransferTerminated):
+        parser.exit(1, "update-demo: interrupted; no further targets were updated\n")
+
+
+if __name__ == "__main__":
+    main()

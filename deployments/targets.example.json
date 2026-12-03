@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "demo-home": {
+      "ssh": "openparrot-demo-home",
+      "deploymentDirectory": "/opt/openparrot/deployments",
+      "scenario": "home"
+    },
+    "demo-cloud": {
+      "ssh": "openparrot-demo-cloud",
+      "deploymentDirectory": "/opt/openparrot/deployments",
+      "scenario": "cloud-cloudflare"
+    }
+  }
+}

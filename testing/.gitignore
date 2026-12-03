@@ -1,0 +1,7 @@
+reports/*
+!reports/.gitignore
+.state/
+config/local.secrets
+__pycache__/
+*.pyc
+

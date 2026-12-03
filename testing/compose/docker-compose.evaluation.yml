@@ -1,0 +1,46 @@
+services:
+  traefik:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-traefik
+    user: "0:0"
+
+  openparrotai-website:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-website
+
+  openparrotai-route:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-route
+    user: "0:0"
+
+  openparrotai-session:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-session
+    user: "0:0"
+
+  openparrotai-connect:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-connect
+    user: "0:0"
+
+  openparrotai-workspace:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-workspace
+    user: "0:0"
+
+  openparrotai-settings:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-settings
+    user: "0:0"
+
+  openparrotai-egress:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-egress
+    user: "0:0"
+
+  openparrotai-identity:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-identity
+    user: "0:0"
+
+  openparrotai-postgres:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-postgres
+
+  openparrotai-monitor-socket-proxy:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-monitor-socket-proxy
+    profiles: [evaluation-monitoring]
+
+  openparrotai-monitor:
+    container_name: openparrotai-eval-${OPENPARROT_EVAL_ATTEMPT_ID}-monitor
+    profiles: [evaluation-monitoring]

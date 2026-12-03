@@ -1,0 +1,167 @@
+{
+  "type": "flowchart",
+  "title": "From chat to answer",
+  "subtitle": "An App message through the OpenParrotAI architecture",
+  "eyebrow": "OpenParrotAI · Architecture",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "chat-message-flow.en.html",
+  "caption": "202 Accepted confirms enqueueing. The backend run continues independently of the App connection. Session stores messages, steps and usage in PostgreSQL. The App retrieves the answer through Connect. Internal services use mTLS.",
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Send message",
+      "sub": "App · Tauri → HTTPS",
+      "shape": "io",
+      "kind": "input",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "ingress",
+      "label": "Check ingress",
+      "sub": "Traefik / Connect · Identity / Settings",
+      "kind": "security",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "chat",
+      "label": "Prepare chat",
+      "sub": "Connect → Session · attachments / locks",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "queue",
+      "label": "Enqueue request",
+      "sub": "Route · PostgreSQL · 202 Accepted",
+      "kind": "store",
+      "focal": true,
+      "row": 3,
+      "col": 1
+    },
+    {
+      "id": "run",
+      "label": "Prepare run",
+      "sub": "Route worker · Settings / Session",
+      "row": 4,
+      "col": 1
+    },
+    {
+      "id": "model",
+      "label": "Query model",
+      "sub": "Route → Egress → Provider",
+      "focal": true,
+      "row": 5,
+      "col": 1
+    },
+    {
+      "id": "decision",
+      "label": "Tool call?",
+      "shape": "decision",
+      "row": 6,
+      "col": 1
+    },
+    {
+      "id": "tools",
+      "label": "Execute tools",
+      "sub": "Route · Workspace / Egress / MCP",
+      "row": 6,
+      "col": 2
+    },
+    {
+      "id": "answer",
+      "label": "Display answer",
+      "sub": "Session / PostgreSQL → Connect → App",
+      "shape": "terminal",
+      "row": 7,
+      "col": 1
+    }
+  ],
+  "edges": [
+    [
+      "app",
+      "ingress",
+      "POST",
+      "primary"
+    ],
+    [
+      "ingress",
+      "chat",
+      "allowed",
+      "primary"
+    ],
+    [
+      "chat",
+      "queue",
+      "ready",
+      "primary"
+    ],
+    [
+      "queue",
+      "run",
+      "async",
+      "primary"
+    ],
+    [
+      "run",
+      "model",
+      "context",
+      "primary"
+    ],
+    [
+      "model",
+      "decision",
+      "result",
+      "primary"
+    ],
+    [
+      "decision",
+      "answer",
+      "no",
+      "primary"
+    ],
+    [
+      "decision",
+      "tools",
+      "yes"
+    ],
+    [
+      "tools",
+      "model",
+      "tool result",
+      "return"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "ingress",
+      "file": "services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs",
+      "line": 20
+    },
+    {
+      "id": "queue",
+      "file": "services/OpenParrot.Route/Services/RouteQueue.cs",
+      "line": 49
+    },
+    {
+      "id": "run",
+      "file": "services/OpenParrot.Route/Services/RouteWorkerService.cs",
+      "line": 75
+    },
+    {
+      "id": "model",
+      "file": "services/OpenParrot.Route/Llm/EgressProviderClient.cs",
+      "line": 22
+    },
+    {
+      "id": "answer",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 733
+    }
+  ]
+}

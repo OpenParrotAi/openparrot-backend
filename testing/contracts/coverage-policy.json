@@ -1,0 +1,50 @@
+{
+  "specs": {
+    "Connect": {
+      "file": "docs/openapi/OpenParrot.Connect.openapi.json",
+      "sha256": "26096301893773ffd5b77cb6529f0bac40b69d7993e3840e4aa10c1fbcf5fd4b",
+      "defaultClassification": "planned",
+      "owner": "platform"
+    },
+    "Identity": {
+      "file": "docs/openapi/OpenParrot.Identity.openapi.json",
+      "sha256": "dd42ee0c386f6de856a7d658d6250ba9a41535d14e8e1dc08a9fd57c2e08f318",
+      "defaultClassification": "planned",
+      "owner": "identity"
+    },
+    "Route": {
+      "file": "docs/openapi/OpenParrot.Route.openapi.json",
+      "sha256": "0a3238865355ac7a9bce0e4b22233270c5a093ea74e72cebbf180ff1071c71f2",
+      "defaultClassification": "planned",
+      "owner": "route"
+    },
+    "Session": {
+      "file": "docs/openapi/OpenParrot.Session.openapi.json",
+      "sha256": "c9a2efd14d0b967d50216e90694a15eade381ff4d86af5ff502a762cd45e3890",
+      "defaultClassification": "planned",
+      "owner": "session"
+    },
+    "Settings": {
+      "file": "docs/openapi/OpenParrot.Settings.openapi.json",
+      "sha256": "a1944bf6d56a698dd3948bada802480181b38210838381ee4cdccd8f4f3bbbc1",
+      "defaultClassification": "planned",
+      "owner": "settings"
+    }
+  },
+  "generatedRules": [
+    {
+      "profile": "schema-readonly",
+      "services": [
+        "Connect",
+        "Identity",
+        "Route",
+        "Session",
+        "Settings"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "config": "testing/contracts/schemathesis-readonly.json"
+    }
+  ]
+}

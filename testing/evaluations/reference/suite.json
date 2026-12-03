@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "id": "reference",
+  "version": 1,
+  "description": "Example live regression and model comparison suite.",
+  "admin": {
+    "emailEnv": "OPENPARROT_EVAL_ADMIN_EMAIL",
+    "passwordEnv": "OPENPARROT_EVAL_ADMIN_PASSWORD"
+  },
+  "providers": [
+    {
+      "id": "openrouter-live",
+      "kind": "OpenRouter",
+      "apiKeyEnv": "OPENPARROT_EVAL_OPENROUTER_API_KEY",
+      "models": [
+        { "name": "openai/gpt-5.6-terra" },
+        { "name": "anthropic/claude-sonnet-4.5" }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "eval-user",
+      "email": "live-eval@example.test",
+      "displayName": "Live Evaluation User",
+      "passwordEnv": "OPENPARROT_EVAL_USER_PASSWORD",
+      "role": "User"
+    }
+  ],
+  "skills": [
+    {
+      "id": "verification-brief",
+      "kind": "UserSkill",
+      "shortName": "verify",
+      "description": "Produces a fact-grounded verification brief.",
+      "instructionsFile": "skills/verification-brief.md"
+    },
+    {
+      "id": "fact-check",
+      "kind": "AgentSkill",
+      "description": "Checks supplied claims against known facts.",
+      "instructionsFile": "skills/fact-check.md"
+    }
+  ],
+  "agents": [
+    {
+      "id": "eval-orchestrator",
+      "kind": "UserAgent",
+      "displayName": "Evaluation Orchestrator",
+      "description": "Handles direct evaluation work.",
+      "instructionsFile": "agents/orchestrator.md",
+      "skills": ["verification-brief"],
+      "toolAllowlist": ["vault_read_file", "vault_create_file", "agent_delegation_plan", "agent_delegation_plan_status"],
+      "delegationAllowlist": ["eval-researcher", "eval-reviewer"]
+    },
+    {
+      "id": "eval-researcher",
+      "kind": "BackofficeAgent",
+      "displayName": "Evaluation Researcher",
+      "description": "Extracts supplied facts.",
+      "instructionsFile": "agents/researcher.md",
+      "skills": ["fact-check"],
+      "toolAllowlist": [],
+      "delegationAllowlist": []
+    },
+    {
+      "id": "eval-reviewer",
+      "kind": "BackofficeAgent",
+      "displayName": "Evaluation Reviewer",
+      "description": "Reviews predecessor results.",
+      "instructionsFile": "agents/reviewer.md",
+      "skills": ["fact-check"],
+      "toolAllowlist": [],
+      "delegationAllowlist": []
+    }
+  ],
+  "profiles": [
+    {
+      "id": "all-terra",
+      "agents": {
+        "eval-orchestrator": { "providerId": "openrouter-live", "model": "openai/gpt-5.6-terra" },
+        "eval-researcher": { "providerId": "openrouter-live", "model": "openai/gpt-5.6-terra" },
+        "eval-reviewer": { "providerId": "openrouter-live", "model": "openai/gpt-5.6-terra" }
+      }
+    },
+    {
+      "id": "claude-researcher",
+      "agents": {
+        "eval-orchestrator": { "providerId": "openrouter-live", "model": "openai/gpt-5.6-terra" },
+        "eval-researcher": { "providerId": "openrouter-live", "model": "anthropic/claude-sonnet-4.5" },
+        "eval-reviewer": { "providerId": "openrouter-live", "model": "openai/gpt-5.6-terra" }
+      }
+    }
+  ],
+  "assignments": [
+    { "userId": "eval-user", "agentIds": ["eval-orchestrator"] }
+  ],
+  "memory": [
+    {
+      "id": "reference-memory",
+      "userId": "eval-user",
+      "agentId": "eval-orchestrator",
+      "contentFile": "inputs/memory.md"
+    }
+  ],
+  "workspaces": [
+    {
+      "id": "reference-vault",
+      "userId": "eval-user",
+      "name": "Evaluation Reference Vault",
+      "files": [
+        { "path": "evidence/reference.md", "sourceFile": "inputs/reference.md" }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "verification-flow",
+      "ownerUserId": "eval-user",
+      "ownerAgentId": "eval-orchestrator",
+      "name": "Two-stage verification",
+      "nodes": [
+        {
+          "id": "research",
+          "agentId": "eval-researcher",
+          "dependsOn": [],
+          "prompt": "Extract the customer name and verification number from the workflow input. State both explicitly."
+        },
+        {
+          "id": "review",
+          "agentId": "eval-reviewer",
+          "dependsOn": ["research"],
+          "prompt": "Check the predecessor output and return the verified customer name and verification number."
+        }
+      ],
+      "outputNodeIds": ["review"]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "memory-check",
+      "ownerUserId": "eval-user",
+      "agentId": "eval-orchestrator",
+      "name": "Memory verification",
+      "mode": "Message",
+      "message": "Read your user memory and state the customer name and verification number.",
+      "testCron": "* * * * *",
+      "timeZone": "UTC"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "reference-task",
+      "userId": "eval-user",
+      "agentId": "eval-orchestrator",
+      "title": "Verify the reference evidence",
+      "descriptionFile": "inputs/task.md"
+    }
+  ],
+  "evaluator": {
+    "agentId": "eval-judge",
+    "providerId": "openrouter-live",
+    "model": "openai/gpt-5.6-terra",
+    "rubricFile": "evaluation/rubric.md",
+    "referenceFile": "evaluation/reference.md"
+  },
+  "defaults": {
+    "attempts": 3,
+    "requiredPasses": 3,
+    "timeoutSeconds": 240
+  },
+  "budget": {
+    "maxTotalTokens": 180000,
+    "maxDurationSeconds": 7200
+  },
+  "externalServices": {
+    "default": "fixture",
+    "live": []
+  },
+  "scenarios": [
+    {
+      "id": "skill-fact-brief",
+      "kind": "skill",
+      "skillId": "verification-brief",
+      "agentId": "eval-orchestrator",
+      "userId": "eval-user",
+      "inputFile": "inputs/skill.md",
+      "rules": [
+        { "id": "customer", "source": "output", "operator": "contains", "expected": "Parrot Labs" },
+        { "id": "number", "source": "output", "operator": "regex", "expected": "(^|\\D)42(\\D|$)" }
+      ]
+    },
+    {
+      "id": "task-result",
+      "kind": "task",
+      "taskId": "reference-task",
+      "workspaceReads": [
+        { "id": "task-artifact", "workspaceId": "reference-vault", "path": "task-result.md" }
+      ],
+      "rules": [
+        { "id": "task-status", "source": "task", "path": "status", "operator": "equals", "expected": "Done" },
+        { "id": "task-customer", "source": "output", "operator": "contains", "expected": "Parrot Labs" },
+        { "id": "task-number", "source": "output", "operator": "contains", "expected": "42" },
+        { "id": "task-artifact-customer", "source": "workspace", "path": "task-artifact.text", "operator": "contains", "expected": "Parrot Labs" },
+        { "id": "task-artifact-number", "source": "workspace", "path": "task-artifact.text", "operator": "contains", "expected": "42" }
+      ]
+    },
+    {
+      "id": "workflow-verification",
+      "kind": "workflow",
+      "workflowId": "verification-flow",
+      "inputFile": "inputs/workflow.md",
+      "rules": [
+        { "id": "workflow-status", "source": "workflow", "path": "status", "operator": "equals", "expected": "Completed" },
+        { "id": "workflow-nodes", "source": "workflow", "path": "nodes", "operator": "countAtLeast", "expected": 2 },
+        { "id": "workflow-number", "source": "output", "operator": "contains", "expected": "42" }
+      ]
+    },
+    {
+      "id": "scheduled-memory",
+      "kind": "job",
+      "jobId": "memory-check",
+      "timeoutSeconds": 150,
+      "rules": [
+        { "id": "job-id", "source": "run", "path": "jobId", "operator": "equals", "expected": "memory-check" },
+        { "id": "job-customer", "source": "output", "operator": "contains", "expected": "Parrot Labs" },
+        { "id": "job-number", "source": "output", "operator": "contains", "expected": "42" }
+      ]
+    }
+  ]
+}

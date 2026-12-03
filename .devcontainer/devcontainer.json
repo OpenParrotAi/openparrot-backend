@@ -1,0 +1,14 @@
+{
+  "name": "OpenParrot backend editor",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0-noble",
+  "remoteUser": "vscode",
+  "postCreateCommand": "mkdir -p /home/vscode/.codex",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "openai.chatgpt"
+      ]
+    }
+  }
+}

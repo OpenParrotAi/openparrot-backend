@@ -1,0 +1,36 @@
+{
+  "provenance": "Synthetic test images created for OpenParrot with ImageMagick 7.1.2-34; no third-party photographs or ImageSharp dependency. EXIF orientation/artist and over-limit PNG dimensions are injected with Python struct/zlib.",
+  "content": {
+    "quadrants.jpg": "80x40: red upper left, green upper right, blue lower left, yellow lower right.",
+    "orientation-*.jpg": "Same quadrants with EXIF orientations 1..8 and Artist=private metadata.",
+    "animated.gif": "20x10 red first frame and blue second frame.",
+    "animated.webp": "20x10 red first frame and blue second frame.",
+    "small.png": "20x10 RGBA (200,10,20,100).",
+    "landscape.png": "3000x1000 RGBA (200,10,20,100).",
+    "portrait.png": "1000x3000 RGBA (200,10,20,100).",
+    "transparent.webp": "20x10 lossless RGBA (200,10,20,100).",
+    "unsupported.bmp": "20x10 red BMP; disallowed input format.",
+    "over-pixel-limit.png": "PNG header declares 10000x4001; decoder must reject dimensions before pixel allocation.",
+    "truncated.png": "First 70 bytes of landscape.png; incomplete image must be rejected."
+  },
+  "sha256": {
+    "animated.gif": "34437d84ac45478e70f11df1f555d38d3b2928bbb8e7f82167d7a7794b3e667f",
+    "animated.webp": "0393e29a1b3ffde27cb82f1f6cb1833a0091b832d95471aa9d3e1ac106e55271",
+    "landscape.png": "62cbfa92e1d7522e876d3f43c5784274950930856720f6bb93e908d4f72a467c",
+    "orientation-1.jpg": "7a28fd3a379e986f0c51e96d8381af317fa997383af1c1fdfa0f74da7d3b0955",
+    "orientation-2.jpg": "1b02032a4765ef899a54841e224544f270d61ab1e893630c512a2fe279be1ac8",
+    "orientation-3.jpg": "15bd2adf482ef31ed9e29a7b178bd325d33622f5443ab1f63dee7530e2677056",
+    "orientation-4.jpg": "e76dfec19b4b1bd4d888c9cd672f24dded5d54ec34f3d961715c34c6e1c0fc8f",
+    "orientation-5.jpg": "709ba6893e84d944cc7cf4af7fd092561fc5d692325b2ffa5c54ff9ab970155d",
+    "orientation-6.jpg": "3ffb1d48318b8e92cb7fb2150f6dfdeb4d582ec6d5528ba53f6019443cc97b2d",
+    "orientation-7.jpg": "c92a94ea77ed2e931023389ec0a090359b5e797ad4029f488552e5af79addc98",
+    "orientation-8.jpg": "ef67e4a095722bd364561927a7fe4e5fb2b63249ff297250392771410bac38e5",
+    "over-pixel-limit.png": "50930160d6f885225fe55f9cf1b065f7dc3d096a683c69eb2c313032c4d732a9",
+    "portrait.png": "cc7d57332fe3051688477f900b4bb4c1c24de101afe37d20bf4afb1c53f69014",
+    "quadrants.jpg": "666d10bdd413799d84225b4188ebaea4b29d2dc291619fb7cebc5d47bd658333",
+    "small.png": "c43b346627cac30b6788943d524522797d7b283211fd64b531e0a2028440dc3c",
+    "transparent.webp": "3758a088eb1b75caf1af1ac163392b88e5c652c75566ca60b676d108c9271fb5",
+    "truncated.png": "bdba6e5086a5159526d56188b4926b8938c0236837a40256b45c392bb3ff40f1",
+    "unsupported.bmp": "2c297a27b15ea8644bd879aea6c27365345f3216fa0391342545deb099038601"
+  }
+}

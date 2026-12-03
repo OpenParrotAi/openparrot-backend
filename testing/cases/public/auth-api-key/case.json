@@ -1,0 +1,17 @@
+{
+  "id": "public-client-api-key-gates",
+  "description": "Client API keys are authenticated and resource-scoped at Connect while legacy direct-service paths remain unavailable.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 20,
+  "tags": [
+    "auth",
+    "public",
+    "smoke"
+  ],
+  "covers": [
+    "Connect:GET /api/admin/users",
+    "Connect:GET /api/llm/providers",
+    "Connect:GET /api/agents/{agentId}/runs"
+  ]
+}

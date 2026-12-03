@@ -1,0 +1,96 @@
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4
+ARG RUNTIME_IMAGE=ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0
+
+FROM ${SDK_IMAGE} AS build
+USER 0
+ARG SERVICE_PROJECT
+ARG TARGETOS
+ARG TARGETARCH
+ARG RUNTIME_IMAGE
+
+ENV OPENPARROT_RUNTIME_IDENTIFIER_FILE=/tmp/openparrot-runtime-identifier
+
+WORKDIR /src
+
+COPY LICENSE NOTICE ./
+COPY services/Directory.Build.props services/
+
+COPY services/OpenParrot.Shared/OpenParrot.Shared.csproj services/OpenParrot.Shared/
+COPY services/OpenParrot.Imaging/OpenParrot.Imaging.csproj services/OpenParrot.Imaging/
+COPY services/OpenParrot.Connect/OpenParrot.Connect.csproj services/OpenParrot.Connect/
+COPY services/OpenParrot.Identity/OpenParrot.Identity.csproj services/OpenParrot.Identity/
+COPY services/OpenParrot.Route/OpenParrot.Route.csproj services/OpenParrot.Route/
+COPY services/OpenParrot.Session/OpenParrot.Session.csproj services/OpenParrot.Session/
+COPY services/OpenParrot.Settings/OpenParrot.Settings.csproj services/OpenParrot.Settings/
+COPY services/OpenParrot.Egress/OpenParrot.Egress.csproj services/OpenParrot.Egress/
+COPY services/OpenParrot.Workspace/OpenParrot.Workspace.csproj services/OpenParrot.Workspace/
+COPY services/OpenParrot.Monitor/OpenParrot.Monitor.csproj services/OpenParrot.Monitor/
+COPY services/OpenParrot.Monitor.SocketProxy/OpenParrot.Monitor.SocketProxy.csproj services/OpenParrot.Monitor.SocketProxy/
+
+RUN runtime_flavor=glibc \
+	&& case "${RUNTIME_IMAGE%@*}" in \
+		*-alpine) runtime_flavor=musl ;; \
+	esac \
+	&& case "$TARGETOS/$TARGETARCH/$runtime_flavor" in \
+		linux/amd64/musl) runtime_identifier=linux-musl-x64 ;; \
+		linux/arm64/musl) runtime_identifier=linux-musl-arm64 ;; \
+		linux/amd64/glibc) runtime_identifier=linux-x64 ;; \
+		linux/arm64/glibc) runtime_identifier=linux-arm64 ;; \
+		*) echo "Unsupported target platform: $TARGETOS/$TARGETARCH with runtime image $RUNTIME_IMAGE" >&2; exit 1 ;; \
+	esac \
+	&& printf '%s' "$runtime_identifier" > "$OPENPARROT_RUNTIME_IDENTIFIER_FILE" \
+	&& dotnet restore "$SERVICE_PROJECT" -r "$runtime_identifier"
+
+COPY services/OpenParrot.Shared/ services/OpenParrot.Shared/
+COPY services/OpenParrot.Imaging/ services/OpenParrot.Imaging/
+COPY services/OpenParrot.Connect/ services/OpenParrot.Connect/
+COPY services/OpenParrot.Identity/ services/OpenParrot.Identity/
+COPY services/OpenParrot.Route/ services/OpenParrot.Route/
+COPY services/OpenParrot.Session/ services/OpenParrot.Session/
+COPY services/OpenParrot.Settings/ services/OpenParrot.Settings/
+COPY services/OpenParrot.Egress/ services/OpenParrot.Egress/
+COPY services/OpenParrot.Workspace/ services/OpenParrot.Workspace/
+COPY services/OpenParrot.Monitor/ services/OpenParrot.Monitor/
+COPY services/OpenParrot.Monitor.SocketProxy/ services/OpenParrot.Monitor.SocketProxy/
+
+RUN runtime_identifier=$(cat "$OPENPARROT_RUNTIME_IDENTIFIER_FILE") \
+	&& dotnet publish "$SERVICE_PROJECT" -c Release -o /app/publish -r "$runtime_identifier" --self-contained false --no-restore /p:UseAppHost=false
+
+FROM ${RUNTIME_IMAGE} AS runtime
+ARG RUNTIME_IMAGE
+ARG SERVICE_DLL
+
+WORKDIR /app
+
+LABEL org.opencontainers.image.licenses="MIT"
+COPY LICENSE NOTICE /usr/share/licenses/openparrot/
+ARG LICENSE_DIRECTORY=third-party
+COPY ${LICENSE_DIRECTORY}/ /usr/share/licenses/openparrot/dependencies/
+
+RUN case "${RUNTIME_IMAGE%@*}" in \
+		*-alpine) apk add --no-cache curl iproute2 krb5-libs python3 tzdata util-linux ;; \
+		*) apt-get update \
+			&& apt-get install -y --no-install-recommends curl iproute2 libgssapi-krb5-2 openssl python3 tzdata util-linux \
+			&& rm -rf /var/lib/apt/lists/* ;; \
+	esac
+
+COPY --from=build /app/publish .
+
+RUN if command -v apk >/dev/null 2>&1; then \
+		addgroup -g 10001 openparrot && adduser -D -H -u 10001 -G openparrot openparrot; \
+	else \
+		groupadd --gid 10001 openparrot && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin openparrot; \
+	fi
+
+ENV ASPNETCORE_URLS=http://+:8080
+ENV OPENPARROT_SERVICE_DLL=${SERVICE_DLL}
+
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "exec dotnet \"$OPENPARROT_SERVICE_DLL\""]
+
+FROM runtime AS runtime-nonroot
+USER 10001:10001
+
+FROM runtime AS final
+USER 10001:10001

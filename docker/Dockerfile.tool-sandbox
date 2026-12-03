@@ -1,0 +1,16 @@
+FROM python:3.14.5-alpine3.22@sha256:6b91e66ab2a880ce9ca5a1b91c70f45963ff71ff68268df056336e1a657d5efd
+
+LABEL org.opencontainers.image.licenses="MIT"
+COPY LICENSE NOTICE /usr/share/licenses/openparrot/
+ARG LICENSE_DIRECTORY=third-party
+COPY ${LICENSE_DIRECTORY}/ /usr/share/licenses/openparrot/dependencies/
+
+RUN apk add --no-cache bash ca-certificates curl jq \
+    && mkdir -p /work \
+    && chmod 0755 /work
+
+WORKDIR /work
+USER 65532:65532
+
+ENTRYPOINT []
+CMD ["/bin/false"]

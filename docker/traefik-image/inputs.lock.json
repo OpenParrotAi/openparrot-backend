@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "repository": "ghcr.io/openparrotai/traefik",
+  "version": "3.7.19",
+  "tag": "3.7.19-r1",
+  "source_revision": "7dafd6dba371bd1aee70c443c2975c229c969711",
+  "source_date_epoch": 1794478446,
+  "go_version": "go1.27.4",
+  "alpine_image": "alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
+  "binaries": {
+    "amd64": {
+      "url": "https://github.com/traefik/traefik/releases/download/v3.7.19/traefik_v3.7.19_linux_amd64.tar.gz",
+      "sha256": "97534a68335a087137d0f2adecefe37c8216ac10114dc7e5b510f2a8a12f89be",
+      "bytes": 50992064,
+      "name": "traefik_v3.7.19_linux_amd64.tar.gz",
+      "binary_sha256": "7dc2d04f7e57f3ecef058a78a2236390ee4e6ec6db0f92a1660d2abe62f53ac0"
+    },
+    "arm64": {
+      "url": "https://github.com/traefik/traefik/releases/download/v3.7.19/traefik_v3.7.19_linux_arm64.tar.gz",
+      "sha256": "6d796c41b8d3c8c31bb2faf1bfff1b5fcf603676ad9a773b29ffa7efa678881a",
+      "bytes": 45285235,
+      "name": "traefik_v3.7.19_linux_arm64.tar.gz",
+      "binary_sha256": "6e7923cce0b8a969221063952159abfdd9d6fed09eac0726caf3ccf42c4b158c"
+    }
+  },
+  "sources": [
+    {
+      "url": "https://github.com/traefik/traefik/releases/download/v3.7.19/traefik-v3.7.19.src.tar.gz",
+      "sha256": "94212099d79321aa28b8cf44a69dab0e54b008518d65356dc1db294554edabde",
+      "bytes": 14525407,
+      "name": "traefik-v3.7.19.src.tar.gz"
+    },
+    {
+      "url": "https://distfiles.alpinelinux.org/distfiles/v3.24/ca-certificates-20261020.tar.bz2",
+      "bytes": 230531,
+      "sha256": "1048bc7f50fa42a6621bc2f8816173f89a0c0098f26dff072bc8fe40af714400",
+      "name": "ca-certificates-20261020.tar.bz2"
+    },
+    {
+      "url": "https://www.iana.org/time-zones/repository/releases/tzdata2026f.tar.gz",
+      "bytes": 483310,
+      "sha256": "01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d",
+      "name": "tzdata2026f.tar.gz"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/golang/go/go1.27.4/LICENSE",
+      "bytes": 1453,
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "name": "LICENSE"
+    }
+  ],
+  "packages": {
+    "amd64": [
+      {
+        "name": "ca-certificates-bundle-20261020-r0.apk",
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ca-certificates-bundle-20261020-r0.apk",
+        "bytes": 107116,
+        "sha256": "bb008f6d214b6af7576324659856fb63dc8dcb4373f8345ff706388696f1254d"
+      },
+      {
+        "name": "tzdata-2026f-r0.apk",
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/tzdata-2026f-r0.apk",
+        "bytes": 190864,
+        "sha256": "f41a4a5913372a3694f157825f5133fe32743e679ed8476f258c984e13113602"
+      }
+    ],
+    "arm64": [
+      {
+        "name": "ca-certificates-bundle-20261020-r0.apk",
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ca-certificates-bundle-20261020-r0.apk",
+        "bytes": 107099,
+        "sha256": "d0a573c27d337c369ad3abe3f39f09ffe67b95af23861577a8d134738375176a"
+      },
+      {
+        "name": "tzdata-2026f-r0.apk",
+        "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/tzdata-2026f-r0.apk",
+        "bytes": 190850,
+        "sha256": "e439d40c8fc0bcbe5ccefc7f031e775979596c1a092200faa23136c1cb4c7116"
+      }
+    ]
+  }
+}

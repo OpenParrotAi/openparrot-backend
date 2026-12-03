@@ -1,0 +1,79 @@
+{
+  "type": "architecture",
+  "dir": "LR",
+  "size": "wide",
+  "motion": "trace",
+  "fonts": "system",
+  "watermark": true,
+  "nodes": [
+    {"id":"apps","label":"Apps","sub":"Desktop · Mobil","kind":"external","row":0,"col":0},
+    {"id":"gateway","label":"Traefik / Connect","sub":"Eingang · API","row":0,"col":1,"focal":true},
+    {"id":"route","label":"Route","sub":"Agenten · Workflows","row":0,"col":2,"focal":true},
+    {"id":"egress","label":"Egress","sub":"Regeln · Integrationen","row":0,"col":3},
+    {
+      "id": "upstream",
+      "label": "Anbieter / MCP",
+      "sub": "Modelle · Remote-Werkzeuge",
+      "kind": "external",
+      "row": 0,
+      "col": 4
+    },
+    {
+      "id": "identity_settings",
+      "label": "Identity / Settings",
+      "sub": "Konten · Konfiguration",
+      "row": 1,
+      "col": 1
+    },
+    {"id":"session","label":"Session","sub":"Chats · Runs · Verbrauch","row":1,"col":2},
+    {"id":"workspace","label":"Workspace","sub":"Vault · Verwaltete Dateien","row":1,"col":3},
+    {
+      "id": "postgres",
+      "label": "PostgreSQL 18",
+      "sub": "Dauerhafter Dienstzustand",
+      "kind": "store",
+      "row": 2,
+      "col": 2
+    }
+  ],
+  "edges": [
+    ["apps","gateway","HTTPS","primary"],
+    ["gateway","route","mTLS","primary"],
+    ["route","egress","mTLS","primary"],
+    ["egress","upstream","HTTPS","primary"],
+    ["gateway","identity_settings","mTLS"],
+    ["route","identity_settings","mTLS"],
+    ["route","session","mTLS"],
+    ["route","workspace","mTLS"],
+    ["identity_settings","postgres","SQL"],
+    ["session","postgres","SQL"]
+  ],
+  "evidence": [
+    {"id":"gateway","file":"deployments/common/compose/secure.yml","line":206},
+    {"id":"gateway","file":"deployments/home/defaults/traefik.yml","line":1},
+    {"id":"route","file":"deployments/common/compose/secure.yml","line":86},
+    {"id":"identity_settings","file":"deployments/common/compose/secure.yml","line":334},
+    {"id":"identity_settings","file":"services/OpenParrot.Identity/Program.cs","line":1},
+    {"id":"session","file":"deployments/common/compose/secure.yml","line":162},
+    {"id":"workspace","file":"deployments/common/compose/secure.yml","line":277},
+    {"id":"egress","file":"services/OpenParrot.Egress/Program.cs","line":172},
+    {"id":"postgres","file":"deployments/common/compose/secure.yml","line":501}
+  ],
+  "out": "backend-overview.html",
+  "lang": "de",
+  "eyebrow": "OpenParrot · Backend",
+  "title": "Vom Gespräch zur Aktion",
+  "subtitle": "Selbst betriebene Dienste · Ausgewählte Verbindungen",
+  "caption": "Zusammengefasste Namen stehen für getrennte Dienste. Interne APIs nutzen mTLS. PostgreSQL dient Identity, Settings, Route und Session; Workspace verwaltet Dateien.",
+  "legend": {
+    "title": "Legende",
+    "entries": {
+      "external": {"label":"Extern"},
+      "focal": {"label":"Schwerpunkt"},
+      "backend": {"label":"Dienst"},
+      "store": {"label":"Speicher"},
+      "primary": {"label":"Hauptablauf"},
+      "default": {"label":"Aufruf / Ablauf"}
+    }
+  }
+}

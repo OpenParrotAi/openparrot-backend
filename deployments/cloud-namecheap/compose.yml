@@ -1,0 +1,25 @@
+volumes:
+  traefik-acme:
+
+services:
+  traefik:
+    depends_on:
+      openparrotai-website:
+        condition: service_healthy
+    command:
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.websecure.address=:8443
+      - --entrypoints.websecure.forwardedheaders.insecure=false
+      - --certificatesresolvers.namecheap.acme.email=${OPENPARROT_TLS_ACME_EMAIL}
+      - --certificatesresolvers.namecheap.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.namecheap.acme.dnschallenge.provider=namecheap
+      - --certificatesresolvers.namecheap.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --log.level=${OPENPARROT_TRAEFIK_LOG_LEVEL:-INFO}
+      - --accesslog=true
+    environment:
+      NAMECHEAP_API_USER: ${NAMECHEAP_API_USER}
+      NAMECHEAP_API_KEY: ${NAMECHEAP_API_KEY}
+    volumes:
+      - ./traefik:/etc/traefik/dynamic:ro
+      - traefik-acme:/letsencrypt

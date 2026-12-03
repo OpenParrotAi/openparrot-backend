@@ -1,0 +1,15 @@
+{
+  "package": "SkiaSharp",
+  "version": "4.153.1",
+  "source": "https://api.nuget.org/v3-flatcontainer/skiasharp/4.153.1/skiasharp.4.153.1.nupkg",
+  "package_sha256": "9cf0fa681223d4956bfbd37995c9eaa8d259935ae3d195fac681ff9a4e9c4816",
+  "repository": {
+    "type": "git",
+    "url": "https://go.microsoft.com/fwlink/?linkid=868515",
+    "branch": "release/4.153.1",
+    "commit": "4783f51448f9b070dda4f87b83e941c9599e466e"
+  },
+  "files_sha256": {
+    "LICENSE.txt": "89101e35a8c66fd4d6dffc1763259161d35cb564c169714ec227a768c89f2938"
+  }
+}

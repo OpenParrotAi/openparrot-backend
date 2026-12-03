@@ -1,0 +1,9 @@
+OpenParrotAI
+Copyright (c) 2026 Jens Thirmeyer
+https://github.com/OpenParrotAi
+
+The original OpenParrotAI code is licensed under the MIT License in LICENSE.
+Third-party components retain their own copyright and license terms. The MIT
+license does not replace those terms. Release archives include dependency
+inventories and THIRD-PARTY-LICENSES alongside this notice. Container base images
+and separately downloaded services are governed by their upstream licenses.

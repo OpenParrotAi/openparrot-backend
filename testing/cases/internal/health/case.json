@@ -1,0 +1,20 @@
+{
+  "id": "internal-service-health",
+  "description": "Every backend service in the current Compose stack is healthy and serves OpenAPI.",
+  "lane": "internal",
+  "stepsFile": "steps.hurl",
+  "order": 10,
+  "tags": [
+    "deployment",
+    "internal",
+    "smoke"
+  ],
+  "covers": [
+    "Connect:GET /healthz",
+    "Identity:GET /healthz",
+    "Route:GET /healthz",
+    "Session:GET /healthz",
+    "Settings:GET /healthz"
+  ]
+}
+

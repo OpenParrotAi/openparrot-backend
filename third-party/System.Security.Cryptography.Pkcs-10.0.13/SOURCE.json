@@ -1,0 +1,15 @@
+{
+  "url": "https://raw.githubusercontent.com/dotnet/dotnet/4099f83977f4d29604a9aeb971fb0a7bc1d5f699/LICENSE.TXT",
+  "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+  "packageLicense": "MIT",
+  "package": "System.Security.Cryptography.Pkcs",
+  "version": "10.0.13",
+  "package_url": "https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/10.0.13/system.security.cryptography.pkcs.10.0.13.nupkg",
+  "package_sha256": "54ed24578ead34b5b50d259084243432f11733e2754b8b196e799d3418d304a7",
+  "package_sha512": "KH692n1QlH41LGLCit1xASxg9QEky9VY8NODv6gzV/eUHFXVTvRDLJyssMGaMxS9WfIXyJnSLgxeI8P8+ddLig==",
+  "package_retrieved_from_official_nuget_and_matches_restored_archive": true,
+  "nuspec_sha256": "733efcb3d5563332e6a441368f03c29fce22d32d33b9ce998571d8dd14239123",
+  "repository": "https://github.com/dotnet/dotnet",
+  "source_commit": "4099f83977f4d29604a9aeb971fb0a7bc1d5f699",
+  "source_commit_evidence": "NuGet repository commit"
+}

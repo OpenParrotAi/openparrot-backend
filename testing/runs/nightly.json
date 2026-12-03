@@ -1,0 +1,10 @@
+{
+  "id": "nightly",
+  "description": "All implemented deterministic cases; generated mutations remain staged.",
+  "includeTags": [],
+  "excludeTags": [
+    "live-provider"
+  ],
+  "parallelism": 1,
+  "allowPlannedCoverage": true
+}

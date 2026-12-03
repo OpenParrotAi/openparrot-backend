@@ -1,0 +1,15 @@
+.git
+.github
+**/.DS_Store
+# bin* / obj* (not just bin/obj) so stray Windows-style output dirs like "bin\Debug"
+# (created by IDE/Roslyn design-time build hosts) never enter the build context. A backslash
+# in a copied dir name breaks MSBuild's recursive globbing on Linux (MSB3552 / literal **/*.cs).
+**/bin*
+**/obj*
+**/node_modules
+docker/.env
+docker/workspace/data
+graphify-out
+
+# Keep any obsolete proprietary license files out of source and build contexts.
+**/sixlabors.lic

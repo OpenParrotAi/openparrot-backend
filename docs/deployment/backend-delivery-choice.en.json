@@ -1,0 +1,104 @@
+{
+  "type": "flowchart",
+  "title": "Which workflow do I need?",
+  "subtitle": "From local code to an installed release",
+  "eyebrow": "OpenParrotAI · Backend delivery",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "legend": false,
+  "out": "backend-delivery-choice.en.html",
+  "caption": "Image = service package. Bundle = startup files and configuration. Local builds produce tags; deployment requires backend digests. Transfer do not start the application.",
+  "nodes": [
+    {
+      "id": "goal",
+      "label": "Choose goal",
+      "sub": "What do you want to prepare?",
+      "shape": "terminal",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "local",
+      "label": "Local code?",
+      "sub": "Copy your source build to a server",
+      "shape": "decision",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "build",
+      "label": "Build and copy",
+      "sub": "docker/build-and-transfer-production-images.sh",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "installed",
+      "label": "Already installed?",
+      "sub": "Use a published release",
+      "shape": "decision",
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "install",
+      "label": "Install release",
+      "sub": "./openparrot … init / pull / up",
+      "row": 2,
+      "col": 2
+    },
+    {
+      "id": "update",
+      "label": "Use guided update",
+      "sub": "./openparrot … update --check / update",
+      "row": 3,
+      "col": 1,
+      "focal": true
+    }
+  ],
+  "edges": [
+    [
+      "goal",
+      "local",
+      "",
+      "primary"
+    ],
+    [
+      "local",
+      "build",
+      "yes"
+    ],
+    [
+      "local",
+      "installed",
+      "no",
+      "primary"
+    ],
+    [
+      "installed",
+      "install",
+      "no"
+    ],
+    [
+      "installed",
+      "update",
+      "yes",
+      "primary"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "build",
+      "file": "docker/build-and-transfer-production-images.sh",
+      "line": 24
+    },
+    {
+      "id": "update",
+      "file": "deployments/openparrot",
+      "line": 711
+    }
+  ]
+}

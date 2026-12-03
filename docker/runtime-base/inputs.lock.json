@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "base": "mcr.microsoft.com/dotnet/aspnet@sha256:bfd912c83295ce66d4b706ebb8541b9f14259b0e76fbb88b2751f58ce2399d2e",
+  "source_date_epoch": 1794096000,
+  "package_version": "2.8.4ubuntu0.1",
+  "platforms": {
+    "linux/amd64": [
+      {
+        "Package": "apt",
+        "Version": "2.8.4ubuntu0.1",
+        "Architecture": "amd64",
+        "Filename": "pool/main/a/apt/apt_2.8.4ubuntu0.1_amd64.deb",
+        "SHA256": "ad2ea7f107f250ba88b0bfdba31812a341e3247589647aa2b03b9dc4e8abf8ed",
+        "Size": "1396574"
+      },
+      {
+        "Package": "libapt-pkg6.0t64",
+        "Version": "2.8.4ubuntu0.1",
+        "Architecture": "amd64",
+        "Filename": "pool/main/a/apt/libapt-pkg6.0t64_2.8.4ubuntu0.1_amd64.deb",
+        "SHA256": "a50f3e68a793f90b05f44a4b5f2f59f3ec7687e39b5d8bbd1da44c84671fa3d6",
+        "Size": "985236"
+      }
+    ],
+    "linux/arm64": [
+      {
+        "Package": "apt",
+        "Version": "2.8.4ubuntu0.1",
+        "Architecture": "arm64",
+        "Filename": "pool/main/a/apt/apt_2.8.4ubuntu0.1_arm64.deb",
+        "SHA256": "11154a96dacbcab4f2695165e3ff45773df3c93fd3944ad2e1ac3b554fddc867",
+        "Size": "1357228"
+      },
+      {
+        "Package": "libapt-pkg6.0t64",
+        "Version": "2.8.4ubuntu0.1",
+        "Architecture": "arm64",
+        "Filename": "pool/main/a/apt/libapt-pkg6.0t64_2.8.4ubuntu0.1_arm64.deb",
+        "SHA256": "e71cd5b4bc481de6ce177c29c1031f52cedf11d491dc0fb9b0ccb1a1467afbc8",
+        "Size": "936830"
+      }
+    ]
+  },
+  "corresponding_source": {
+    "package": "apt",
+    "version": "2.8.4ubuntu0.1",
+    "archives": [
+      {
+        "name": "apt_2.8.4ubuntu0.1.tar.xz",
+        "sha256": "727dc3beaf35623cb49120843b2c0255bd23eeaa00d0481864b2e6e4f50c01e3",
+        "bytes": 2355692,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/apt/apt_2.8.4ubuntu0.1.tar.xz"
+      },
+      {
+        "name": "apt_2.8.4ubuntu0.1.dsc",
+        "sha256": "3e3bdf99a2cd5fb0ab519beb8eaddc825a855107b3a8c23c0a2899594dfbbb8a",
+        "bytes": 3017,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/a/apt/apt_2.8.4ubuntu0.1.dsc"
+      }
+    ]
+  }
+}

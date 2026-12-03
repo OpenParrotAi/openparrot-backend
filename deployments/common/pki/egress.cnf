@@ -1,0 +1,20 @@
+[ req ]
+prompt = no
+default_md = sha256
+req_extensions = req_ext
+distinguished_name = dn
+
+[ dn ]
+CN = openparrotai-egress
+O = OpenParrotAI
+OU = Internal Mesh
+
+[ req_ext ]
+basicConstraints = critical, CA:false
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth,clientAuth
+subjectAltName = @alt_names
+
+[ alt_names ]
+DNS.1 = openparrotai-egress
+DNS.2 = egress

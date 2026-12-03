@@ -1,0 +1,566 @@
+x-backend-healthcheck: &backend-healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 10
+  start_period: 5s
+
+x-backend-common: &backend-common
+  restart: unless-stopped
+  networks:
+    - openparrotai-internal
+
+services:
+  traefik:
+    image: ghcr.io/openparrotai/traefik:3.7.19-r1@sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1
+    container_name: openparrotai-traefik
+    restart: unless-stopped
+    labels:
+      ai.openparrot.monitor: "true"
+    command:
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:8080
+      - --log.level=${OPENPARROT_TRAEFIK_LOG_LEVEL:-INFO}
+      - --accesslog=true
+    ports:
+      - "127.0.0.1:${OPENPARROT_HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./traefik:/etc/traefik/dynamic:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/traefik-client.crt:/certs/traefik-client.crt:ro
+      - ./certs/traefik-client.key:/certs/traefik-client.key:ro
+    depends_on:
+      openparrotai-website:
+        condition: service_healthy
+      openparrotai-connect:
+        condition: service_healthy
+    networks:
+      - openparrotai-public
+      - openparrotai-internal
+
+  openparrotai-website:
+    image: ${OPENPARROT_WEBSITE_IMAGE:?set OPENPARROT_WEBSITE_IMAGE to a locked release digest}
+    container_name: openparrotai-website
+    restart: unless-stopped
+    labels:
+      ai.openparrot.monitor: "true"
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - openparrotai-internal
+
+  openparrotai-route:
+    <<: *backend-common
+    image: ${OPENPARROT_ROUTE_IMAGE:?set OPENPARROT_ROUTE_IMAGE to a locked release digest}
+    container_name: openparrotai-route
+    labels:
+      ai.openparrot.monitor: "true"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./agent-workspaces:/workspace/agents
+      - ./route-data:/workspace/data/route
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/route.crt:/certs/route.crt:ro
+      - ./certs/route.key:/certs/route.key:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_ROUTE_ASPNETCORE_URLS:-https://+:8443}
+      Logging__LogLevel__Default: ${OPENPARROT_ROUTE_LOG_LEVEL_DEFAULT:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: ${OPENPARROT_ROUTE_LOG_LEVEL_DEFAULT:-Warning}
+      OPENPARROT__RouteBaseUrl: ${OPENPARROT_ROUTE_BASE_URL:-https://openparrotai-route:8443}
+      OPENPARROT__RouteConnectionString: "Host=openparrotai-postgres;Port=5432;Database=openparrot_route;Username=openparrot_route;Password=${OPENPARROT_ROUTE_POSTGRES_PASSWORD:?set OPENPARROT_ROUTE_POSTGRES_PASSWORD}"
+      OPENPARROT__Postgres__CommandTimeoutSeconds: ${OPENPARROT_POSTGRES_COMMAND_TIMEOUT_SECONDS:-30}
+      OPENPARROT__SessionBaseUrl: ${OPENPARROT_SESSION_BASE_URL:-https://openparrotai-session:8443}
+      OPENPARROT__ConnectBaseUrl: ${OPENPARROT_CONNECT_BASE_URL:-https://openparrotai-connect:8443}
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__EgressBaseUrl: ${OPENPARROT_EGRESS_BASE_URL:-https://openparrotai-egress:8443}
+      OPENPARROT__WorkspaceBaseUrl: ${OPENPARROT_WORKSPACE_BASE_URL:-https://openparrotai-workspace:8443}
+      # Keep RESOLVE_NO_XDEV enabled while treating these administrator-mounted trees as separate trusted roots.
+      OPENPARROT__Tools__WorkspacePartitions__0__RelativePath: agents
+      OPENPARROT__Tools__WorkspacePartitions__0__Root: /workspace/agents
+      OPENPARROT__Tools__WorkspacePartitions__1__RelativePath: data/route
+      OPENPARROT__Tools__WorkspacePartitions__1__Root: /workspace/data/route
+      OPENPARROT__RouteWorker__WorkerCount: ${OPENPARROT_ROUTE_WORKER_WORKER_COUNT:-2}
+      OPENPARROT__RouteWorker__MaxRetries: ${OPENPARROT_ROUTE_WORKER_MAX_RETRIES:-3}
+      OPENPARROT__RouteWorker__RetryDelayMs: ${OPENPARROT_ROUTE_WORKER_RETRY_DELAY_MS:-1500}
+      OPENPARROT__RouteWorker__ShutdownDrainTimeoutSeconds: ${OPENPARROT_ROUTE_WORKER_SHUTDOWN_DRAIN_TIMEOUT_SECONDS:-30}
+      OPENPARROT__Telegram__MaxTypingSeconds: ${OPENPARROT_TELEGRAM_MAX_TYPING_SECONDS:-180}
+      OPENPARROT__Telegram__OutboundMaxAttempts: ${OPENPARROT_TELEGRAM_OUTBOUND_MAX_ATTEMPTS:-15}
+      OPENPARROT__Telegram__OutboundRetryDelayMs: ${OPENPARROT_TELEGRAM_OUTBOUND_RETRY_DELAY_MS:-1000}
+      OPENPARROT__UserQuestion__TimeoutMs: ${OPENPARROT_USER_QUESTION_TIMEOUT_MS:-600000}
+      OPENPARROT__UserQuestion__InteractiveWaitMs: ${OPENPARROT_USER_QUESTION_INTERACTIVE_WAIT_MS:-120000}
+      OPENPARROT__UserQuestion__EnableScheduleQuestions: ${OPENPARROT_USER_QUESTION_ENABLE_SCHEDULE_QUESTIONS:-false}
+      OPENPARROT__UserQuestion__MaxQuestionsPerCall: ${OPENPARROT_USER_QUESTION_MAX_QUESTIONS_PER_CALL:-8}
+      OPENPARROT__UserQuestion__MaxOptionsPerQuestion: ${OPENPARROT_USER_QUESTION_MAX_OPTIONS_PER_QUESTION:-10}
+      OPENPARROT__UserQuestion__MaxPendingPerRun: ${OPENPARROT_USER_QUESTION_MAX_PENDING_PER_RUN:-4}
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/route.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/route.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      SSL_CERT_FILE: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/route.crt --key /certs/route.key https://openparrotai-route:8443/healthz" ]
+    depends_on:
+      openparrotai-postgres:
+        condition: service_healthy
+      openparrotai-workspace:
+        condition: service_healthy
+      openparrotai-settings:
+        condition: service_healthy
+      openparrotai-identity:
+        condition: service_healthy
+      openparrotai-egress:
+        condition: service_healthy
+    networks:
+      - openparrotai-internal
+      - openparrotai-egress-control
+
+  openparrotai-session:
+    <<: *backend-common
+    image: ${OPENPARROT_SESSION_IMAGE:?set OPENPARROT_SESSION_IMAGE to a locked release digest}
+    container_name: openparrotai-session
+    labels:
+      ai.openparrot.monitor: "true"
+    volumes:
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/session.crt:/certs/session.crt:ro
+      - ./certs/session.key:/certs/session.key:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_SESSION_ASPNETCORE_URLS:-https://+:8443}
+      Logging__LogLevel__Default: ${OPENPARROT_SESSION_LOG_LEVEL_DEFAULT:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: ${OPENPARROT_SESSION_LOG_LEVEL_DEFAULT:-Warning}
+      OPENPARROT__SessionConnectionString: "Host=openparrotai-postgres;Port=5432;Database=openparrot_session;Username=openparrot_session;Password=${OPENPARROT_SESSION_POSTGRES_PASSWORD:?set OPENPARROT_SESSION_POSTGRES_PASSWORD}"
+      OPENPARROT__Postgres__CommandTimeoutSeconds: ${OPENPARROT_POSTGRES_COMMAND_TIMEOUT_SECONDS:-30}
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/session.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/session.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      SSL_CERT_FILE: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/session.crt --key /certs/session.key https://openparrotai-session:8443/healthz" ]
+    depends_on:
+      openparrotai-postgres:
+        condition: service_healthy
+      openparrotai-identity:
+        condition: service_healthy
+      openparrotai-settings:
+        condition: service_healthy
+
+  openparrotai-connect:
+    <<: *backend-common
+    image: ${OPENPARROT_CONNECT_IMAGE:?set OPENPARROT_CONNECT_IMAGE to a locked release digest}
+    container_name: openparrotai-connect
+    labels:
+      ai.openparrot.monitor: "true"
+    volumes:
+      - ./data/attachments:/data/attachments
+      - ./data/connect:/data/connect
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/connect.crt:/certs/connect.crt:ro
+      - ./certs/connect.key:/certs/connect.key:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_CONNECT_ASPNETCORE_URLS:-https://+:8443}
+      Logging__LogLevel__Default: ${OPENPARROT_CONNECT_LOG_LEVEL_DEFAULT:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: ${OPENPARROT_CONNECT_LOG_LEVEL_DEFAULT:-Warning}
+      OPENPARROT__RouteBaseUrl: ${OPENPARROT_ROUTE_BASE_URL:-https://openparrotai-route:8443}
+      OPENPARROT__SessionBaseUrl: ${OPENPARROT_SESSION_BASE_URL:-https://openparrotai-session:8443}
+      OPENPARROT__ConnectBaseUrl: ${OPENPARROT_CONNECT_BASE_URL:-https://openparrotai-connect:8443}
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__EgressBaseUrl: ${OPENPARROT_EGRESS_BASE_URL:-https://openparrotai-egress:8443}
+      OPENPARROT__WorkspaceBaseUrl: ${OPENPARROT_WORKSPACE_BASE_URL:-https://openparrotai-workspace:8443}
+      OPENPARROT__Telegram__ChatActionRefreshSeconds: ${OPENPARROT_TELEGRAM_CHAT_ACTION_REFRESH_SECONDS:-4}
+      OPENPARROT__Security__ClientApiKeyEnabled: ${OPENPARROT_SECURITY_CLIENT_API_KEY_ENABLED:-true}
+      OPENPARROT__Security__ClientApiKey: ${OPENPARROT_SECURITY_CLIENT_API_KEY}
+      OPENPARROT__Security__ClientUserId: ${OPENPARROT_SECURITY_CLIENT_USER_ID}
+      OPENPARROT__Security__ClientAllowedAgentIds: ${OPENPARROT_SECURITY_CLIENT_ALLOWED_AGENT_IDS}
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/connect.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/connect.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      SSL_CERT_FILE: /certs/internal-ca.crt
+      OPENPARROT__Security__ClientScopes: ${OPENPARROT_SECURITY_CLIENT_SCOPES}
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+      OPENPARROT__UserQuestion__TimeoutMs: ${OPENPARROT_USER_QUESTION_TIMEOUT_MS:-600000}
+      OPENPARROT__UserQuestion__InteractiveWaitMs: ${OPENPARROT_USER_QUESTION_INTERACTIVE_WAIT_MS:-120000}
+      OPENPARROT__UserQuestion__EnableScheduleQuestions: ${OPENPARROT_USER_QUESTION_ENABLE_SCHEDULE_QUESTIONS:-false}
+      OPENPARROT__UserQuestion__MaxQuestionsPerCall: ${OPENPARROT_USER_QUESTION_MAX_QUESTIONS_PER_CALL:-8}
+      OPENPARROT__UserQuestion__MaxOptionsPerQuestion: ${OPENPARROT_USER_QUESTION_MAX_OPTIONS_PER_QUESTION:-10}
+      OPENPARROT__UserQuestion__MaxPendingPerRun: ${OPENPARROT_USER_QUESTION_MAX_PENDING_PER_RUN:-4}
+    depends_on:
+      openparrotai-route:
+        condition: service_healthy
+      openparrotai-session:
+        condition: service_healthy
+      openparrotai-settings:
+        condition: service_healthy
+      openparrotai-identity:
+        condition: service_healthy
+      openparrotai-egress:
+        condition: service_healthy
+      openparrotai-workspace:
+        condition: service_healthy
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/connect.crt --key /certs/connect.key https://openparrotai-connect:8443/healthz" ]
+    networks:
+      - openparrotai-internal
+      - openparrotai-public
+      - openparrotai-egress-control
+
+  openparrotai-workspace:
+    <<: *backend-common
+    image: ${OPENPARROT_WORKSPACE_IMAGE:?set OPENPARROT_WORKSPACE_IMAGE to a locked release digest}
+    container_name: openparrotai-workspace
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ "ALL" ]
+    security_opt: [ "no-new-privileges:true" ]
+    pids_limit: 256
+    labels:
+      ai.openparrot.monitor: "true"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700
+    volumes:
+      - ./data/workspaces:/data/workspaces
+      - ./data/workspace-quarantine:/data/workspace-quarantine
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/workspace.crt:/certs/workspace.crt:ro
+      - ./certs/workspace.key:/certs/workspace.key:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_WORKSPACE_ASPNETCORE_URLS:-https://+:8443}
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__SessionBaseUrl: ${OPENPARROT_SESSION_BASE_URL:-https://openparrotai-session:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__Workspaces__Root: /data/workspaces
+      OPENPARROT__Workspaces__QuarantineRoot: /data/workspace-quarantine
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__ServiceName: workspace
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/workspace.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/workspace.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+      SSL_CERT_FILE: /certs/internal-ca.crt
+    depends_on:
+      openparrotai-settings:
+        condition: service_healthy
+      openparrotai-session:
+        condition: service_healthy
+      openparrotai-identity:
+        condition: service_healthy
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/workspace.crt --key /certs/workspace.key https://openparrotai-workspace:8443/healthz" ]
+    networks:
+      - openparrotai-internal
+
+  openparrotai-settings:
+    <<: *backend-common
+    image: ${OPENPARROT_SETTINGS_IMAGE:?set OPENPARROT_SETTINGS_IMAGE to a locked release digest}
+    container_name: openparrotai-settings
+    labels:
+      ai.openparrot.monitor: "true"
+    volumes:
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/settings.crt:/certs/settings.crt:ro
+      - ./certs/settings.key:/certs/settings.key:ro
+      - ./certs/settings-wrapper.pfx:/certs/settings-wrapper.pfx:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_SETTINGS_ASPNETCORE_URLS:-https://+:8443}
+      Logging__LogLevel__Default: ${OPENPARROT_SETTINGS_LOG_LEVEL_DEFAULT:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: ${OPENPARROT_SETTINGS_LOG_LEVEL_DEFAULT:-Warning}
+      OPENPARROT__SettingsConnectionString: "Host=openparrotai-postgres;Port=5432;Database=openparrot_settings;Username=openparrot_settings;Password=${OPENPARROT_SETTINGS_POSTGRES_PASSWORD:?set OPENPARROT_SETTINGS_POSTGRES_PASSWORD}"
+      OPENPARROT__Postgres__CommandTimeoutSeconds: ${OPENPARROT_POSTGRES_COMMAND_TIMEOUT_SECONDS:-30}
+      OPENPARROT__EgressBaseUrl: ${OPENPARROT_EGRESS_BASE_URL:-https://openparrotai-egress:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__SessionBaseUrl: ${OPENPARROT_SESSION_BASE_URL:-https://openparrotai-session:8443}
+      OPENPARROT__WorkspaceBaseUrl: ${OPENPARROT_WORKSPACE_BASE_URL:-https://openparrotai-workspace:8443}
+      OPENPARROT__Security__ProviderOrigins__AllowedOrigins: ${OPENPARROT_SECURITY_PROVIDER_ALLOWED_ORIGINS:-http://host.docker.internal:11434,http://host.docker.internal:1234}
+      OPENPARROT__Security__ProviderOrigins__InsecureCredentialOrigins: ${OPENPARROT_SECURITY_PROVIDER_INSECURE_CREDENTIAL_ORIGINS:-}
+      OPENPARROT__Llm__Ollama__BaseUrl: ${OPENPARROT_LLM_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OPENPARROT__Llm__LMStudio__BaseUrl: ${OPENPARROT_LLM_LMSTUDIO_BASE_URL:-http://host.docker.internal:1234/v1}
+      OPENPARROT__SettingsProtectionKeysPath: ${OPENPARROT_SETTINGS_PROTECTION_KEYS_PATH:-/data/.aspnet/openparrotai-settings-keys}
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/settings.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/settings.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      SSL_CERT_FILE: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+      OPENPARROT__Settings__WrappingCertificatePath: /certs/settings-wrapper.pfx
+      OPENPARROT__Settings__WrappingCertificatePassword: ${OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD:?set OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD}
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/settings.crt --key /certs/settings.key https://openparrotai-settings:8443/healthz" ]
+    depends_on:
+      openparrotai-postgres:
+        condition: service_healthy
+      openparrotai-egress:
+        condition: service_healthy
+      openparrotai-identity:
+        condition: service_healthy
+    networks:
+      - openparrotai-internal
+      - openparrotai-egress-control
+
+  openparrotai-egress:
+    image: ${OPENPARROT_EGRESS_IMAGE:?set OPENPARROT_EGRESS_IMAGE to a locked release digest}
+    container_name: openparrotai-egress
+    restart: unless-stopped
+    labels:
+      ai.openparrot.monitor: "true"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/egress.crt:/certs/egress.crt:ro
+      - ./certs/egress.key:/certs/egress.key:ro
+      - ./certs/providers:/certs/providers:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_EGRESS_ASPNETCORE_URLS:-https://+:8443}
+      Logging__LogLevel__Default: ${OPENPARROT_EGRESS_LOG_LEVEL_DEFAULT:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: ${OPENPARROT_EGRESS_LOG_LEVEL_DEFAULT:-Warning}
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__Security__ProviderOrigins__AllowedOrigins: ${OPENPARROT_SECURITY_PROVIDER_ALLOWED_ORIGINS:-http://host.docker.internal:11434,http://host.docker.internal:1234}
+      OPENPARROT__Security__ProviderOrigins__InsecureCredentialOrigins: ${OPENPARROT_SECURITY_PROVIDER_INSECURE_CREDENTIAL_ORIGINS:-}
+      OPENPARROT__Llm__Ollama__BaseUrl: ${OPENPARROT_LLM_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OPENPARROT__Llm__LMStudio__BaseUrl: ${OPENPARROT_LLM_LMSTUDIO_BASE_URL:-http://host.docker.internal:1234/v1}
+      OPENPARROT__Egress__ProviderCaBundlePath: ${OPENPARROT_EGRESS_PROVIDER_CA_BUNDLE_PATH:-}
+      OPENPARROT__Tools__GeminiSearch__ApiKey: ${OPENPARROT_GEMINI_SEARCH_API_KEY:-}
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__ServiceName: egress
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/egress.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/egress.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/egress.crt --key /certs/egress.key https://openparrotai-egress:8443/healthz" ]
+    depends_on:
+      openparrotai-identity:
+        condition: service_healthy
+    networks:
+      - openparrotai-egress-control
+      - openparrotai-egress-upstream
+
+  openparrotai-identity:
+    <<: *backend-common
+    image: ${OPENPARROT_IDENTITY_IMAGE:?set OPENPARROT_IDENTITY_IMAGE to a locked release digest}
+    container_name: openparrotai-identity
+    labels:
+      ai.openparrot.monitor: "true"
+    volumes:
+      - ./jwt/public:/jwt/public:ro
+      - ./jwt/private:/jwt/private:ro
+      - ./jwt/active-kid:/jwt/active-kid:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/identity.crt:/certs/identity.crt:ro
+      - ./certs/identity.key:/certs/identity.key:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_IDENTITY_ASPNETCORE_URLS:-https://+:8443}
+      Logging__LogLevel__Default: ${OPENPARROT_IDENTITY_LOG_LEVEL_DEFAULT:-Warning}
+      Logging__LogLevel__Microsoft__AspNetCore: ${OPENPARROT_IDENTITY_LOG_LEVEL_DEFAULT:-Warning}
+      OPENPARROT__IdentityConnectionString: "Host=openparrotai-postgres;Port=5432;Database=openparrot_identity;Username=openparrot_identity;Password=${OPENPARROT_IDENTITY_POSTGRES_PASSWORD:?set OPENPARROT_IDENTITY_POSTGRES_PASSWORD}"
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__WorkspaceBaseUrl: ${OPENPARROT_WORKSPACE_BASE_URL:-https://openparrotai-workspace:8443}
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/identity.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/identity.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      SSL_CERT_FILE: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+      OPENPARROT__Identity__Jwt__PrivateKeyDirectory: /jwt/private
+      OPENPARROT__Identity__Jwt__ActiveKeyIdPath: /jwt/active-kid
+      OPENPARROT__Identity__SessionPolicies__Admin__AccessTokenLifetimeSeconds: ${OPENPARROT_IDENTITY_ADMIN_ACCESS_TOKEN_LIFETIME_SECONDS:-900}
+      OPENPARROT__Identity__SessionPolicies__Admin__IdleTimeoutSeconds: ${OPENPARROT_IDENTITY_ADMIN_IDLE_TIMEOUT_SECONDS:-3600}
+      OPENPARROT__Identity__SessionPolicies__Admin__AbsoluteLifetimeSeconds: ${OPENPARROT_IDENTITY_ADMIN_ABSOLUTE_LIFETIME_SECONDS:-43200}
+      OPENPARROT__Identity__SessionPolicies__EndUserApp__AccessTokenLifetimeSeconds: ${OPENPARROT_IDENTITY_END_USER_ACCESS_TOKEN_LIFETIME_SECONDS:-900}
+      OPENPARROT__Identity__SessionPolicies__EndUserApp__IdleTimeoutSeconds: ${OPENPARROT_IDENTITY_END_USER_IDLE_TIMEOUT_SECONDS:-2592000}
+      OPENPARROT__Identity__SessionPolicies__EndUserApp__AbsoluteLifetimeSeconds: ${OPENPARROT_IDENTITY_END_USER_ABSOLUTE_LIFETIME_SECONDS:-15552000}
+      OPENPARROT__Identity__Bootstrap__AdminEmail: ${OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_EMAIL}
+      OPENPARROT__Identity__Bootstrap__AdminPassword: ${OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_PASSWORD}
+      OPENPARROT__Identity__Bootstrap__AdminDisplayName: ${OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_DISPLAY_NAME:-Administrator}
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/identity.crt --key /certs/identity.key https://openparrotai-identity:8443/healthz" ]
+    depends_on:
+      openparrotai-postgres:
+        condition: service_healthy
+    networks:
+      - openparrotai-internal
+      - openparrotai-egress-control
+
+  openparrotai-postgres:
+    image: postgres:18
+    container_name: openparrotai-postgres
+    restart: unless-stopped
+    labels:
+      ai.openparrot.monitor: "true"
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      POSTGRES_USER: ${OPENPARROT_POSTGRES_USER:-openparrot}
+      POSTGRES_PASSWORD: ${OPENPARROT_POSTGRES_PASSWORD:?set OPENPARROT_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${OPENPARROT_POSTGRES_USER:-openparrot}
+      OPENPARROT_ROUTE_POSTGRES_PASSWORD: ${OPENPARROT_ROUTE_POSTGRES_PASSWORD:?set OPENPARROT_ROUTE_POSTGRES_PASSWORD}
+      OPENPARROT_SESSION_POSTGRES_PASSWORD: ${OPENPARROT_SESSION_POSTGRES_PASSWORD:?set OPENPARROT_SESSION_POSTGRES_PASSWORD}
+      OPENPARROT_SETTINGS_POSTGRES_PASSWORD: ${OPENPARROT_SETTINGS_POSTGRES_PASSWORD:?set OPENPARROT_SETTINGS_POSTGRES_PASSWORD}
+      OPENPARROT_IDENTITY_POSTGRES_PASSWORD: ${OPENPARROT_IDENTITY_POSTGRES_PASSWORD:?set OPENPARROT_IDENTITY_POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${OPENPARROT_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - openparrotai-postgres-data:/var/lib/postgresql/data
+      - ../common/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${OPENPARROT_POSTGRES_USER:-openparrot} -d ${OPENPARROT_POSTGRES_USER:-openparrot}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+    networks:
+      - openparrotai-internal
+      - openparrotai-public
+
+  openparrotai-monitor-socket-proxy:
+    image: ${OPENPARROT_MONITOR_SOCKET_PROXY_IMAGE:?set OPENPARROT_MONITOR_SOCKET_PROXY_IMAGE to a locked release digest}
+    container_name: openparrotai-monitor-socket-proxy
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    group_add: [ "${OPENPARROT_DOCKER_SOCKET_GID:?set OPENPARROT_DOCKER_SOCKET_GID}" ]
+    cap_drop: [ "ALL" ]
+    security_opt: [ "no-new-privileges:true" ]
+    labels:
+      ai.openparrot.monitor: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error http://127.0.0.1:8080/healthz" ]
+    networks:
+      - openparrotai-monitor-control
+
+  openparrotai-monitor:
+    image: ${OPENPARROT_MONITOR_IMAGE:?set OPENPARROT_MONITOR_IMAGE to a locked release digest}
+    container_name: openparrotai-monitor
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ "ALL" ]
+    security_opt: [ "no-new-privileges:true" ]
+    labels:
+      ai.openparrot.monitor: "true"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${OPENPARROT_MONITOR_ASPNETCORE_URLS:-https://+:8443}
+      OPENPARROT__Monitoring__DockerProxyBaseUrl: http://openparrotai-monitor-socket-proxy:8080
+      OPENPARROT__Monitoring__ExpectedServices: ${OPENPARROT_MONITOR_EXPECTED_SERVICES:-openparrotai-connect,openparrotai-route,openparrotai-session,openparrotai-settings,openparrotai-workspace,openparrotai-identity,openparrotai-egress,openparrotai-postgres,traefik,openparrotai-website,openparrotai-monitor,openparrotai-monitor-socket-proxy}
+      OPENPARROT__SessionBaseUrl: ${OPENPARROT_SESSION_BASE_URL:-https://openparrotai-session:8443}
+      OPENPARROT__SettingsBaseUrl: ${OPENPARROT_SETTINGS_BASE_URL:-https://openparrotai-settings:8443}
+      OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
+      OPENPARROT__Security__ClientApiKeyEnabled: "false"
+      OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
+      OPENPARROT__Security__InternalMesh__ServiceName: monitor
+      OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
+      OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/monitor.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/monitor.crt
+      OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
+      SSL_CERT_FILE: /certs/internal-ca.crt
+      OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
+      OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
+    volumes:
+      - ./jwt/public:/jwt/public:ro
+      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
+      - ./certs/monitor.crt:/certs/monitor.crt:ro
+      - ./certs/monitor.key:/certs/monitor.key:ro
+      - ${OPENPARROT_DOCKER_ROOT_PATH:-/var/lib/docker}:/docker-root:ro
+    depends_on:
+      openparrotai-monitor-socket-proxy:
+        condition: service_healthy
+      openparrotai-session:
+        condition: service_healthy
+      openparrotai-settings:
+        condition: service_healthy
+    healthcheck:
+      <<: *backend-healthcheck
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/monitor.crt --key /certs/monitor.key https://openparrotai-monitor:8443/healthz" ]
+    networks:
+      - openparrotai-monitor-control
+      - openparrotai-internal
+
+networks:
+  openparrotai-public:
+  openparrotai-internal:
+    internal: true
+  openparrotai-egress-control:
+    internal: true
+  openparrotai-egress-upstream:
+  openparrotai-monitor-control:
+    internal: true
+
+volumes:
+  openparrotai-connect-reserved-mask:
+  openparrotai-postgres-data:

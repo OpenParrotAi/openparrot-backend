@@ -1,0 +1,30 @@
+http:
+  routers:
+    connect-health:
+      entryPoints: [web]
+      rule: Path(`/healthz`)
+      service: openparrot-connect
+      priority: 100
+    connect-api:
+      entryPoints: [web]
+      rule: PathPrefix(`/api/messages`) || PathPrefix(`/api/channels`) || PathPrefix(`/api/questions`) || PathPrefix(`/api/agents`) || PathPrefix(`/api/users`) || PathPrefix(`/api/workspaces`) || PathPrefix(`/api/projects`) || PathPrefix(`/api/workflow-results`) || PathPrefix(`/api/tasks`) || PathPrefix(`/api/admin`) || PathPrefix(`/api/auth`) || PathPrefix(`/api/streams`) || PathPrefix(`/api/sessions`) || PathPrefix(`/api/skills`) || PathPrefix(`/api/llm`) || PathPrefix(`/api/invocations`) || PathPrefix(`/api/workflows`) || PathPrefix(`/api/jobs`) || PathPrefix(`/api/runs`) || PathPrefix(`/api/notifications`)
+      service: openparrot-connect
+      priority: 96
+    website:
+      entryPoints: [web]
+      rule: PathPrefix(`/`)
+      service: openparrot-website
+      priority: 2
+  services:
+    openparrot-connect:
+      loadBalancer:
+        servers: [{ url: https://openparrotai-connect:8443 }]
+        serversTransport: openparrot-internal-mtls
+    openparrot-website:
+      loadBalancer: { servers: [{ url: http://openparrotai-website:8080 }] }
+  serversTransports:
+    openparrot-internal-mtls:
+      rootCAs: [/certs/internal-ca.crt]
+      certificates:
+        - certFile: /certs/traefik-client.crt
+          keyFile: /certs/traefik-client.key

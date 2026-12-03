@@ -1,0 +1,17 @@
+services:
+  traefik:
+    command:
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:8443
+      - --log.level=${OPENPARROT_TRAEFIK_LOG_LEVEL:-INFO}
+      - --accesslog=true
+    ports:
+      - "${OPENPARROT_HTTP_PORT:-80}:80"
+      - "${OPENPARROT_HTTPS_PORT:-443}:8443"
+    volumes:
+      - ./certs/public:/certs/public:ro
+  # Home is API-only. Keep Website inactive unless explicitly requested.
+  openparrotai-website:
+    profiles: [website]

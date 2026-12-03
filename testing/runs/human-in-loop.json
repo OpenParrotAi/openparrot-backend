@@ -1,0 +1,12 @@
+{
+  "id": "human-in-loop",
+  "description": "Durable user-question storage and client resolution journeys.",
+  "includeTags": [
+    "human-in-loop"
+  ],
+  "excludeTags": [
+    "live-provider"
+  ],
+  "parallelism": 1,
+  "allowPlannedCoverage": true
+}

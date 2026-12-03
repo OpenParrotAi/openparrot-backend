@@ -1,0 +1,20 @@
+{
+  "id": "public-deterministic-skill-cleanup",
+  "description": "Remove the deterministic skill fixtures through Connect.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 60,
+  "serialGroup": "settings-writes",
+  "tags": [
+    "cleanup",
+    "deterministic-skill",
+    "public"
+  ],
+  "covers": [
+    "Connect:POST /api/auth/login",
+    "Connect:DELETE /api/skills/{name}",
+    "Connect:DELETE /api/agents/{agentId}",
+    "Connect:DELETE /api/admin/settings/providers/{provider}",
+    "Connect:POST /api/auth/logout"
+  ]
+}

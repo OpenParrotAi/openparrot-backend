@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "repository": "ghcr.io/openparrotai/traefik",
+  "version": "3.7.19",
+  "reference": "ghcr.io/openparrotai/traefik@sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1",
+  "tag": "3.7.19-r1",
+  "candidate_sha256": "sha256:66771bf87ea044c970eba96b34a2e5f710d65aab27523520dcfb78f22ef854f9",
+  "graph": {
+    "index_digest": "sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1",
+    "platforms": {
+      "amd64": {
+        "manifest_digest": "sha256:d65ea1dcda0af371d942ee0a93986fbfd3648ddbd70a2694365abf5d3a00ac69",
+        "config_digest": "sha256:00f55e7f8981bba20cd640ec0c49c091f02436e88dfcab875529dc0d5b3b43a2"
+      },
+      "arm64": {
+        "manifest_digest": "sha256:0490f403df7c62b227bb846af15712ad9802e79d08b6600f7e674c522b174bf0",
+        "config_digest": "sha256:bcdf7fe670fa1e394b7a7495cd71abdb9552138bd70aea3037d310a82ea8c65f"
+      }
+    }
+  },
+  "published": true,
+  "evidence_reference": "ghcr.io/openparrotai/traefik@sha256:7f6d948b41968683b17aff1566559f9ea38b05a89256d79c180ac515bfb4cc05",
+  "inputs_lock_sha256": "sha256:b9e6156906062da2b51db6f71ed41c09f6edd45bc19aaa745be8df0ca1b8d0b1"
+}

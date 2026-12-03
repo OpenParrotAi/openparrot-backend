@@ -1,0 +1,19 @@
+{
+  "databaseMigration": "none",
+  "freshInstallBeforeVersion": "0.9.0",
+  "inPlaceFromVersions": [
+    "0.9.0",
+    "2.1.0",
+    "0.9.3"
+  ],
+  "legacyAdoption": {
+    "allowed": true,
+    "postgresMajor": 18
+  },
+  "legacySourceRevisions": [
+    "1398e42a12643ce05a8d0864587840818157cf54",
+    "SELF"
+  ],
+  "postgresMajor": 18,
+  "schemaVersion": 1
+}

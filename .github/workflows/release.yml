@@ -1,0 +1,38 @@
+name: Publish approved release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: public-product-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'OpenParrotAi/openparrot-backend-staging' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    environment: public-release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create public repository publisher token
+        id: publisher
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ secrets.PUBLIC_GITHUB_APP_ID }}
+          private-key: ${{ secrets.PUBLIC_GITHUB_APP_PRIVATE_KEY }}
+          owner: OpenParrotAi
+          repositories: openparrot-backend
+      - name: Install OCI transport
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Transfer approved source, notes and assets
+        env:
+          STAGING_READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+          REGISTRY_PUBLISH_USER: ${{ vars.REGISTRY_PUBLISH_USER }}
+          REGISTRY_PUBLISH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
+        run: python3 scripts/publication/github_handoff.py

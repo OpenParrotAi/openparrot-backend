@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "scope": "Exact original notices for missing scanner metadata; no SPDX expression is inferred and original SBOMs are retained.",
+  "standard_licenses": [
+    {
+      "name": "Apache-2.0",
+      "path": "os-notices/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "Artistic",
+      "path": "os-notices/b7fd9b73ea99602016a326e0b62e6646060d18febdd065ceca8bb482208c3d88.txt",
+      "sha256": "b7fd9b73ea99602016a326e0b62e6646060d18febdd065ceca8bb482208c3d88"
+    },
+    {
+      "name": "BSD",
+      "path": "os-notices/5d588eb3b157d52112afea935c88a7ff9efddc1e2d95a42c25d3b96ad9055008.txt",
+      "sha256": "5d588eb3b157d52112afea935c88a7ff9efddc1e2d95a42c25d3b96ad9055008"
+    },
+    {
+      "name": "CC0-1.0",
+      "path": "os-notices/a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499.txt",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    {
+      "name": "GFDL-1.2",
+      "path": "os-notices/d8e94ae5fdb5433fcae2961aeb1a8cf17174d6f4a0465d24bf37dd8a038bd439.txt",
+      "sha256": "d8e94ae5fdb5433fcae2961aeb1a8cf17174d6f4a0465d24bf37dd8a038bd439"
+    },
+    {
+      "name": "GFDL-1.3",
+      "path": "os-notices/110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4.txt",
+      "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4"
+    },
+    {
+      "name": "GPL-1",
+      "path": "os-notices/d77d235e41d54594865151f4751e835c5a82322b0e87ace266567c3391a4b912.txt",
+      "sha256": "d77d235e41d54594865151f4751e835c5a82322b0e87ace266567c3391a4b912"
+    },
+    {
+      "name": "GPL-2",
+      "path": "os-notices/8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643.txt",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "name": "GPL-3",
+      "path": "os-notices/3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986.txt",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "name": "LGPL-2",
+      "path": "os-notices/681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366.txt",
+      "sha256": "681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366"
+    },
+    {
+      "name": "LGPL-2.1",
+      "path": "os-notices/dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551.txt",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "name": "LGPL-3",
+      "path": "os-notices/e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118.txt",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    {
+      "name": "MPL-1.1",
+      "path": "os-notices/f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469.txt",
+      "sha256": "f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469"
+    },
+    {
+      "name": "MPL-2.0",
+      "path": "os-notices/fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85.txt",
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    }
+  ],
+  "packages": {
+    "pkg:deb/ubuntu/libcrypt1@4.4.36-4build1?arch=amd64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libcrypt1",
+      "version": "1:4.4.36-4build1",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+      "notice": {
+        "path": "os-notices/5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16.txt",
+        "sha256": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16"
+      },
+      "source_name": "libxcrypt",
+      "source_version": "1:4.4.36-4build1",
+      "source_archives_sha256": "536ee8d47b7945d08666782a29f8c25090c4f2b42333f3e0867bf34ad71ab188",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libcrypt1@4.4.36-4build1?arch=arm64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libcrypt1",
+      "version": "1:4.4.36-4build1",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+      "notice": {
+        "path": "os-notices/5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16.txt",
+        "sha256": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16"
+      },
+      "source_name": "libxcrypt",
+      "source_version": "1:4.4.36-4build1",
+      "source_archives_sha256": "536ee8d47b7945d08666782a29f8c25090c4f2b42333f3e0867bf34ad71ab188",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.1?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.1",
+      "source_archives_sha256": "588a728454e610c6a713638973fc69d8b336e132135269b5b0c630a82e297847",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.1?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.1",
+      "source_archives_sha256": "588a728454e610c6a713638973fc69d8b336e132135269b5b0c630a82e297847",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libncursesw6@6.4%2B20240113-1ubuntu2.2?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libncursesw6",
+      "version": "6.4+20240113-1ubuntu2.2",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-7c9d2c8dbee48b6f4bbbffb1f370cc5858de11cc4f5a70c5c622c274917e1c65",
+      "notice": {
+        "path": "os-notices/7c9d2c8dbee48b6f4bbbffb1f370cc5858de11cc4f5a70c5c622c274917e1c65.txt",
+        "sha256": "7c9d2c8dbee48b6f4bbbffb1f370cc5858de11cc4f5a70c5c622c274917e1c65"
+      },
+      "source_name": "ncurses",
+      "source_version": "6.4+20240113-1ubuntu2.2",
+      "source_archives_sha256": "44a7354f5f6d9885dec9237e3d572852d1c005269a668560cb6326bd46ca12fc",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libncursesw6@6.4%2B20240113-1ubuntu2.2?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libncursesw6",
+      "version": "6.4+20240113-1ubuntu2.2",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-7c9d2c8dbee48b6f4bbbffb1f370cc5858de11cc4f5a70c5c622c274917e1c65",
+      "notice": {
+        "path": "os-notices/7c9d2c8dbee48b6f4bbbffb1f370cc5858de11cc4f5a70c5c622c274917e1c65.txt",
+        "sha256": "7c9d2c8dbee48b6f4bbbffb1f370cc5858de11cc4f5a70c5c622c274917e1c65"
+      },
+      "source_name": "ncurses",
+      "source_version": "6.4+20240113-1ubuntu2.2",
+      "source_archives_sha256": "44a7354f5f6d9885dec9237e3d572852d1c005269a668560cb6326bd46ca12fc",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libpython3-stdlib@3.12.3-0ubuntu2.1?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libpython3-stdlib",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+      "notice": {
+        "path": "os-notices/5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d.txt",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d"
+      },
+      "source_name": "python3-defaults",
+      "source_version": "3.12.3-0ubuntu2.1",
+      "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libpython3-stdlib@3.12.3-0ubuntu2.1?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libpython3-stdlib",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+      "notice": {
+        "path": "os-notices/5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d.txt",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d"
+      },
+      "source_name": "python3-defaults",
+      "source_version": "3.12.3-0ubuntu2.1",
+      "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libpython3.12-stdlib@3.12.3-1ubuntu0.17?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libpython3.12-stdlib",
+      "version": "3.12.3-1ubuntu0.17",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "notice": {
+        "path": "os-notices/f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382.txt",
+        "sha256": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382"
+      },
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.17",
+      "source_archives_sha256": "6e19871be4596633532f0a904296e329e80cd9bd5cbaaf8d8194d6575c0a172e",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libpython3.12-stdlib@3.12.3-1ubuntu0.17?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libpython3.12-stdlib",
+      "version": "3.12.3-1ubuntu0.17",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "notice": {
+        "path": "os-notices/f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382.txt",
+        "sha256": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382"
+      },
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.17",
+      "source_archives_sha256": "6e19871be4596633532f0a904296e329e80cd9bd5cbaaf8d8194d6575c0a172e",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.1?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libstdc++6",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.1",
+      "source_archives_sha256": "588a728454e610c6a713638973fc69d8b336e132135269b5b0c630a82e297847",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.1?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "libstdc++6",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.1",
+      "source_archives_sha256": "588a728454e610c6a713638973fc69d8b336e132135269b5b0c630a82e297847",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.16?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "openssl",
+      "version": "3.0.13-0ubuntu3.16",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "notice": {
+        "path": "os-notices/6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35.txt",
+        "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+      },
+      "source_name": "openssl",
+      "source_version": "3.0.13-0ubuntu3.16",
+      "source_archives_sha256": "e0aab39bcdf42312fa48c3b695428fb55d79b95c9abe424eca0e49be6e207e46",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.16?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "openssl",
+      "version": "3.0.13-0ubuntu3.16",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "notice": {
+        "path": "os-notices/6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35.txt",
+        "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+      },
+      "source_name": "openssl",
+      "source_version": "3.0.13-0ubuntu3.16",
+      "source_archives_sha256": "e0aab39bcdf42312fa48c3b695428fb55d79b95c9abe424eca0e49be6e207e46",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/python3-minimal@3.12.3-0ubuntu2.1?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "python3-minimal",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+      "notice": {
+        "path": "os-notices/5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d.txt",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d"
+      },
+      "source_name": "python3-defaults",
+      "source_version": "3.12.3-0ubuntu2.1",
+      "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/python3-minimal@3.12.3-0ubuntu2.1?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "python3-minimal",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+      "notice": {
+        "path": "os-notices/5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d.txt",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d"
+      },
+      "source_name": "python3-defaults",
+      "source_version": "3.12.3-0ubuntu2.1",
+      "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/python3@3.12.3-0ubuntu2.1?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "python3",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+      "notice": {
+        "path": "os-notices/5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d.txt",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d"
+      },
+      "source_name": "python3-defaults",
+      "source_version": "3.12.3-0ubuntu2.1",
+      "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/python3@3.12.3-0ubuntu2.1?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-11-08",
+      "name": "python3",
+      "version": "3.12.3-0ubuntu2.1",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+      "notice": {
+        "path": "os-notices/5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d.txt",
+        "sha256": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d"
+      },
+      "source_name": "python3-defaults",
+      "source_version": "3.12.3-0ubuntu2.1",
+      "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    }
+  },
+  "standard_license_source": {
+    "name": "base-files",
+    "version": "13ubuntu10.5",
+    "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/base-files/13ubuntu10.5/base-files_13ubuntu10.5.tar.xz",
+    "sha256": "536ba84ca53e25f5c0aa46c144fddcdad1e477c7a470e70baccd17d7ecfdfc41"
+  }
+}

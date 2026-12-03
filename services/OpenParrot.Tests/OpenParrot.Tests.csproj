@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../testing/route-crash-harness/OpenParrot.RouteCrashHarness.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.3" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OpenParrot.Connect\OpenParrot.Connect.csproj" />
+    <ProjectReference Include="..\OpenParrot.Egress\OpenParrot.Egress.csproj" />
+    <ProjectReference Include="..\OpenParrot.Identity\OpenParrot.Identity.csproj" />
+    <ProjectReference Include="..\OpenParrot.Monitor.SocketProxy\OpenParrot.Monitor.SocketProxy.csproj" />
+    <ProjectReference Include="..\OpenParrot.Monitor\OpenParrot.Monitor.csproj" />
+    <ProjectReference Include="..\OpenParrot.Route\OpenParrot.Route.csproj" />
+    <ProjectReference Include="..\OpenParrot.Session\OpenParrot.Session.csproj" />
+    <ProjectReference Include="..\OpenParrot.Settings\OpenParrot.Settings.csproj" />
+    <ProjectReference Include="..\OpenParrot.Shared\OpenParrot.Shared.csproj" />
+    <ProjectReference Include="..\OpenParrot.ToolRunner\OpenParrot.ToolRunner.csproj" />
+    <ProjectReference Include="..\OpenParrot.Workspace\OpenParrot.Workspace.csproj" Aliases="WorkspaceApp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures/Images/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

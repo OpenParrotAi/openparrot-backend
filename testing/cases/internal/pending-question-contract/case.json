@@ -1,0 +1,20 @@
+{
+  "id": "internal-durable-question-contract",
+  "description": "Exercise the durable Session question lifecycle and Route lookup.",
+  "lane": "internal",
+  "stepsFile": "steps.hurl",
+  "order": 65,
+  "serialGroup": "session-writes",
+  "tags": [
+    "human-in-loop",
+    "internal"
+  ],
+  "covers": [
+    "Route:GET /api/route/questions/{questionId}",
+    "Session:POST /api/questions",
+    "Session:GET /api/questions",
+    "Session:GET /api/questions/{questionId}",
+    "Session:POST /api/questions/{questionId}/resolve",
+    "Session:POST /api/questions/{questionId}/suspend"
+  ]
+}

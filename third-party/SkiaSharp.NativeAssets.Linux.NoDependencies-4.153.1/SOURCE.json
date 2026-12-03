@@ -1,0 +1,16 @@
+{
+  "package": "SkiaSharp.NativeAssets.Linux.NoDependencies",
+  "version": "4.153.1",
+  "source": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.linux.nodependencies/4.153.1/skiasharp.nativeassets.linux.nodependencies.4.153.1.nupkg",
+  "package_sha256": "1678572dd5d1488c3f39892460bec16c2b0942489f3a5149abfbcbae3da53431",
+  "repository": {
+    "type": "git",
+    "url": "https://go.microsoft.com/fwlink/?linkid=868515",
+    "branch": "release/4.153.1",
+    "commit": "4783f51448f9b070dda4f87b83e941c9599e466e"
+  },
+  "files_sha256": {
+    "LICENSE.txt": "89101e35a8c66fd4d6dffc1763259161d35cb564c169714ec227a768c89f2938",
+    "THIRD-PARTY-NOTICES.txt": "21504c46c4c58aa64c1055bd2dcbc5f9a136b4b8c412ed3cc6740e22c5b127f5"
+  }
+}

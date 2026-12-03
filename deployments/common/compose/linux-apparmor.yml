@@ -1,0 +1,34 @@
+services:
+  traefik:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-website:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-route:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-session:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-connect:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-workspace:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-settings:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-egress:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-identity:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-monitor-socket-proxy:
+    security_opt:
+      - apparmor=openparrot-default
+  openparrotai-monitor:
+    security_opt:
+      - apparmor=openparrot-default

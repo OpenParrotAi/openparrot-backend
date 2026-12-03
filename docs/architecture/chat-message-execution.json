@@ -1,0 +1,95 @@
+{
+  "type": "flowchart",
+  "title": "Agentenverarbeitung und Antwort",
+  "subtitle": "Modellaufrufe, Tool-Schleife und Rückfragen im Backend",
+  "eyebrow": "OpenParrotAI · Chatdetails 2 / 2",
+  "lang": "de",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "chat-message-execution.html",
+  "caption": "Session speichert Lauf, Nachrichten, Schritte und Nutzung in PostgreSQL. Tools sind durch Rechte begrenzt. Rückfragen oder Delegation können den Lauf unterbrechen. Begrenzte Wiederholungen sind möglich; endgültige Fehler und Iterationslimits beenden den Lauf.",
+  "nodes": [
+    {
+      "id": "worker",
+      "label": "Auftrag übernehmen",
+      "sub": "Route-Worker · dauerhafte Warteschlange",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "context",
+      "label": "Kontext vorbereiten",
+      "sub": "Settings / Session · Verlauf / Lauf / Nachricht",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "model",
+      "label": "Modell abfragen",
+      "sub": "Route → Egress → Provider · Nutzung speichern",
+      "focal": true,
+      "row": 2,
+      "col": 1
+    },
+    {"id":"decision","label":"Toolaufruf?","shape":"decision","row":3,"col":1},
+    {
+      "id": "tools",
+      "label": "Tool ausführen",
+      "sub": "Rechte prüfen · Built-ins / Workspace / MCP",
+      "row": 3,
+      "col": 3
+    },
+    {"id":"waiting","label":"Warten nötig?","shape":"decision","row":4,"col":3},
+    {
+      "id": "pause",
+      "label": "Lauf unterbrechen",
+      "sub": "Session · Rückfrage / Delegation / Fortsetzung",
+      "kind": "optional",
+      "row": 5,
+      "col": 0
+    },
+    {
+      "id": "persist",
+      "label": "Antwort speichern",
+      "sub": "Session / PostgreSQL · Antwort / Endstatus",
+      "kind": "store",
+      "row": 4,
+      "col": 1
+    },
+    {
+      "id": "display",
+      "label": "Antwort nachladen",
+      "sub": "Connect → App · Verlauf 4 s / Aktivität 1 s",
+      "shape": "terminal",
+      "row": 5,
+      "col": 1
+    }
+  ],
+  "edges": [
+    ["worker","context","Start","primary"],
+    ["context","model","Kontext","primary"],
+    ["model","decision","Ergebnis","primary"],
+    ["decision","persist","nein","primary"],
+    ["persist","display","Polling","primary"],
+    ["decision","tools","ja"],
+    ["tools","waiting","Ergebnis"],
+    ["waiting","model","nein","return"],
+    ["waiting","pause","ja"],
+    ["pause","context","Fortsetzung","async"]
+  ],
+  "evidence": [
+    {"id":"worker","file":"services/OpenParrot.Route/Services/RouteWorkerService.cs","line":88},
+    {"id":"context","file":"services/OpenParrot.Route/Services/AgentRunOrchestrator.cs","line":235},
+    {"id":"model","file":"services/OpenParrot.Route/Llm/EgressProviderClient.cs","line":22},
+    {"id":"tools","file":"services/OpenParrot.Route/Services/AgentRunOrchestrator.cs","line":550},
+    {"id":"pause","file":"services/OpenParrot.Route/Services/AgentRunOrchestrator.cs","line":951},
+    {"id":"persist","file":"services/OpenParrot.Route/Services/AgentRunOrchestrator.cs","line":733},
+    {
+      "id": "display",
+      "file": "services/OpenParrot.Connect/Services/Endpoints/ChatSessionEndpointModule.cs",
+      "line": 17
+    }
+  ]
+}

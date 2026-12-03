@@ -1,0 +1,121 @@
+x-e2e-backend-volumes: &e2e-backend-volumes
+  - openparrotai-e2e-workspace:/workspace
+  - openparrotai-e2e-data:/data
+
+x-e2e-service-environment: &e2e-service-environment
+  ASPNETCORE_ENVIRONMENT: Development
+  OpenParrot__OpenApi__Enabled: "true"
+  OPENPARROT__Security__InternalApiKey: ${OPENPARROT_SECURITY_INTERNAL_API_KEY}
+  OPENPARROT__Security__AllowLegacyInternalApiKey: "true"
+
+services:
+  traefik:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-traefik
+    networks:
+      - openparrotai-public
+      - openparrotai-internal
+      - openparrotai-e2e-edge
+
+  openparrotai-website:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-website
+
+  openparrotai-route:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-route
+    volumes: *e2e-backend-volumes
+    environment:
+      <<: *e2e-service-environment
+
+  openparrotai-session:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-session
+    volumes: *e2e-backend-volumes
+    environment:
+      <<: *e2e-service-environment
+
+  openparrotai-connect:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-connect
+    volumes: *e2e-backend-volumes
+    environment:
+      <<: *e2e-service-environment
+
+  openparrotai-settings:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-settings
+    volumes: *e2e-backend-volumes
+    environment:
+      <<: *e2e-service-environment
+
+  openparrotai-identity:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-identity
+    volumes: *e2e-backend-volumes
+    environment:
+      <<: *e2e-service-environment
+
+  openparrotai-monitor-socket-proxy:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-monitor-socket-proxy
+
+  openparrotai-monitor:
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-monitor
+    environment:
+      <<: *e2e-service-environment
+
+  openparrot-e2e-provider:
+    build:
+      context: ../testing/fixtures/provider
+    container_name: openparrotai-e2e-${OPENPARROT_E2E_RUN_ID:-local}-provider
+    restart: unless-stopped
+    environment:
+      E2E_PROVIDER_SCENARIOS: /fixtures/scenarios.json
+    volumes:
+      - ../testing/fixtures/provider/scenarios.json:/fixtures/scenarios.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 1s
+    networks:
+      - openparrotai-internal
+      - openparrotai-e2e-edge
+
+  hurl-public:
+    image: ghcr.io/orange-opensource/hurl:8.0.1
+    profiles:
+      - test-tools
+    working_dir: /workspace
+    volumes:
+      - ../:/workspace:ro
+      - ../testing/reports:/reports
+    networks:
+      - openparrotai-e2e-edge
+
+  hurl-internal:
+    image: ghcr.io/orange-opensource/hurl:8.0.1
+    profiles:
+      - test-tools
+    working_dir: /workspace
+    volumes:
+      - ../:/workspace:ro
+      - ../testing/reports:/reports
+    networks:
+      - openparrotai-internal
+
+  schemathesis-internal:
+    image: ghcr.io/schemathesis/schemathesis:stable
+    profiles:
+      - test-tools
+    working_dir: /tmp
+    volumes:
+      - ../:/workspace:ro
+      - ../testing/reports:/reports
+    networks:
+      - openparrotai-internal
+
+volumes:
+  openparrotai-e2e-data:
+  openparrotai-e2e-workspace:
+
+networks:
+  openparrotai-e2e-edge:

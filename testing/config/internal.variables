@@ -1,0 +1,11 @@
+connect_base_url=http://openparrotai-connect:8080
+identity_base_url=http://openparrotai-identity:8080
+route_base_url=http://openparrotai-route:8080
+session_base_url=http://openparrotai-session:8080
+settings_base_url=http://openparrotai-settings:8080
+provider_fixture_base_url=http://openparrot-e2e-provider:8080
+e2e_agent_id=e2e-stable-skill-agent
+e2e_skill_name=e2e-stable-skill
+e2e_user_id=e2e-client-user
+e2e_hitl_agent_id=e2e-human-loop-agent
+e2e_hitl_user_id=e2e-client-user

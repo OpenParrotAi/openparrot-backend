@@ -1,0 +1,2950 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "OpenParrot.Route",
+    "description": "Route worker queue and delegation engine. Owns the request queue, dead-letter handling, tool execution, SSE event stream, and the delegation-plan/template APIs. The `/api/route` endpoint is the only ingress for new agent work; everything else is internal.\n\nThis document describes the HTTP API of the **OpenParrot.Route** service. Of its 53 operations, 2 are public, 6 are internal service routes (tagged `x-internal`).",
+    "contact": {
+      "name": "OpenParrot",
+      "url": "https://openparrot.local"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/api/route/internal/attachment-references": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "description": "**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetRouteAttachmentReferences",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentReferencePage"
+                }
+              }
+            }
+          }
+        },
+        "x-internal": true
+      }
+    },
+    "/api/route/internal/audit-outbox/health": {
+      "get": {
+        "tags": [
+          "audit",
+          "health"
+        ],
+        "summary": "Report Route durable security-audit delivery health",
+        "description": "**Required OpenParrot scopes:** `route:read`.",
+        "operationId": "GetRouteAuditOutboxHealth",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:read"
+        ]
+      }
+    },
+    "/api/route/dead-letters": {
+      "get": {
+        "tags": [
+          "route",
+          "dead-letters"
+        ],
+        "summary": "List dead-lettered requests",
+        "description": "Returns up to `?limit` (default 100) dead-letter records, optionally filtered by `?agentId`.\n\n**Required OpenParrot scopes:** `route-admin:manage`.",
+        "operationId": "GetDeadLetters",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route-admin:manage"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route-admin:manage"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "route",
+          "dead-letters"
+        ],
+        "summary": "Bulk-delete dead-letter entries",
+        "description": "Use `?agentId=` to limit the deletion. Returns the count of removed records.\n\n**Required OpenParrot scopes:** `route-admin:manage`.",
+        "operationId": "DeleteDeadLetters",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route-admin:manage"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route-admin:manage"
+        ]
+      }
+    },
+    "/api/route/dead-letters/{id}": {
+      "delete": {
+        "tags": [
+          "route",
+          "dead-letters"
+        ],
+        "summary": "Delete a single dead-letter entry",
+        "description": "Returns 204 on success, 404 if the id is unknown.\n\n**Required OpenParrot scopes:** `route-admin:manage`.",
+        "operationId": "DeleteDeadLetter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route-admin:manage"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route-admin:manage"
+        ]
+      }
+    },
+    "/api/route/dead-letters/{id}/replay": {
+      "post": {
+        "tags": [
+          "route",
+          "dead-letters"
+        ],
+        "summary": "Replay a single dead-letter entry",
+        "description": "Re-enqueues the dead-lettered request with its original payload.\n\n**Required OpenParrot scopes:** `route-admin:manage`.",
+        "operationId": "ReplayDeadLetter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route-admin:manage"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route-admin:manage"
+        ]
+      }
+    },
+    "/api/route/dead-letters/replay": {
+      "post": {
+        "tags": [
+          "route",
+          "dead-letters"
+        ],
+        "summary": "Replay all dead-letter entries (optionally for one agent)",
+        "description": "Use `?agentId=` to limit the replay to a single agent.\n\n**Required OpenParrot scopes:** `route-admin:manage`.",
+        "operationId": "ReplayDeadLetters",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route-admin:manage"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route-admin:manage"
+        ]
+      }
+    },
+    "/api/route/delegations/{delegationId}": {
+      "get": {
+        "tags": [
+          "route",
+          "delegations"
+        ],
+        "summary": "Resolve the current status of a delegation",
+        "description": "Returns the latest delegation status, or 502 if the delegated agent is unreachable.\n\n**Required OpenParrot scopes:** `route:read`.",
+        "operationId": "GetRouteDelegationStatus",
+        "parameters": [
+          {
+            "name": "delegationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:read"
+        ]
+      }
+    },
+    "/api/route/plans/{planId}": {
+      "get": {
+        "tags": [
+          "route",
+          "delegations",
+          "plans"
+        ],
+        "summary": "Get the current state of a delegation plan",
+        "description": "Returns the per-node statuses, edges, and final-output snapshot of the plan.\n\n**Required OpenParrot scopes:** `workflows:read`.",
+        "operationId": "GetRouteDelegationPlan",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:read"
+        ]
+      }
+    },
+    "/api/route/plans/{planId}/cancel": {
+      "post": {
+        "tags": [
+          "route",
+          "delegations",
+          "plans"
+        ],
+        "summary": "Cancel an in-flight delegation plan",
+        "description": "Cancels the plan, removes its queued delegations, and returns the final plan document. Plans already in a terminal state are returned as-is.\n\n**Required OpenParrot scopes:** `workflows:run`.",
+        "operationId": "CancelRouteDelegationPlan",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:run"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:run"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readiness: database reachable and abandoned claims reconciled",
+        "operationId": "RouteReadiness",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness",
+        "description": "Reports the standard liveness fields.",
+        "operationId": "Healthz",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/route/plan-templates": {
+      "get": {
+        "tags": [
+          "route",
+          "delegations",
+          "plan-templates"
+        ],
+        "summary": "List delegation-plan templates owned by a user",
+        "description": "`?ownerUserId=` is required.\n\n**Required OpenParrot scopes:** `workflows:read`.",
+        "operationId": "ListRouteDelegationPlanTemplates",
+        "parameters": [
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "visible",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:read"
+        ]
+      }
+    },
+    "/api/route/plan-templates/{templateId}": {
+      "get": {
+        "tags": [
+          "route",
+          "delegations",
+          "plan-templates"
+        ],
+        "summary": "Get a delegation-plan template by id",
+        "description": "**Required OpenParrot scopes:** `workflows:read`.",
+        "operationId": "GetRouteDelegationPlanTemplate",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "viewerUserId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:read"
+        ]
+      },
+      "put": {
+        "tags": [
+          "route",
+          "delegations",
+          "plan-templates"
+        ],
+        "summary": "Create or update a delegation-plan template",
+        "description": "Upserts the template identified by `templateId`. Every nodeId must be a unique 1-64 character lowercase slug and is used verbatim as its result-folder name. outputNodeIds may select one or more workflow outputs; when omitted, finalNodeId is used for compatibility or all DAG sinks are inferred.\n\n**Required OpenParrot scopes:** `workflows:write`.",
+        "operationId": "UpsertRouteDelegationPlanTemplate",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelegationPlanTemplateUpsertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "route",
+          "delegations",
+          "plan-templates"
+        ],
+        "summary": "Delete a delegation-plan template",
+        "description": "`?ownerUserId=` is required for ownership confirmation.\n\n**Required OpenParrot scopes:** `workflows:write`.",
+        "operationId": "DeleteRouteDelegationPlanTemplate",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:write"
+        ]
+      }
+    },
+    "/api/route/plan-templates/{templateId}/runs": {
+      "get": {
+        "tags": [
+          "route",
+          "delegations",
+          "plan-templates"
+        ],
+        "summary": "List recent runs that originated from this template",
+        "description": "Requires `?ownerUserId=` and returns up to `?limit` (default 3, max 25) most recent plan documents for that user.\n\n**Required OpenParrot scopes:** `workflows:read`.",
+        "operationId": "ListRouteDelegationPlanTemplateRuns",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:read"
+        ]
+      }
+    },
+    "/api/route/plan-templates/{templateId}/run": {
+      "post": {
+        "tags": [
+          "route",
+          "delegations",
+          "plan-templates"
+        ],
+        "summary": "Materialise a plan template into a running delegation plan",
+        "description": "Creates a fresh plan, schedules it, and returns the initial plan document. The plan is owned by the requesting user and the template's owning agent.\n\n**Required OpenParrot scopes:** `workflows:run`.",
+        "operationId": "RunRouteDelegationPlanTemplate",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelegationPlanTemplateRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:run"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:run"
+        ]
+      }
+    },
+    "/api/route/runs/{runId}/questions/{questionId}/answer": {
+      "post": {
+        "tags": [
+          "user-question"
+        ],
+        "summary": "Receive a user's answer to a pending agent question",
+        "description": "Unblocks the asking run in-place when it is still inside its interactive window; otherwise resolves the durable question and enqueues a continuation run (202 with `resumed: true`).\n\n**Required OpenParrot scopes:** `route:write`, `telegram:outbound`.",
+        "operationId": "AnswerAgentQuestion",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramQuestionAnswerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write",
+              "telegram:outbound"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write",
+          "telegram:outbound"
+        ]
+      }
+    },
+    "/api/route/runs/{runId}/questions/{questionId}/dismiss": {
+      "post": {
+        "tags": [
+          "user-question"
+        ],
+        "summary": "Skip a pending agent question (continue without an answer)",
+        "description": "The agent receives an explicit dismissed result and continues the task without the user's input.\n\n**Required OpenParrot scopes:** `route:write`, `telegram:outbound`.",
+        "operationId": "DismissAgentQuestion",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write",
+              "telegram:outbound"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write",
+          "telegram:outbound"
+        ]
+      }
+    },
+    "/api/route/runs/{runId}/questions/{questionId}/cancel-run": {
+      "post": {
+        "tags": [
+          "user-question"
+        ],
+        "summary": "Stop the run that is waiting on a pending agent question",
+        "description": "Finalizes the waiting run as Failed(cancelled_by_user) instead of answering the question.\n\n**Required OpenParrot scopes:** `route:write`.",
+        "operationId": "CancelRunForAgentQuestion",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write"
+        ]
+      }
+    },
+    "/api/route/questions/{questionId}": {
+      "get": {
+        "tags": [
+          "user-question"
+        ],
+        "summary": "Fetch the durable record of an agent question",
+        "description": "Used by Connect to validate answers after its in-memory caches expired.\n\n**Required OpenParrot scopes:** `route:read`.",
+        "operationId": "GetAgentQuestion",
+        "parameters": [
+          {
+            "name": "questionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:read"
+        ]
+      }
+    },
+    "/api/route/chat-activity": {
+      "post": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "List active chat IDs for a user",
+        "description": "**Required OpenParrot scopes:** `route:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "GetChatActivity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatSessionActivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/route": {
+      "post": {
+        "tags": [
+          "route"
+        ],
+        "summary": "Enqueue a new agent request",
+        "description": "Internal Connect-to-Route queue ingress. Idempotent via the `Idempotency-Key` header or `correlationId` in the body. Returns 202 with the routed request; 409 on idempotency-key reuse with a different payload.\n\n**Required OpenParrot scopes:** `route:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "RouteRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/route/{agentId}/next": {
+      "get": {
+        "tags": [
+          "route"
+        ],
+        "summary": "Retired internal dequeue endpoint",
+        "description": "Authenticated calls return 409 with code route_dequeue_retired without reading or modifying queue items or activity. RouteWorker claims and acknowledges work directly in PostgreSQL. The legacy queue Location is not a status endpoint.\n\n**Required OpenParrot scopes:** `route:read`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "operationId": "DequeueNextRequest",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:read"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/route/runs/{runId}": {
+      "get": {
+        "tags": [
+          "route",
+          "runs"
+        ],
+        "summary": "Proxy: fetch a run by id (from Session)",
+        "description": "Pass-through to Session `/api/runs/{runId}`.\n\n**Required OpenParrot scopes:** `runs:read`.",
+        "operationId": "GetRouteRun",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "runs:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "runs:read"
+        ]
+      }
+    },
+    "/api/route/runs/by-job/{agentId}/{jobId}": {
+      "get": {
+        "tags": [
+          "route",
+          "runs"
+        ],
+        "summary": "Proxy: list runs for a (agent, job) pair (from Session)",
+        "description": "**Required OpenParrot scopes:** `runs:read`.",
+        "operationId": "GetRouteRunsByJob",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "runs:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "runs:read"
+        ]
+      }
+    },
+    "/api/route/runs/by-agent/{agentId}": {
+      "get": {
+        "tags": [
+          "route",
+          "runs"
+        ],
+        "summary": "Proxy: list runs for an agent (from Session)",
+        "description": "**Required OpenParrot scopes:** `runs:read`.",
+        "operationId": "GetRouteRunsByAgent",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "runs:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "runs:read"
+        ]
+      }
+    },
+    "/api/route/runs/{runId}/steps": {
+      "get": {
+        "tags": [
+          "route",
+          "runs",
+          "steps"
+        ],
+        "summary": "Proxy: list run steps (from Session)",
+        "description": "**Required OpenParrot scopes:** `runs:read`.",
+        "operationId": "GetRouteRunSteps",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "runs:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "runs:read"
+        ]
+      }
+    },
+    "/api/route/runs/{runId}/stream": {
+      "get": {
+        "tags": [
+          "route",
+          "runs",
+          "stream"
+        ],
+        "summary": "SSE: live run events",
+        "description": "Server-Sent-Events stream of `started`/`step`/`completed`/`failed` events for the given `runId`. Single-host, best-effort live stream without durable replay or Last-Event-ID guarantees. An authorized Session snapshot is emitted on connection and reconciled periodically. Terminal or suspended persisted state closes the stream. Retrieve messages and steps from Session after reconnect.\n\n**Required OpenParrot scopes:** `runs:read`.",
+        "operationId": "StreamRunEvents",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "runs:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "runs:read"
+        ]
+      }
+    },
+    "/api/route/{agentId}/tools": {
+      "get": {
+        "tags": [
+          "route",
+          "tools"
+        ],
+        "summary": "Resolve the effective toolset for an agent (optionally channel-scoped)",
+        "description": "Returns the agent's raw allowlist (which may contain wildcard patterns such as 'settings_*' or 'settings_*_read'), the pattern-expanded effective tool allowlist, the configured tools, the channel-policy-filtered tools, the blocked tools, the unmatched patterns and unknown literal allowlist entries, and the risk level the agent must allow in order to use the effective tool set.\n\n**Required OpenParrot scopes:** `route:read`.",
+        "operationId": "GetAgentTools",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ChannelKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:read"
+        ]
+      }
+    },
+    "/api/internal/user-erasure": {
+      "post": {
+        "tags": [
+          "internal-erasure"
+        ],
+        "summary": "Erase one bounded batch of user-owned Route data",
+        "description": "**Required OpenParrot scopes:** `route:write`.",
+        "operationId": "EraseRouteUserData",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserErasureDispatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "List accessible workflow results",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "ListWorkflowResults",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      }
+    },
+    "/api/route/workflow-results/entries": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "List workflow result workspace entries",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "ListWorkflowResultEntries",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      },
+      "patch": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Rename workflow result entry",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "RenameWorkflowResultEntry",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceEntryRenameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Delete workflow result entry",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "DeleteWorkflowResultEntry",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceEntryDeleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results/download": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Download an original workflow result file (up to 10 MiB)",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "DownloadWorkflowResultFile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      }
+    },
+    "/api/route/workflow-results/preview": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Preview workflow result file",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "PreviewWorkflowResultFile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      }
+    },
+    "/api/route/workflow-results/folders": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "List workflow result folders",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "ListWorkflowResultFolders",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Create workflow result folder",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "CreateWorkflowResultFolder",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceFolderCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results/search": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Search workflow result files",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "SearchWorkflowResults",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      }
+    },
+    "/api/route/workflow-results/files": {
+      "put": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Save workflow result file",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "SaveWorkflowResultFile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceFileSaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      },
+      "post": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Create workflow result file",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "CreateWorkflowResultFile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceFileCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results/entries/move": {
+      "post": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Move workflow result entry",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "MoveWorkflowResultEntry",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceEntryMoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results/{planId}/shares": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "List workflow result shares",
+        "description": "**Required OpenParrot scopes:** `workspaces:read`.",
+        "operationId": "ListWorkflowResultShares",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:read"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:read"
+        ]
+      },
+      "post": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Grant workflow result access",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "GrantWorkflowResultShare",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowResultGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results/{planId}/shares/{granteeUserId}": {
+      "delete": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Revoke workflow result access",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "RevokeWorkflowResultShare",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "granteeUserId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/workflow-results/{planId}": {
+      "delete": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Delete durable workflow result",
+        "description": "**Required OpenParrot scopes:** `workspaces:write`.",
+        "operationId": "DeleteWorkflowResult",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workspaces:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
+    "/api/route/plan-templates/{templateId}/shares": {
+      "get": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "List workflow template shares",
+        "description": "**Required OpenParrot scopes:** `workflows:share`.",
+        "operationId": "ListWorkflowTemplateShares",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:share"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:share"
+        ]
+      },
+      "post": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Grant workflow template run access",
+        "description": "**Required OpenParrot scopes:** `workflows:share`.",
+        "operationId": "GrantWorkflowTemplateShare",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowTemplateGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:share"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:share"
+        ]
+      }
+    },
+    "/api/route/plan-templates/{templateId}/shares/{granteeUserId}": {
+      "delete": {
+        "tags": [
+          "OpenParrot.Route"
+        ],
+        "summary": "Revoke workflow template access",
+        "description": "**Required OpenParrot scopes:** `workflows:share`.",
+        "operationId": "RevokeWorkflowTemplateShare",
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "granteeUserId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ownerUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "workflows:share"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "workflows:share"
+        ]
+      }
+    },
+    "/api/route/history-compression-gates": {
+      "post": {
+        "tags": [
+          "route",
+          "internal"
+        ],
+        "summary": "Acquire a history-compression run gate",
+        "description": "**Required OpenParrot scopes:** `route:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryCompressionGateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write"
+        ],
+        "x-internal": true
+      }
+    },
+    "/api/route/history-compression-gates/{operationId}": {
+      "delete": {
+        "tags": [
+          "route",
+          "internal"
+        ],
+        "summary": "Release a history-compression run gate",
+        "description": "**Required OpenParrot scopes:** `route:write`.\n\n**Internal service endpoint** — callable only via the internal mTLS mesh or by services holding a matching service principal.",
+        "parameters": [
+          {
+            "name": "operationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "route:write"
+            ]
+          }
+        ],
+        "x-required-scopes": [
+          "route:write"
+        ],
+        "x-internal": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageAttachment"
+            },
+            "nullable": true
+          },
+          "suppressUserVisibleOutput": {
+            "type": "boolean"
+          },
+          "persistRequestMessageToSession": {
+            "type": "boolean"
+          },
+          "loadConversationHistory": {
+            "type": "boolean"
+          },
+          "workflowPlanId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workflowNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "delegationOwnerAgentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "delegationParent": {
+            "$ref": "#/components/schemas/StandaloneDelegationParentContext"
+          },
+          "workflowArtifactPlanId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workflowArtifactNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/AgentRequestPurpose"
+          },
+          "historyCompressionOperationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectParentRunId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentRequestPurpose": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "AttachmentKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "AttachmentReferencePage": {
+        "type": "object",
+        "properties": {
+          "storageKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChannelKind": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ChatSessionActivityRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "chatSessionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DelegationPlanNodeSubmission": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "targetAgentId": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "continueOnFailure": {
+            "type": "boolean"
+          },
+          "includeConversationHistory": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DelegationPlanTemplateNodeLayout": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DelegationPlanTemplateRunRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "input": {
+            "type": "string",
+            "nullable": true
+          },
+          "executionAgentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "correlationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "jobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "workflowResultPlanId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DelegationPlanTemplateUpsertRequest": {
+        "type": "object",
+        "properties": {
+          "ownerUserId": {
+            "type": "string"
+          },
+          "ownerAgentId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "finalNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DelegationPlanNodeSubmission"
+            }
+          },
+          "layout": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DelegationPlanTemplateNodeLayout"
+            },
+            "nullable": true
+          },
+          "shortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "availability": {
+            "$ref": "#/components/schemas/WorkflowAvailability"
+          },
+          "editability": {
+            "$ref": "#/components/schemas/WorkflowEditability"
+          },
+          "outputNodeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HistoryCompressionGateRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelKind"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MessageAttachment": {
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttachmentKind"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "base64Data": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "storagePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcriptText": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcriptLanguage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      },
+      "QuestionAnswerSubmission": {
+        "type": "object",
+        "properties": {
+          "questionIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "selectedLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "customText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StandaloneDelegationParentContext": {
+        "type": "object",
+        "properties": {
+          "sourceAgentId": {
+            "type": "string"
+          },
+          "sourceRunId": {
+            "type": "string"
+          },
+          "sourceToolCallId": {
+            "type": "string"
+          },
+          "sourceMessage": {
+            "type": "string"
+          },
+          "sourceCorrelationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceJobId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceWorkflowPlanId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceWorkflowNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceSuppressUserVisibleOutput": {
+            "type": "boolean"
+          },
+          "sourceLoadConversationHistory": {
+            "type": "boolean"
+          },
+          "sourceWorkflowArtifactPlanId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceWorkflowArtifactNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatSessionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TelegramQuestionAnswerRequest": {
+        "type": "object",
+        "properties": {
+          "selectedLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "customText": {
+            "type": "string",
+            "nullable": true
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionAnswerSubmission"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserErasureDispatchRequest": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "pseudonym": {
+            "type": "string"
+          },
+          "batchSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "collectAttachmentsOnly": {
+            "type": "boolean"
+          },
+          "ownedAgentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ownedJobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserErasureOwnedJob"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserErasureOwnedJob": {
+        "type": "object",
+        "properties": {
+          "agentId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkflowAvailability": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "WorkflowEditability": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "WorkflowResultGrantRequest": {
+        "type": "object",
+        "properties": {
+          "ownerUserId": {
+            "type": "string"
+          },
+          "granteeUserId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkflowTemplateGrantRequest": {
+        "type": "object",
+        "properties": {
+          "ownerUserId": {
+            "type": "string"
+          },
+          "granteeUserId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceEntryDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "recursive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceEntryMoveRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "destinationFolderPath": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceEntryRenameRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceFileCreateRequest": {
+        "type": "object",
+        "properties": {
+          "folderPath": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceFileSaveRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "expectedVersion": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceFolderCreateRequest": {
+        "type": "object",
+        "properties": {
+          "folderPath": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "OpenParrot JWT. Obtain one from `POST /api/identity/auth/login` (claim: `scopes`, space-separated).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "ClientApiKey": {
+        "type": "apiKey",
+        "description": "API key used by trusted OpenParrot integrations.",
+        "name": "X-OpenParrot-ApiKey",
+        "in": "header"
+      },
+      "InternalMesh": {
+        "type": "http",
+        "description": "Internal mTLS — services authenticate via client certificates at the mesh boundary. Consumed automatically by the mesh; no manual header is set.",
+        "scheme": "mtls"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "audit",
+      "description": "Operations grouped under `audit`."
+    },
+    {
+      "name": "dead-letters",
+      "description": "Operations grouped under `dead-letters`."
+    },
+    {
+      "name": "delegations",
+      "description": "Operations grouped under `delegations`."
+    },
+    {
+      "name": "health",
+      "description": "Operations grouped under `health`."
+    },
+    {
+      "name": "internal-erasure",
+      "description": "Operations grouped under `internal-erasure`."
+    },
+    {
+      "name": "plan-templates",
+      "description": "Operations grouped under `plan-templates`."
+    },
+    {
+      "name": "plans",
+      "description": "Operations grouped under `plans`."
+    },
+    {
+      "name": "route",
+      "description": "Operations grouped under `route`."
+    },
+    {
+      "name": "runs",
+      "description": "Operations grouped under `runs`."
+    },
+    {
+      "name": "steps",
+      "description": "Operations grouped under `steps`."
+    },
+    {
+      "name": "stream",
+      "description": "Operations grouped under `stream`."
+    },
+    {
+      "name": "tools",
+      "description": "Operations grouped under `tools`."
+    },
+    {
+      "name": "user-question",
+      "description": "Operations grouped under `user-question`."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "release",
+  "description": "Manual full-backend release regression against an immutable image candidate.",
+  "setupManifest": "setups/release-reference-v1/setup.json",
+  "requiresCandidateLock": true,
+  "includeTags": [],
+  "excludeTags": [],
+  "parallelism": 1,
+  "allowPlannedCoverage": false
+}

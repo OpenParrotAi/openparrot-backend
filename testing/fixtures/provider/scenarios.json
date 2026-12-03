@@ -1,0 +1,123 @@
+{
+  "models": [
+    "e2e-stable-model"
+  ],
+  "scenarios": [
+    {
+      "id": "hitl-answer-resumed-v1",
+      "match": {
+        "model": "e2e-stable-model",
+        "requestContains": [
+          "E2E_HITL_ANSWER_FLOW_V1",
+          "Approve E2E",
+          "Continue the original task using the user's answers"
+        ]
+      },
+      "response": {
+        "model": "e2e-stable-model",
+        "content": "E2E human-in-the-loop answer resumed v1"
+      }
+    },
+    {
+      "id": "hitl-dismiss-resumed-v1",
+      "match": {
+        "model": "e2e-stable-model",
+        "requestContains": [
+          "The user skipped these questions"
+        ]
+      },
+      "response": {
+        "model": "e2e-stable-model",
+        "content": "E2E human-in-the-loop dismiss resumed v1"
+      }
+    },
+    {
+      "id": "hitl-answer-question-v1",
+      "match": {
+        "model": "e2e-stable-model",
+        "requestContains": [
+          "E2E_HITL_ANSWER_FLOW_V1"
+        ]
+      },
+      "response": {
+        "model": "e2e-stable-model",
+        "content": null,
+        "toolCalls": [
+          {
+            "id": "call_e2e_hitl_answer_v1",
+            "type": "function",
+            "function": {
+              "name": "user_question",
+              "arguments": "{\"questions\":[{\"header\":\"Approval\",\"question\":\"Approve the deterministic E2E continuation?\",\"type\":\"single\",\"options\":[{\"label\":\"Approve E2E\",\"description\":\"Continue the test run.\"},{\"label\":\"Reject E2E\",\"description\":\"Stop the test run.\"}],\"allowCustom\":false}]}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hitl-dismiss-question-v1",
+      "match": {
+        "model": "e2e-stable-model",
+        "requestContains": [
+          "E2E_HITL_DISMISS_FLOW_V1"
+        ]
+      },
+      "response": {
+        "model": "e2e-stable-model",
+        "content": null,
+        "toolCalls": [
+          {
+            "id": "call_e2e_hitl_dismiss_v1",
+            "type": "function",
+            "function": {
+              "name": "user_question",
+              "arguments": "{\"questions\":[{\"header\":\"Dismiss\",\"question\":\"Should this deterministic E2E question be skipped?\",\"type\":\"single\",\"options\":[{\"label\":\"Continue\",\"description\":\"Continue after an answer.\"}],\"allowCustom\":false}]}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hitl-cancel-question-v1",
+      "match": {
+        "model": "e2e-stable-model",
+        "requestContains": [
+          "E2E_HITL_CANCEL_FLOW_V1"
+        ]
+      },
+      "response": {
+        "model": "e2e-stable-model",
+        "content": null,
+        "toolCalls": [
+          {
+            "id": "call_e2e_hitl_cancel_v1",
+            "type": "function",
+            "function": {
+              "name": "user_question",
+              "arguments": "{\"questions\":[{\"header\":\"Cancel\",\"question\":\"Should this deterministic E2E run wait for input?\",\"type\":\"single\",\"options\":[{\"label\":\"Wait\",\"description\":\"Wait for explicit cancellation.\"}],\"allowCustom\":false}]}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stable-skill-v1",
+      "match": {
+        "model": "e2e-stable-model",
+        "requestContains": [
+          "E2E_SKILL_CONTRACT_MARKER_V1",
+          "E2E_SKILL_STABILITY_REQUEST"
+        ]
+      },
+      "response": {
+        "model": "e2e-stable-model",
+        "content": "E2E deterministic skill response v1",
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 8,
+          "total_tokens": 40
+        }
+      }
+    }
+  ]
+}

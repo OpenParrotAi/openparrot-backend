@@ -1,0 +1,15 @@
+{
+  "id": "public-deployment-health",
+  "description": "Public ingress and website are reachable.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 10,
+  "tags": [
+    "deployment",
+    "public",
+    "smoke"
+  ],
+  "covers": [
+    "Connect:GET /healthz"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "profile": "readonly",
+  "description": "Positive GET-only generation against deployed internal services.",
+  "method": "GET",
+  "checks": [
+    "not_a_server_error"
+  ],
+  "seed": 20260718,
+  "services": {
+    "connect": {
+      "spec": "OpenParrot.Connect.openapi.json",
+      "baseUrl": "http://openparrotai-connect:8080",
+      "excludePaths": {
+        "/api/streams/runs/{runId}": "Streaming endpoints do not terminate like request-response contracts.",
+        "/api/streams/runs/by-correlation/{correlationId}": "Streaming endpoints do not terminate like request-response contracts."
+      }
+    },
+    "identity": {
+      "spec": "OpenParrot.Identity.openapi.json",
+      "baseUrl": "http://openparrotai-identity:8080",
+      "excludePaths": {}
+    },
+    "route": {
+      "spec": "OpenParrot.Route.openapi.json",
+      "baseUrl": "http://openparrotai-route:8080",
+      "excludePaths": {
+        "/api/route/runs/{runId}/stream": "Streaming endpoints do not terminate like request-response contracts."
+      }
+    },
+    "session": {
+      "spec": "OpenParrot.Session.openapi.json",
+      "baseUrl": "http://openparrotai-session:8080",
+      "excludePaths": {}
+    },
+    "settings": {
+      "spec": "OpenParrot.Settings.openapi.json",
+      "baseUrl": "http://openparrotai-settings:8080",
+      "excludePaths": {}
+    }
+  }
+}

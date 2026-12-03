@@ -1,0 +1,42 @@
+{
+  "type": "flowchart",
+  "title": "Nachrichteneingang",
+  "subtitle": "Von der App bis zur dauerhaften Warteschlange",
+  "eyebrow": "OpenParrotAI · Chatdetails 1 / 2",
+  "lang": "de",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "chat-message-ingress.html",
+  "caption": "Jede Eingangsprüfung kann mit einem Fehler abbrechen. Route prüft Limits, Chatsperren und Idempotenz beim Einreihen. Reset-Befehle löschen den Verlauf ohne Agentenlauf. 202 Accepted bestätigt die Einreihung; die Antwort entsteht anschließend im Backend.",
+  "nodes": [
+    {"id":"send","label":"Nachricht senden","sub":"Tauri: send_chat_message · POST /api/messages","shape":"io","kind":"input","row":0,"col":1},
+    {"id":"auth","label":"Anmeldung prüfen","sub":"Traefik / Connect · JWT / Identity","kind":"security","row":1,"col":1},
+    {"id":"validate","label":"Zugriff prüfen","sub":"Connect / Settings · Rechte / Daten / Limits","kind":"security","row":2,"col":1},
+    {"id":"resolve","label":"Chat zuordnen","sub":"Connect → Session · Benutzer / chatSessionId","row":3,"col":1},
+    {"id":"ready","label":"Chat bereit?","sub":"Keine aktive Verlaufskompression","shape":"decision","row":4,"col":1},
+    {"id":"reject","label":"Fehler zurückgeben","sub":"Connect → App · keine Annahmebestätigung","shape":"terminal","kind":"muted","row":4,"col":0},
+    {"id":"attachments","label":"Anhänge speichern","sub":"Connect · verwaltete Attachment-Dateien","row":5,"col":1},
+    {"id":"queue","label":"Auftrag einreihen","sub":"POST /api/route · dauerhafte Queue / PostgreSQL","kind":"store","focal":true,"row":6,"col":1},
+    {"id":"accepted","label":"Annahme bestätigen","sub":"Connect → App · 202 Accepted / requestId","shape":"terminal","row":7,"col":1}
+  ],
+  "edges": [
+    ["send","auth","HTTPS","primary"],
+    ["auth","validate","gültig","primary"],
+    ["validate","resolve","erlaubt","primary"],
+    ["resolve","ready","Chat","primary"],
+    ["ready","attachments","ja","primary"],
+    ["ready","reject","nein"],
+    ["attachments","queue","intern","primary"],
+    ["queue","accepted","eingereiht","primary"]
+  ],
+  "evidence": [
+    {"id":"auth","file":"services/OpenParrot.Connect/Services/AccessTokenLiveStateMiddleware.cs","line":69},
+    {"id":"validate","file":"services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs","line":30},
+    {"id":"resolve","file":"services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs","line":108},
+    {"id":"ready","file":"services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs","line":118},
+    {"id":"queue","file":"services/OpenParrot.Route/Services/Endpoints/RouteQueueEndpointModule.cs","line":28},
+    {"id":"accepted","file":"services/OpenParrot.Connect/Services/Endpoints/MessageEndpointModule.cs","line":195}
+  ]
+}

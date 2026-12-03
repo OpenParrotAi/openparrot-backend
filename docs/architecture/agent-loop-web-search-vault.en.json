@@ -1,0 +1,195 @@
+{
+  "type": "flowchart",
+  "title": "Agent loop: web search and Personal Vault",
+  "subtitle": "Fictional example: research PostgreSQL backups and save a note",
+  "eyebrow": "OpenParrotAI · Agent workflows",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "agent-loop-web-search-vault.en.html",
+  "caption": "Example order: web_search → vault_info → vault_create_note. The model decides again after each tool result. Tool and Vault permissions apply to every call. The answer reports the actual save outcome; tool failures are not successful saves.",
+  "nodes": [
+    {
+      "id": "request",
+      "row": 0,
+      "col": 1,
+      "label": "Request research",
+      "sub": "User explicitly requests research and saving",
+      "kind": "input",
+      "shape": "io"
+    },
+    {
+      "id": "model",
+      "row": 1,
+      "col": 1,
+      "label": "Query model",
+      "sub": "Route → Egress → Provider · active context",
+      "focal": true
+    },
+    {
+      "id": "decision",
+      "row": 2,
+      "col": 1,
+      "label": "Tool call?",
+      "shape": "decision"
+    },
+    {
+      "id": "policy",
+      "row": 3,
+      "col": 1,
+      "label": "Check tool",
+      "sub": "Route · tool rights / arguments / user",
+      "kind": "security"
+    },
+    {
+      "id": "search",
+      "row": 4,
+      "col": 0,
+      "label": "Search the web",
+      "sub": "1 · web_search · Egress → search provider"
+    },
+    {
+      "id": "info",
+      "row": 4,
+      "col": 1,
+      "label": "Read Vault rules",
+      "sub": "2 · vault_info · Settings → Workspace"
+    },
+    {
+      "id": "write",
+      "row": 4,
+      "col": 2,
+      "label": "Create note",
+      "sub": "3 · vault_create_note · Workspace / rights",
+      "kind": "store",
+      "focal": true
+    },
+    {
+      "id": "result",
+      "row": 5,
+      "col": 1,
+      "label": "Consume tool result",
+      "sub": "Route → model · success or tool failure"
+    },
+    {
+      "id": "answer",
+      "row": 3,
+      "col": 3,
+      "label": "Report outcome",
+      "sub": "Session → Connect → App · save outcome",
+      "shape": "terminal"
+    }
+  ],
+  "edges": [
+    [
+      "request",
+      "model",
+      "request",
+      "primary"
+    ],
+    [
+      "model",
+      "decision",
+      "result",
+      "primary"
+    ],
+    [
+      "decision",
+      "policy",
+      "yes",
+      "primary"
+    ],
+    [
+      "decision",
+      "answer",
+      "no",
+      "default"
+    ],
+    [
+      "policy",
+      "search",
+      "search",
+      "primary"
+    ],
+    [
+      "policy",
+      "info",
+      "Vault rules",
+      "default"
+    ],
+    [
+      "policy",
+      "write",
+      "save",
+      "default"
+    ],
+    [
+      "search",
+      "result",
+      "matches",
+      "primary"
+    ],
+    [
+      "info",
+      "result",
+      "preferences",
+      "default"
+    ],
+    [
+      "write",
+      "result",
+      "save outcome",
+      "default"
+    ],
+    [
+      "result",
+      "model",
+      "next turn",
+      "return"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "model",
+      "file": "services/OpenParrot.Route/Llm/EgressProviderClient.cs",
+      "line": 22
+    },
+    {
+      "id": "decision",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 476
+    },
+    {
+      "id": "policy",
+      "file": "services/OpenParrot.Route/Services/ToolExecutor.cs",
+      "line": 53
+    },
+    {
+      "id": "search",
+      "file": "services/OpenParrot.Route/Services/Tools/Web/WebSearchTool.cs",
+      "line": 60
+    },
+    {
+      "id": "info",
+      "file": "services/OpenParrot.Route/Services/Tools/Vault/VaultPathResolver.cs",
+      "line": 13
+    },
+    {
+      "id": "write",
+      "file": "services/OpenParrot.Workspace/Services/WorkspaceVaultToolService.cs",
+      "line": 105
+    },
+    {
+      "id": "result",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 550
+    },
+    {
+      "id": "answer",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 733
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "public-deterministic-selected-skill",
+  "description": "Invoke a selected skill through Connect and verify the persisted deterministic response.",
+  "lane": "public",
+  "stepsFile": "steps.hurl",
+  "order": 50,
+  "serialGroup": "route-runs",
+  "tags": [
+    "deterministic-skill",
+    "public",
+    "skills"
+  ],
+  "covers": [
+    "Connect:POST /api/messages",
+    "Connect:GET /api/agents/{agentId}/runs",
+    "Connect:GET /api/runs/{runId}",
+    "Connect:GET /api/runs/{runId}/steps"
+  ]
+}

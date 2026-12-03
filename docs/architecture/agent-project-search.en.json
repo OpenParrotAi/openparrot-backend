@@ -1,0 +1,181 @@
+{
+  "type": "flowchart",
+  "title": "Search project knowledge on demand",
+  "subtitle": "project_search and bounded follow-up reads with project_read",
+  "eyebrow": "OpenParrotAI · Agent workflows",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "agent-project-search.en.html",
+  "caption": "The authorized chat session determines the project. project_search returns up to five sections. Route shares a 12,000-character retrieval budget with subagents and continuations. Sources remain untrusted; global agent memory is disabled in project chats.",
+  "nodes": [
+    {
+      "id": "project",
+      "row": 0,
+      "col": 1,
+      "label": "Resolve project",
+      "sub": "Route → Session / Settings · authorized chat"
+    },
+    {
+      "id": "context",
+      "row": 1,
+      "col": 1,
+      "label": "Prepare context",
+      "sub": "Model · metadata / instructions / conversation"
+    },
+    {
+      "id": "search",
+      "row": 2,
+      "col": 1,
+      "label": "Authorize search",
+      "sub": "project_search · Route / Workspace / rights",
+      "kind": "security",
+      "focal": true
+    },
+    {
+      "id": "rank",
+      "row": 3,
+      "col": 1,
+      "label": "Find sources",
+      "sub": "Settings · Egress / hybrid or text search"
+    },
+    {
+      "id": "verify",
+      "row": 4,
+      "col": 1,
+      "label": "Verify sources",
+      "sub": "Workspace · current membership / version"
+    },
+    {
+      "id": "budget",
+      "row": 5,
+      "col": 1,
+      "label": "Bound retrieval",
+      "sub": "Route · up to 5 sections / 12,000 characters",
+      "kind": "store"
+    },
+    {
+      "id": "more",
+      "row": 6,
+      "col": 1,
+      "label": "More context?",
+      "sub": "Model evaluates sections and budget",
+      "shape": "decision"
+    },
+    {
+      "id": "read",
+      "row": 6,
+      "col": 2,
+      "label": "Read a section",
+      "sub": "project_read · Settings / Workspace / rights"
+    },
+    {
+      "id": "answer",
+      "row": 7,
+      "col": 1,
+      "label": "Answer with sources",
+      "sub": "Model → Session → Connect → App",
+      "shape": "terminal"
+    }
+  ],
+  "edges": [
+    [
+      "project",
+      "context",
+      "metadata",
+      "primary"
+    ],
+    [
+      "context",
+      "search",
+      "on demand",
+      "primary"
+    ],
+    [
+      "search",
+      "rank",
+      "allowed",
+      "primary"
+    ],
+    [
+      "rank",
+      "verify",
+      "candidates",
+      "primary"
+    ],
+    [
+      "verify",
+      "budget",
+      "current",
+      "primary"
+    ],
+    [
+      "budget",
+      "more",
+      "sections",
+      "primary"
+    ],
+    [
+      "more",
+      "answer",
+      "no",
+      "primary"
+    ],
+    [
+      "more",
+      "read",
+      "yes",
+      "default"
+    ],
+    [
+      "read",
+      "verify",
+      "follow-up",
+      "return"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "project",
+      "file": "services/OpenParrot.Route/Services/ProjectRuntime.cs",
+      "line": 16
+    },
+    {
+      "id": "context",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 235
+    },
+    {
+      "id": "search",
+      "file": "services/OpenParrot.Route/Services/ProjectRuntime.cs",
+      "line": 51
+    },
+    {
+      "id": "rank",
+      "file": "services/OpenParrot.Settings/Services/ProjectStore.cs",
+      "line": 138
+    },
+    {
+      "id": "verify",
+      "file": "services/OpenParrot.Settings/Services/ProjectStore.cs",
+      "line": 159
+    },
+    {
+      "id": "budget",
+      "file": "services/OpenParrot.Route/Services/ProjectRuntime.cs",
+      "line": 104
+    },
+    {
+      "id": "read",
+      "file": "services/OpenParrot.Route/Services/ProjectRuntime.cs",
+      "line": 85
+    },
+    {
+      "id": "answer",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 241
+    }
+  ]
+}

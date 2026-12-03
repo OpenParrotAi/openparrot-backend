@@ -1,0 +1,185 @@
+{
+  "type": "flowchart",
+  "title": "Delegate a task to a subagent",
+  "subtitle": "Inline result or durable waiting with a continuation",
+  "eyebrow": "OpenParrotAI · Agent workflows",
+  "lang": "en",
+  "skin": "light",
+  "size": "auto",
+  "motion": "trace",
+  "dir": "TB",
+  "out": "agent-subagent-delegation.en.html",
+  "caption": "agent_delegate checks the target and permissions. The child uses the same user context without its own chat history or direct user output. If no result is ready after a short wait, the parent is suspended durably and continued after the child finishes.",
+  "nodes": [
+    {
+      "id": "delegate",
+      "row": 0,
+      "col": 1,
+      "label": "Delegate task",
+      "sub": "Parent · agent_delegate(targetAgentId, task)",
+      "kind": "input",
+      "shape": "io"
+    },
+    {
+      "id": "policy",
+      "row": 1,
+      "col": 1,
+      "label": "Check target",
+      "sub": "Route / Connect · allowlist / tool rights",
+      "kind": "security"
+    },
+    {
+      "id": "queue",
+      "row": 2,
+      "col": 1,
+      "label": "Enqueue child task",
+      "sub": "Route · PostgreSQL · parent-child link",
+      "kind": "store",
+      "focal": true
+    },
+    {
+      "id": "child",
+      "row": 3,
+      "col": 1,
+      "label": "Start subagent",
+      "sub": "Route worker · own model/tool loop"
+    },
+    {
+      "id": "ready",
+      "row": 4,
+      "col": 1,
+      "label": "Result ready?",
+      "sub": "Parent briefly checks the child status",
+      "shape": "decision"
+    },
+    {
+      "id": "consume",
+      "row": 5,
+      "col": 1,
+      "label": "Process result",
+      "sub": "Parent · result or failure into the model"
+    },
+    {
+      "id": "answer",
+      "row": 6,
+      "col": 1,
+      "label": "Return answer",
+      "sub": "Parent → Session → Connect → App",
+      "shape": "terminal"
+    },
+    {
+      "id": "pause",
+      "row": 4,
+      "col": 2,
+      "label": "Suspend parent",
+      "sub": "Session / Route · WaitingForTool / state",
+      "kind": "store"
+    },
+    {
+      "id": "resume",
+      "row": 5,
+      "col": 2,
+      "label": "Enqueue continuation",
+      "sub": "Child finished · Route restores saved context",
+      "kind": "optional"
+    }
+  ],
+  "edges": [
+    [
+      "delegate",
+      "policy",
+      "tool call",
+      "primary"
+    ],
+    [
+      "policy",
+      "queue",
+      "allowed",
+      "primary"
+    ],
+    [
+      "queue",
+      "child",
+      "async",
+      "primary"
+    ],
+    [
+      "child",
+      "ready",
+      "status",
+      "primary"
+    ],
+    [
+      "ready",
+      "consume",
+      "yes",
+      "primary"
+    ],
+    [
+      "consume",
+      "answer",
+      "model answer",
+      "primary"
+    ],
+    [
+      "ready",
+      "pause",
+      "no",
+      "default"
+    ],
+    [
+      "pause",
+      "resume",
+      "child finished",
+      "async"
+    ],
+    [
+      "resume",
+      "consume",
+      "continue",
+      "async"
+    ]
+  ],
+  "evidence": [
+    {
+      "id": "delegate",
+      "file": "services/OpenParrot.Route/Services/Tools/Delegation/DelegationTools.cs",
+      "line": 34
+    },
+    {
+      "id": "policy",
+      "file": "services/OpenParrot.Route/Services/Tools/Delegation/DelegationToolHelpers.cs",
+      "line": 18
+    },
+    {
+      "id": "queue",
+      "file": "services/OpenParrot.Route/Services/Tools/Delegation/DelegationTools.cs",
+      "line": 73
+    },
+    {
+      "id": "child",
+      "file": "services/OpenParrot.Route/Services/RouteWorkerService.cs",
+      "line": 88
+    },
+    {
+      "id": "ready",
+      "file": "services/OpenParrot.Route/Services/Tools/Delegation/DelegationToolHelpers.cs",
+      "line": 54
+    },
+    {
+      "id": "consume",
+      "file": "services/OpenParrot.Route/Services/StandaloneDelegationCoordinator.cs",
+      "line": 95
+    },
+    {
+      "id": "pause",
+      "file": "services/OpenParrot.Route/Services/AgentRunOrchestrator.cs",
+      "line": 891
+    },
+    {
+      "id": "resume",
+      "file": "services/OpenParrot.Route/Services/StandaloneDelegationCoordinator.cs",
+      "line": 259
+    }
+  ]
+}
