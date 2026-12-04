@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.9.4]
+
+- Scan separate AMD64 and ARM64 OCI layouts during release staging so Trivy checks both published image variants.
+
+- Update the exact Ubuntu source and license records required by the backend image inventories.
+
 ## [0.9.3]
 
 - First official release

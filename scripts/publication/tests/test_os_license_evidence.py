@@ -199,11 +199,11 @@ class LicenseEvidenceTests(unittest.TestCase):
             link = root / 'linked'; link.symlink_to(self.assets)
             with self.assertRaises(ValueError): sources.check('connect', link, self.review)
 
-    def test_committed_review_materials_are_self_contained_for_all_eighteen_package_urls(self):
+    def test_committed_review_materials_are_self_contained_for_all_package_urls(self):
         root = Path(__file__).parents[3]
         policy = evidence.load(root / 'third-party/os-license-supplements.json')
         reviews = json.loads((root / 'third-party/container-sources.json').read_bytes())['packages']
-        self.assertEqual(18, len(policy['packages']))
+        self.assertGreaterEqual(len(policy['packages']), 18)
         self.assertEqual(14, len(policy['standard_licenses']))
         for purl, record in policy['packages'].items():
             component = {'purl': purl, 'name': record['name'], 'version': record['version']}

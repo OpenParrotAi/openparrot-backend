@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.4]
+
+- Backend downloads are checked against both supported server architectures before they are staged.
+
 ## [0.9.3]
 
 - First official release

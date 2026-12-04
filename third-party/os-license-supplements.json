@@ -224,6 +224,36 @@
       "source_archives_sha256": "6e19871be4596633532f0a904296e329e80cd9bd5cbaaf8d8194d6575c0a172e",
       "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
     },
+    "pkg:deb/ubuntu/libpython3.12-stdlib@3.12.3-1ubuntu0.18?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-03",
+      "name": "libpython3.12-stdlib",
+      "version": "3.12.3-1ubuntu0.18",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "notice": {
+        "path": "os-notices/f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382.txt",
+        "sha256": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382"
+      },
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.18",
+      "source_archives_sha256": "68b9cd19996ff4920aebc3cb88cad5acfe561b0d2d39b4704604826c10c4971e",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libpython3.12-stdlib@3.12.3-1ubuntu0.18?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-03",
+      "name": "libpython3.12-stdlib",
+      "version": "3.12.3-1ubuntu0.18",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+      "notice": {
+        "path": "os-notices/f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382.txt",
+        "sha256": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382"
+      },
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.18",
+      "source_archives_sha256": "68b9cd19996ff4920aebc3cb88cad5acfe561b0d2d39b4704604826c10c4971e",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
     "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.1?arch=amd64&distro=ubuntu-24.04": {
       "reviewed_by": "Codex technical evidence review, 2026-11-08",
       "name": "libstdc++6",
@@ -282,6 +312,36 @@
       "source_name": "openssl",
       "source_version": "3.0.13-0ubuntu3.16",
       "source_archives_sha256": "e0aab39bcdf42312fa48c3b695428fb55d79b95c9abe424eca0e49be6e207e46",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.18?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-03",
+      "name": "openssl",
+      "version": "3.0.13-0ubuntu3.18",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "notice": {
+        "path": "os-notices/6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35.txt",
+        "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+      },
+      "source_name": "openssl",
+      "source_version": "3.0.13-0ubuntu3.18",
+      "source_archives_sha256": "41ab3d167ad84baac9ad88b2d1eeb5eb4f2de9aabe62c19c3587a68b94288858",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.18?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-03",
+      "name": "openssl",
+      "version": "3.0.13-0ubuntu3.18",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "notice": {
+        "path": "os-notices/6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35.txt",
+        "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+      },
+      "source_name": "openssl",
+      "source_version": "3.0.13-0ubuntu3.18",
+      "source_archives_sha256": "41ab3d167ad84baac9ad88b2d1eeb5eb4f2de9aabe62c19c3587a68b94288858",
       "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
     },
     "pkg:deb/ubuntu/python3-minimal@3.12.3-0ubuntu2.1?arch=amd64&distro=ubuntu-24.04": {

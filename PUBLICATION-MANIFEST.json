@@ -46,11 +46,11 @@
     },
     "RELEASE-NOTES-DEPLOYMENT.md": {
       "executable": false,
-      "sha256": "141dc81840979ffdfa0281cab2f84646f06fc3da7515c98548f566d18e6d4e34"
+      "sha256": "0dfcc8f60a12ffd4dcb85f0ae32cdb7586588997a04f54543a164b655b85b808"
     },
     "RELEASE-NOTES.md": {
       "executable": false,
-      "sha256": "4d81efae8e48eb6fcaaa20207e1fa94c95b77dfdcc639750af32621e63961399"
+      "sha256": "ca2f4179ab545ea2cd83aac2b1d5a1a3142d896a7bd85538f21c449321b81043"
     },
     "deployments/.gitignore": {
       "executable": false,
@@ -330,7 +330,7 @@
     },
     "deployments/release-compatibility.json": {
       "executable": false,
-      "sha256": "00bcd847bfb65b9106c8aefcad2a4ecc6dffc73a372e66dcffb088cf31c353fc"
+      "sha256": "863ee59668a38c40e25b1613bf1436cf248553afb418b7b92874fda168d035db"
     },
     "deployments/targets.example.json": {
       "executable": false,
@@ -874,7 +874,7 @@
     },
     "release.json": {
       "executable": false,
-      "sha256": "a0b56d1b2cf40d0cd8d004ea723ffdcf936055ab734fff84cf09b6c0c2fcec3e"
+      "sha256": "c84dc41bd9621fb77ca9d902d66ace1b3df4b1d281b6186c1e9371096c5b58a6"
     },
     "scripts/check_markdown_shell_pairs.py": {
       "executable": false,
@@ -1010,7 +1010,7 @@
     },
     "scripts/publication/tests/test_os_license_evidence.py": {
       "executable": false,
-      "sha256": "fa2fe60756a534d64bd5b1b8c0c3b8b3046465adddad558f55144316ae9fd421"
+      "sha256": "2afcb930c8744888efd6987bbf6026b98fc5dca07944eba625ba28bb445b2522"
     },
     "scripts/publication/tests/test_package_image_sources.py": {
       "executable": false,
@@ -1082,7 +1082,7 @@
     },
     "services/Directory.Build.props": {
       "executable": false,
-      "sha256": "ae73e636f8adf79acf7434d399ce55ed1bef78e257b2378c6a07aa226598ed79"
+      "sha256": "b362b94fdf8bc588ffc63622a6cccbe6c5d2882ea154f35f003de5311f135b85"
     },
     "services/OpenParrot.Connect/ConnectEntryPoint.cs": {
       "executable": false,
@@ -5318,11 +5318,11 @@
     },
     "third-party/container-sources.json": {
       "executable": false,
-      "sha256": "fae38f5376ee88ce7aaf749ea4e696934a2e3d6b5c9933b32798f52ecb337cda"
+      "sha256": "3caa10cbf287a6202973d779823cbda60f16307e895cb0a1575ed54b9e081601"
     },
     "third-party/os-license-supplements.json": {
       "executable": false,
-      "sha256": "3ae9e4c5e653fbcbc4efa1534c0739a87fda09b0acebd1ccc06fc5198a485de4"
+      "sha256": "9d1f215da4c05e26ad03ba7d813c6e6661f52f37d5f4ac86c9650a0d77276013"
     },
     "third-party/os-notices/110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4.txt": {
       "executable": false,
