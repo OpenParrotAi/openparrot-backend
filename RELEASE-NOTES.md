@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.5]
+
+- Read release attachments in a single request so release verification and promotion can reuse an existing sealed candidate archive.
+
 ## [0.9.4]
 
 - Scan separate AMD64 and ARM64 OCI layouts during release staging so Trivy checks both published image variants.

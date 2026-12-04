@@ -46,11 +46,11 @@
     },
     "RELEASE-NOTES-DEPLOYMENT.md": {
       "executable": false,
-      "sha256": "0dfcc8f60a12ffd4dcb85f0ae32cdb7586588997a04f54543a164b655b85b808"
+      "sha256": "40bc52fa4f114674fb416976b2c3c9268c4bc4ef037b672a6b2ffbbcb49d282b"
     },
     "RELEASE-NOTES.md": {
       "executable": false,
-      "sha256": "ca2f4179ab545ea2cd83aac2b1d5a1a3142d896a7bd85538f21c449321b81043"
+      "sha256": "71cc0b342d350eeb153143ddba42a97b08b379d0efbf51b0a927fb30ca68b1a3"
     },
     "deployments/.gitignore": {
       "executable": false,
@@ -66,7 +66,7 @@
     },
     "deployments/cloud-cloudflare/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "388d9dd0a6203b710c5fb47091857aeafabaa2c1592d76a313f41561ffccb096"
+      "sha256": "de37a2d0cd50d8d051efe0c607a07290186122a6ab14a7d9e02889ea4f8e72c4"
     },
     "deployments/cloud-cloudflare/defaults/traefik.yml": {
       "executable": false,
@@ -94,7 +94,7 @@
     },
     "deployments/cloud-namecheap/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "543efd6399b07ad3b507c1223a77d9aecda2b24cac76a4a2bc7714f96338e376"
+      "sha256": "3bfd21a8ae627126e16d4a2ecac63c96f5f6c52493ad2d555162830b7fc13c73"
     },
     "deployments/cloud-namecheap/defaults/traefik.yml": {
       "executable": false,
@@ -103,10 +103,6 @@
     "deployments/cloud-namecheap/step-by-step.md": {
       "executable": false,
       "sha256": "f084cf77b141ade3d7cf89e620365235489e8d84e6a41b7a51a1a08243f548fd"
-    },
-    "deployments/common/backend-images.lock.json": {
-      "executable": false,
-      "sha256": "187bb2f351d4d95c3819e764401861526221a39bc1252a4fac416b4510df219f"
     },
     "deployments/common/compose/linux-apparmor.yml": {
       "executable": false,
@@ -302,7 +298,7 @@
     },
     "deployments/home/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "97e9abef4882a98ae9cc9fa0a77bff31936bea9ccf316a21ff703151465ac9b7"
+      "sha256": "7bdd0b22eb69ea6357adc61e05a7e964ca3c4df677cbf6ba993432ab0a5368b7"
     },
     "deployments/home/defaults/traefik.yml": {
       "executable": false,
@@ -318,7 +314,7 @@
     },
     "deployments/local-images/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "9c6959bf29cd5bb9cd8c5fd2f005e0d5601179478b208a6be6f166a1166bc721"
+      "sha256": "5d25f0e624eb9fa1c5db2d46ba15db79a2c0be55967491f42a8bea439c289797"
     },
     "deployments/local-images/defaults/traefik.yml": {
       "executable": false,
@@ -334,7 +330,7 @@
     },
     "deployments/release-compatibility.json": {
       "executable": false,
-      "sha256": "863ee59668a38c40e25b1613bf1436cf248553afb418b7b92874fda168d035db"
+      "sha256": "d04bbfa2657b4e7feb09a267a137303aad8225ac41790baa578f85e6b11793d5"
     },
     "deployments/targets.example.json": {
       "executable": false,
@@ -878,7 +874,7 @@
     },
     "release.json": {
       "executable": false,
-      "sha256": "c84dc41bd9621fb77ca9d902d66ace1b3df4b1d281b6186c1e9371096c5b58a6"
+      "sha256": "be408b2777753da5f23baa0efc33b5bb8548b216e2c1383a25b2aa2f45f80ff8"
     },
     "scripts/check_markdown_shell_pairs.py": {
       "executable": false,
@@ -1086,7 +1082,7 @@
     },
     "services/Directory.Build.props": {
       "executable": false,
-      "sha256": "b362b94fdf8bc588ffc63622a6cccbe6c5d2882ea154f35f003de5311f135b85"
+      "sha256": "c04d40a8ae0230bfd6456c3bdd97a8c46261446d7d66d612341a2b7042963d8a"
     },
     "services/OpenParrot.Connect/ConnectEntryPoint.cs": {
       "executable": false,
