@@ -19,6 +19,40 @@ sha256sum -c SHA256SUMS
 
 On macOS use `shasum -a 256 -c SHA256SUMS`. Compare individual downloads with their corresponding entries; missing other files are not a successful full-list check. Checksums are not digital publisher signatures.
 
+### Verify only the deployment bundle on Linux
+
+Download `openparrot-deployment-VERSION.tar.gz` and `SHA256SUMS` from the same release into an empty directory. Replace `VERSION` with that release's version.
+
+```bash
+BACKEND_VERSION=VERSION
+BACKEND_ARCHIVE="openparrot-deployment-${BACKEND_VERSION}.tar.gz"
+sha256sum --check --strict <(
+  awk -v file="$BACKEND_ARCHIVE" '
+    $2 == file || $2 == "*" file { print; found=1 }
+    END { if (!found) exit 1 }
+  ' SHA256SUMS
+)
+```
+
+Fish:
+
+```fish
+set BACKEND_VERSION VERSION
+set BACKEND_ARCHIVE "openparrot-deployment-$BACKEND_VERSION.tar.gz"
+sha256sum --check --strict (awk -v file="$BACKEND_ARCHIVE" '
+  $2 == file || $2 == "*" file { print; found=1 }
+  END { if (!found) exit 1 }
+' SHA256SUMS | psub)
+```
+
+After the archive reports **OK**, run the following in the same shell to extract it into a new installation directory and enter the bundle:
+
+```sh
+mkdir openparrot-local && tar -xzf "$BACKEND_ARCHIVE" -C openparrot-local && cd openparrot-local/openparrot
+```
+
+### Release assets
+
 | File | Purpose |
 |---|---|
 | `openparrot-deployment-<version>.tar.gz` | Installation bundle with CLI, profiles, managed-file inventory and image digests |
