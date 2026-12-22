@@ -49,7 +49,7 @@ assert_contains "$dry_run_output" "SERVICE_PROJECT=services/OpenParrot.Route/Ope
 assert_contains "$dry_run_output" "SERVICE_PROJECT=services/OpenParrot.Egress/OpenParrot.Egress.csproj"
 assert_contains "$dry_run_output" "SERVICE_PROJECT=services/OpenParrot.Monitor/OpenParrot.Monitor.csproj"
 assert_contains "$dry_run_output" "SERVICE_PROJECT=services/OpenParrot.Monitor.SocketProxy/OpenParrot.Monitor.SocketProxy.csproj"
-assert_contains "$dry_run_output" "RUNTIME_IMAGE=ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0"
+assert_contains "$dry_run_output" "RUNTIME_IMAGE=ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3"
 assert_contains "$dry_run_output" "docker save"
 assert_contains "$dry_run_output" "scp"
 assert_contains "$dry_run_output" "docker\\ load"

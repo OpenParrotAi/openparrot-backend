@@ -403,6 +403,66 @@
       "source_version": "3.12.3-0ubuntu2.1",
       "source_archives_sha256": "03b09afe672d26df69aa6e6af76c42948d1ef94b3d7bf088d3b3c6b59a479cb8",
       "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.2?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh (unchanged copyright), 2026-12-22",
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04.2",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "source_archives_sha256": "d859c786203a094ac0aac62b6290ed4bd63b7475d6e0235eb6c1b5fba44cf601",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.2?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh (unchanged copyright), 2026-12-22",
+      "name": "libgcc-s1",
+      "version": "14.2.0-4ubuntu2~24.04.2",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "source_archives_sha256": "d859c786203a094ac0aac62b6290ed4bd63b7475d6e0235eb6c1b5fba44cf601",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.2?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh (unchanged copyright), 2026-12-22",
+      "name": "libstdc++6",
+      "version": "14.2.0-4ubuntu2~24.04.2",
+      "architecture": "amd64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "source_archives_sha256": "d859c786203a094ac0aac62b6290ed4bd63b7475d6e0235eb6c1b5fba44cf601",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
+    },
+    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.2?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh (unchanged copyright), 2026-12-22",
+      "name": "libstdc++6",
+      "version": "14.2.0-4ubuntu2~24.04.2",
+      "architecture": "arm64",
+      "license_reference": "LicenseRef-Ubuntu-Copyright-20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79",
+      "notice": {
+        "path": "os-notices/20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79.txt",
+        "sha256": "20390f8a6f3b1e4d7cb45dd8652dabb259bbef688cbad839bcdb0b9ba7252f79"
+      },
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "source_archives_sha256": "d859c786203a094ac0aac62b6290ed4bd63b7475d6e0235eb6c1b5fba44cf601",
+      "standard_licenses_sha256": "d7e9a3469737472d14955ee2c0fc9874afa0adec7bb375c6f3d26efedf5c8222"
     }
   },
   "standard_license_source": {

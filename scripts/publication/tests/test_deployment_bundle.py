@@ -78,6 +78,9 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(lock['images'], images)
                 self.assertEqual(lock['sourceRevision'], 'b' * 40)
                 for scenario in bundle.SCENARIOS:
+                    traefik = archive.extractfile(f'openparrot/{scenario}/defaults/traefik.yml').read().decode()
+                    self.assertIn('Path(`/api/client-compatibility`)', traefik, scenario)
+                    self.assertNotIn('PathPrefix(`/api/client-compatibility`)', traefik, scenario)
                     defaults = archive.extractfile(f'openparrot/{scenario}/defaults/openparrot.env').read().decode()
                     for name, reference in images.items():
                         key = 'OPENPARROT_' + name.upper().replace('-', '_') + '_IMAGE'

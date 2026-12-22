@@ -7,7 +7,7 @@ http:
       priority: 100
     connect-api:
       entryPoints: [web]
-      rule: PathPrefix(`/api/messages`) || PathPrefix(`/api/channels`) || PathPrefix(`/api/questions`) || PathPrefix(`/api/agents`) || PathPrefix(`/api/users`) || PathPrefix(`/api/workspaces`) || PathPrefix(`/api/projects`) || PathPrefix(`/api/workflow-results`) || PathPrefix(`/api/tasks`) || PathPrefix(`/api/admin`) || PathPrefix(`/api/auth`) || PathPrefix(`/api/streams`) || PathPrefix(`/api/sessions`) || PathPrefix(`/api/skills`) || PathPrefix(`/api/llm`) || PathPrefix(`/api/invocations`) || PathPrefix(`/api/workflows`) || PathPrefix(`/api/jobs`) || PathPrefix(`/api/runs`) || PathPrefix(`/api/notifications`)
+      rule: Path(`/api/client-compatibility`) || PathPrefix(`/api/messages`) || PathPrefix(`/api/channels`) || PathPrefix(`/api/questions`) || PathPrefix(`/api/agents`) || PathPrefix(`/api/users`) || PathPrefix(`/api/workspaces`) || PathPrefix(`/api/projects`) || PathPrefix(`/api/workflow-results`) || PathPrefix(`/api/tasks`) || PathPrefix(`/api/admin`) || PathPrefix(`/api/auth`) || PathPrefix(`/api/streams`) || PathPrefix(`/api/sessions`) || PathPrefix(`/api/skills`) || PathPrefix(`/api/llm`) || PathPrefix(`/api/invocations`) || PathPrefix(`/api/workflows`) || PathPrefix(`/api/jobs`) || PathPrefix(`/api/runs`) || PathPrefix(`/api/notifications`)
       service: openparrot-connect
       priority: 96
     website:

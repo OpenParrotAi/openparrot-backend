@@ -1,24 +1,24 @@
 {
   "schema": 1,
   "repository": "ghcr.io/openparrotai/openparrot-dotnet-runtime-base",
-  "index_digest": "sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0",
+  "index_digest": "sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3",
   "platforms": {
     "amd64": {
-      "manifest_digest": "sha256:bf9ceb4e97d7f255ead311307d73820ed53e0855995c2598d498a01a6081c1c9",
+      "manifest_digest": "sha256:e17fd811aae7fddb9324a7b76b65835828e9915d8303743f951dad0e8bbc732d",
       "manifest_size": 1987,
-      "config_digest": "sha256:5b34da9dbbcb4e0f2f9ef2dd4e301a0503009beabd4747c22f1aa27d05e0293c"
+      "config_digest": "sha256:417b0838dd1435ba5a948c661b11f66687e89962f452419474e67869cd75e5f7"
     },
     "arm64": {
-      "manifest_digest": "sha256:b420c8941232965851fa5fbefab5c7f7a7112267d86b0ce464339c147b4a3721",
+      "manifest_digest": "sha256:9653daaf75eca285d173eb34d925b317698b4128f17e64c865dbde708361490a",
       "manifest_size": 1987,
-      "config_digest": "sha256:0af5fba69b76c8c654594841ecff39c789f9a07238597d198b2cad1f3328a554"
+      "config_digest": "sha256:dff6fb918e10b8d10b95757c29f7e07d9c88dac662febb4958f4d1c0a4eb263a"
     }
   },
   "recipe_sha256": {
-    "Dockerfile": "48feacf459019ffaa923092a5c5e6e9df585901b87bc6d9b52e9bebf97a1809f",
+    "Dockerfile": "700e0fb3731ccb98a4957398b82888e187a9c53e2bc5306aa42c93f3188294d4",
     "repair.sh": "f4640cf72622c182d86d676cfa3cf2d1a35b14a1f2cd519e5d379821f7abda2e",
     "checksums.amd64": "7f473b86a093aad29de745c01eeefe129024afc247b7a93cff417a9945b6e342",
     "checksums.arm64": "6069a52df328c9b02cf63e8e789bf35c3ea7ca51970730f6342c7bd3f4978bf2",
-    "inputs.lock.json": "1ac071b993b46ec9d69020bbe52231fdf133f44da40236182ea719f497403ed8"
+    "inputs.lock.json": "3aec0af9222dbdeb2ab50485a71bb7fbb88d1b4e91a8bba46390a839246e6908"
   }
 }

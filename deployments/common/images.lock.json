@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-22",
+  "updatedAt": "2026-12-22",
   "images": {
     "postgres:18": {
       "indexDigest": "sha256:4ef4dbc939d61acea57712655ddb4b4ab27419c913f94cca0cd57cb3ea3c2280",
@@ -12,20 +12,20 @@
       "linux/amd64": "sha256:209331cfcaec00da781f5b8a38e0d1c0abd00cb2b51e6ad385a30abbbdb04e15",
       "linux/arm64": "sha256:e00b7e2763a0dfec9ec6d99253612510c253df47d7218cdd35c4e465b4e9ad1f"
     },
-    "mcr.microsoft.com/dotnet/sdk:10.0.404-noble": {
-      "indexDigest": "sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4",
-      "linux/amd64": "sha256:a82c44c2efe00953d66a37e90d307c4cfbd1e974b16e3b2a2fc665331946c9af",
-      "linux/arm64": "sha256:299dd5c45103c1fb44ea9d1fd1b149ca056786da47afb84438140411892eec46"
-    },
     "ghcr.io/openparrotai/openparrot-dotnet-runtime-base": {
-      "indexDigest": "sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0",
-      "linux/amd64": "sha256:bf9ceb4e97d7f255ead311307d73820ed53e0855995c2598d498a01a6081c1c9",
-      "linux/arm64": "sha256:b420c8941232965851fa5fbefab5c7f7a7112267d86b0ce464339c147b4a3721"
+      "indexDigest": "sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3",
+      "linux/amd64": "sha256:e17fd811aae7fddb9324a7b76b65835828e9915d8303743f951dad0e8bbc732d",
+      "linux/arm64": "sha256:9653daaf75eca285d173eb34d925b317698b4128f17e64c865dbde708361490a"
     },
-    "ghcr.io/openparrotai/traefik:3.7.19-r1": {
-      "indexDigest": "sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1",
-      "linux/amd64": "sha256:d65ea1dcda0af371d942ee0a93986fbfd3648ddbd70a2694365abf5d3a00ac69",
-      "linux/arm64": "sha256:0490f403df7c62b227bb846af15712ad9802e79d08b6600f7e674c522b174bf0"
+    "mcr.microsoft.com/dotnet/sdk:10.0.405-noble": {
+      "indexDigest": "sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e",
+      "linux/amd64": "sha256:cfc63bfc6fbaab90db58e073df75f84b89b19fae78dcd685e4f4ab60a2de1e17",
+      "linux/arm64": "sha256:9f5d66cfaa7cdd994f7e5e38cc18472d4de1fad28b7885e8aa364e6a9df752da"
+    },
+    "ghcr.io/openparrotai/traefik:3.7.22-r1": {
+      "indexDigest": "sha256:4e800375d402904cda7e89767b4e45dfe6504000ba0bd0cc0e8b17ab55ad9ade",
+      "linux/amd64": "sha256:b36589b826abeac10e1979606cfc0692ce3bfcf859d95e7512af85186b2f980b",
+      "linux/arm64": "sha256:4cec327bede7e4109599cffe3ca13ccb2c78b6c4630b29b6f727baa430b9f802"
     }
   },
   "releaseImageRule": "Every OPENPARROT_*_IMAGE value in a secure/release render must contain @sha256:<64 lowercase hex>; the publish workflow records first-party per-platform digests before deployment."

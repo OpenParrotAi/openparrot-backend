@@ -12,6 +12,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -89,8 +91,19 @@ def check(image, assets, review_path=Path('third-party/container-sources.json'),
             if not destination.exists():
                 if offline:
                     raise ValueError('Offline source archive is missing: ' + name)
-                with urllib.request.urlopen(url,timeout=120) as response:
-                    data=response.read()
+                for attempt in range(1, 6):
+                    try:
+                        with urllib.request.urlopen(url,timeout=120) as response:
+                            data=response.read()
+                        break
+                    except urllib.error.HTTPError as err:
+                        if err.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                            raise
+                        time.sleep(min(30, 3 * attempt))
+                    except (urllib.error.URLError, TimeoutError):
+                        if attempt == 5:
+                            raise
+                        time.sleep(min(30, 3 * attempt))
                 if hashlib.sha256(data).hexdigest()!=digest:
                     raise ValueError('Corresponding-source hash mismatch')
                 with destination.open('xb') as stream:

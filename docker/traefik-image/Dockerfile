@@ -7,7 +7,7 @@ RUN --network=none apk add --no-network /packages/*.apk
 FROM scratch
 ARG TARGETARCH
 LABEL org.opencontainers.image.title="OpenParrot Traefik" \
-      org.opencontainers.image.version="3.7.19-r1" \
+      org.opencontainers.image.version="3.7.22-r1" \
       org.opencontainers.image.source="https://github.com/OpenParrotAi/openparrot-backend" \
       org.opencontainers.image.licenses="NOASSERTION" \
       org.opencontainers.image.description="Official Traefik binary; per-component original licenses in /usr/share/licenses/traefik"

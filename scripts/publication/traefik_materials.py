@@ -10,6 +10,8 @@ import re
 import struct
 import subprocess
 import tarfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -34,7 +36,8 @@ def load_lock():
             or set(lock.get('packages', {})) != set(ARCHES)):
         raise ValueError('Invalid Traefik input lock')
     for item in [*lock['binaries'].values(), *lock['sources'],
-                 *(p for packages in lock['packages'].values() for p in packages)]:
+                 *(p for packages in lock['packages'].values() for p in packages),
+                 *lock.get('module_notices', {}).values()]:
         url = urllib.parse.urlsplit(item['url'])
         if (url.scheme != 'https' or url.username or url.password or url.query or url.fragment
                 or url.hostname not in {'github.com', 'raw.githubusercontent.com',
@@ -75,8 +78,19 @@ def download(item, target):
 def fetch(url, limit):
     # urllib uses no browser/Docker credentials. Redirect targets are constrained;
     # temporary signed asset URLs stay in memory and never enter receipts or logs.
-    with urllib.request.build_opener(Redirects()).open(url, timeout=60) as response:
-        data = response.read(limit + 1)
+    for attempt in range(1, 5):
+        try:
+            with urllib.request.build_opener(Redirects()).open(url, timeout=60) as response:
+                data = response.read(limit + 1)
+            break
+        except urllib.error.HTTPError as err:
+            if err.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+            time.sleep(min(20, 2 * attempt))
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 4:
+                raise
+            time.sleep(min(20, 2 * attempt))
     if len(data) > limit:
         raise ValueError('Download exceeds verification bound')
     return data
@@ -144,7 +158,7 @@ def module_hash(archive):
     return 'h1:' + base64.b64encode(hashlib.sha256(''.join(lines).encode()).digest()).decode()
 
 
-def module_materials(module, cache, notices):
+def module_materials(module, cache, notices, supplements=None):
     escaped = lambda s: ''.join('!' + c.lower() if c.isupper() else c for c in s)
     path, version = module['Path'], module['Version']
     if not (re.fullmatch(r'[A-Za-z0-9./_-]+', path) and re.fullmatch(r'v[0-9A-Za-z.+-]+', version)
@@ -171,7 +185,12 @@ def module_materials(module, cache, notices):
                 (notice / (str(count) + '-' + PurePosixPath(name).name)).write_bytes(data)
                 count += 1
         if not count:
-            raise ValueError('Missing original license notices: ' + path)
+            supplement = (supplements or {}).get(path + '@' + version)
+            if supplement is None:
+                raise ValueError('Missing original license notices: ' + path)
+            downloaded = download(supplement, cache / (identity + '-supplement-' + supplement['name']))
+            (notice / ('0-' + supplement['name'])).write_bytes(downloaded.read_bytes())
+            count = 1
     (notice / 'module.json').write_bytes(runtime.json_bytes(module))
     return {**module, 'archive': target.name, 'sha256': runtime.file_sha(target), 'notice_files': count}
 
@@ -220,8 +239,9 @@ def prepare_materials(output, cache, lock):
     module_cache.mkdir(exist_ok=True)
     module_notices = notices / 'modules'
     module_notices.mkdir()
+    supplements = lock.get('module_notices', {})
     with ThreadPoolExecutor(max_workers=6) as pool:
-        records = list(pool.map(lambda m: module_materials(m, module_cache, module_notices), modules))
+        records = list(pool.map(lambda m: module_materials(m, module_cache, module_notices, supplements), modules))
     (output / 'modules.json').write_bytes(runtime.json_bytes(records))
     (output / 'build-info.json').write_bytes(runtime.json_bytes(infos))
     # Original complete module sources accompany redistributed Go code, including

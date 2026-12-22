@@ -1,9 +1,11 @@
 """Opt-in TLS/mTLS, file-watcher and ACME-volume acceptance for actual images."""
+import io
 import json
 import os
 from pathlib import Path
 import ssl
 import subprocess
+import tarfile
 import tempfile
 import time
 import unittest
@@ -80,6 +82,25 @@ CERTIFICATE'''.replace('PREFIX', prefix).replace('CERTIFICATE', certificate)
         temporary = target.with_suffix('.tmp')
         temporary.write_text(content)
         temporary.replace(target)
+        return content
+
+    def sync_fixtures_volume(self, root, fixtures_vol):
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode='w') as tf:
+            for item in sorted(root.rglob('*')):
+                tf.add(item, arcname=item.relative_to(root).as_posix())
+        run(['docker', 'run', '-i', '--rm', '--network=none',
+             '--mount', f'type=volume,src={fixtures_vol},dst=/fixtures', PYTHON_IMAGE, 'python3', '-c',
+             "import io,sys,tarfile; data=sys.stdin.buffer.read(); "
+             "tarfile.open(fileobj=io.BytesIO(data)).extractall('/fixtures')"],
+            input=buf.getvalue())
+
+    def write_volume_config(self, fixtures_vol, content):
+        run(['docker', 'run', '-i', '--rm', '--network=none',
+             '--mount', f'type=volume,src={fixtures_vol},dst=/fixtures', PYTHON_IMAGE, 'python3', '-c',
+             "import pathlib,sys; p=pathlib.Path('/fixtures/dynamic/config.yml'); "
+             "tmp=p.with_suffix('.tmp'); tmp.write_bytes(sys.stdin.buffer.read()); tmp.replace(p)"],
+            input=content.encode())
 
     def wait_for(self, container, path, status, contains=b''):
         # Probe from inside the isolated network; no published ports or Internet
@@ -111,12 +132,16 @@ else: raise SystemExit(str(last))
                 root = Path(directory).resolve(); (root / 'dynamic').mkdir()
                 self.certificates(root); self.configuration(root, '/one')
                 identity = 'opci-traefik-test-' + uuid.uuid4().hex[:12]
-                network, upstream, gateway, volume = [identity + '-' + x for x in ('net', 'upstream', 'gateway', 'acme')]
-                created_network = created_volume = False
+                network, upstream, gateway, volume, fixtures_vol = [
+                    identity + '-' + x for x in ('net', 'upstream', 'gateway', 'acme', 'fixtures')
+                ]
+                created_network = created_volume = created_fixtures = False
                 containers = []
                 try:
                     run(['docker', 'network', 'create', '--internal', network]); created_network = True
                     run(['docker', 'volume', 'create', volume]); created_volume = True
+                    run(['docker', 'volume', 'create', fixtures_vol]); created_fixtures = True
+                    self.sync_fixtures_volume(root, fixtures_vol)
                     common = ['--cap-drop=ALL', '--security-opt=no-new-privileges', '--read-only',
                               '--pids-limit=64', '--memory=256m', '--cpus=1']
                     run(['docker', 'run', '--rm', '--network=none', *common, '--user=0:0',
@@ -125,12 +150,12 @@ else: raise SystemExit(str(last))
                          'python3', '-c', "import os,pathlib; p=pathlib.Path('/storage'); f=p/'acme.json'; "
                          "f.write_text('{\"fixture\":{}}'); os.chown(p,65532,10001); os.chown(f,65532,10001); p.chmod(0o700); f.chmod(0o600)"])
                     run(['docker', 'run', '-d', '--name', upstream, '--network', network, '--network-alias=upstream',
-                         *common, '--user=65532:10001', '--mount', f'type=bind,src={root},dst=/fixtures,readonly',
+                         *common, '--user=65532:10001', '--mount', f'type=volume,src={fixtures_vol},dst=/fixtures,readonly',
                          PYTHON_IMAGE, 'python3', '-c', SERVER]); containers.append(upstream)
                     run(['docker', 'run', '-d', '--name', gateway, '--network', network, '--platform', 'linux/' + arch,
                          *common, '--user=65532:10001', '--network-alias=gateway',
                          '--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m',
-                         '--mount', f'type=bind,src={root},dst=/fixtures,readonly',
+                         '--mount', f'type=volume,src={fixtures_vol},dst=/fixtures,readonly',
                          '--mount', f'type=volume,src={volume},dst=/letsencrypt',
                          '--env=CF_DNS_API_TOKEN=local-test-only', image,
                          '--providers.file.directory=/fixtures/dynamic', '--providers.file.watch=true',
@@ -140,12 +165,12 @@ else: raise SystemExit(str(last))
                          '--certificatesresolvers.fixture.acme.caserver=https://acme.example.invalid/directory',
                          '--certificatesresolvers.fixture.acme.dnschallenge.provider=cloudflare']); containers.append(gateway)
                     self.wait_for(upstream, '/one', 200, b'traefik-client')
-                    self.configuration(root, '/two')
+                    self.write_volume_config(fixtures_vol, self.configuration(root, '/two'))
                     self.wait_for(upstream, '/two', 200, b'path=/two')
                     self.wait_for(upstream, '/one', 404)
-                    self.configuration(root, '/two', client=False)
+                    self.write_volume_config(fixtures_vol, self.configuration(root, '/two', client=False))
                     self.wait_for(upstream, '/two', 502)
-                    self.configuration(root, '/two')
+                    self.write_volume_config(fixtures_vol, self.configuration(root, '/two'))
                     self.wait_for(upstream, '/two', 200, b'traefik-client')
                     # Exercise the same identity, permissions and preserved ACME
                     # bytes after Traefik has actually opened the real volume.
@@ -159,6 +184,8 @@ else: raise SystemExit(str(last))
                 finally:
                     for container in reversed(containers):
                         subprocess.run(['docker', 'rm', '-f', container], capture_output=True, timeout=30)
+                    if created_fixtures:
+                        run(['docker', 'volume', 'rm', fixtures_vol])
                     if created_volume:
                         run(['docker', 'volume', 'rm', volume])
                     if created_network:

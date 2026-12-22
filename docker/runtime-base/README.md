@@ -74,7 +74,7 @@ inventories and their matching `.trivy.json` reports. Reports must include the
 exact configuration ID, all 97 OS packages and no High/Critical finding. Both
 reports and `trivy-db-metadata.json` must be no older than 24 hours. Keep executed
 `.probe.json` records for both architectures, identifying UID 1654, .NET/ASP.NET
-10.0.15, the two repaired package versions and the isolated run settings.
+10.0.16, the two repaired package versions and the isolated run settings.
 
 The existing exact-package source and notice gate applies to this image too.
 After it succeeds, package this one image's receipt without inventing receipts

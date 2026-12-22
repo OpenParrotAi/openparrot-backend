@@ -30,7 +30,7 @@ x-runtime-hardening: &runtime-hardening
 services:
   traefik:
     <<: *runtime-hardening
-    image: ghcr.io/openparrotai/traefik:3.7.19-r1@sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1
+    image: ghcr.io/openparrotai/traefik:3.7.22-r1@sha256:4e800375d402904cda7e89767b4e45dfe6504000ba0bd0cc0e8b17ab55ad9ade
     # UID remains the unprivileged Traefik identity; deployment GID 10001 grants
     # read-only access to group-protected ingress and mesh private keys.
     user: "65532:10001"

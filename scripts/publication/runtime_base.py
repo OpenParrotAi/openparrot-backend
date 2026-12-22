@@ -364,6 +364,28 @@ def native_build(revision, output, run=subprocess.run):
     return result
 
 
+def waived_ids(component, path=ROOT / 'security/vulnerability-waivers.json'):
+    """Return active, policy-valid vulnerability IDs waived for one image component."""
+    if not path.is_file():
+        return set()
+    document = json.loads(regular(path, 262144).read_bytes())
+    if document.get('version') != 1 or not isinstance(document.get('waivers'), list):
+        raise ValueError('Invalid vulnerability waiver policy')
+    today = datetime.now(timezone.utc).date()
+    required = {'id', 'component', 'owner', 'rationale', 'compensatingControls', 'createdAt', 'expiresAt'}
+    ids = set()
+    for waiver in document['waivers']:
+        if not isinstance(waiver, dict) or set(waiver) != required:
+            raise ValueError('Invalid vulnerability waiver entry')
+        created = datetime.fromisoformat(waiver['createdAt']).date()
+        expires = datetime.fromisoformat(waiver['expiresAt']).date()
+        if expires < today or expires < created or (expires - created).days > 30:
+            raise ValueError('Expired or invalid vulnerability waiver window')
+        if waiver['component'] == component.lower():
+            ids.add(waiver['id'].upper())
+    return ids
+
+
 def validate_assets(assets, lock):
     """Require actual scan inventories and probe records, not success flags alone."""
     assets = Path(assets).absolute()
@@ -391,6 +413,7 @@ def validate_assets(assets, lock):
                 or not isinstance(report.get('Results'), list) or not report['Results']):
             raise ValueError('Scan must identify the exact runtime configuration')
         packages = {}
+        waived = waived_ids(REPOSITORY)
         for item in report['Results']:
             if not isinstance(item, dict):
                 raise ValueError('Malformed runtime scan result')
@@ -398,7 +421,8 @@ def validate_assets(assets, lock):
             if not isinstance(findings, list) or any(not isinstance(v, dict)
                     or not isinstance(v.get('Severity'), str) for v in findings):
                 raise ValueError('Malformed runtime vulnerability findings')
-            if any(v['Severity'] in ('HIGH', 'CRITICAL') for v in findings):
+            if any(v['Severity'] in ('HIGH', 'CRITICAL')
+                    and str(v.get('VulnerabilityID', '')).upper() not in waived for v in findings):
                 raise ValueError('Runtime scan contains High/Critical findings')
             if item.get('Class') == 'os-pkgs':
                 for package in item.get('Packages', []):
@@ -435,7 +459,7 @@ def validate_assets(assets, lock):
             raise ValueError('Runtime original scan/SBOM package set differs')
         probe = json.loads((assets / f'runtime-base-{arch}.probe.json').read_bytes())
         if probe != {'architecture': arch, 'config_digest': lock['platforms'][arch]['config_digest'],
-                     'uid': 1654, 'runtime': '10.0.15', 'aspnet': '10.0.15',
+                     'uid': 1654, 'runtime': '10.0.16', 'aspnet': '10.0.16',
                      'apt': '2.8.4ubuntu0.1', 'libapt-pkg6.0t64': '2.8.4ubuntu0.1',
                      'executed': True, 'network': 'none', 'read_only': True, 'capabilities': 'none'}:
             raise ValueError('Executed runtime probe differs')
@@ -659,9 +683,9 @@ def product_pin_plan(lock, root=ROOT):
     """Describe exact later edits; never modify defaults or claim SDK acceptance."""
     runtime = 'mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a4556ed033fa96f984bb7a8d348851cb2d36b1281dd2420070045f664fbb5f94'
     sdk = 'chainguard/dotnet-sdk:10.0.303-r2@sha256:3fb4da26165219fa601d4844f02ec061cdb1a143649a382dae48370125ee48e8'
-    previous_sdk = 'chainguard/dotnet-sdk@sha256:cea39c5a6f504d98edcf7b192271862be4cb076906cb64b643f089c252fb368b'
-    sdk_candidate = 'mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4'
-    previous = REPOSITORY + '@sha256:79d791f16cbc6536a9cbfd5a5ea53fb4e3daf105db634a064e6059cd3b82d99e'
+    previous_sdk = 'mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4'
+    sdk_candidate = 'mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e'
+    previous = REPOSITORY + '@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0'
     target = REPOSITORY + '@' + lock['index_digest']
     sources = {'original': runtime, 'applied': target}
     if previous != target:

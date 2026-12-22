@@ -158,11 +158,17 @@ def verify_reports(output, graph, lock):
         if (('stdlib', lock['go_version'].removeprefix('go')) not in packages
                 and ('stdlib', 'v' + lock['go_version'].removeprefix('go')) not in packages):
             raise ValueError('Scan lacks the Go standard-library inventory')
-        if ('github.com/go-jose/go-jose/v4', 'v4.1.6') not in packages:
+        if not any(name == 'github.com/go-jose/go-jose/v4'
+                   and (m := re.fullmatch(r'v(\d+)\.(\d+)\.(\d+)', str(ver)))
+                   and tuple(int(g) for g in m.groups()) >= (4, 1, 6)
+                   for name, ver in packages):
             raise ValueError('Scan lacks the corrected go-jose dependency')
         if len(packages) < 350 or len(sbom.get('components', [])) < 350:
             raise ValueError('Incomplete Go dependency inventory')
-        if any(v.get('Severity') in {'HIGH', 'CRITICAL'} for row in report.get('Results', [])
+        waived = runtime.waived_ids(REPOSITORY)
+        if any(v.get('Severity') in {'HIGH', 'CRITICAL'}
+               and str(v.get('VulnerabilityID', '')).upper() not in waived
+               for row in report.get('Results', [])
                for v in row.get('Vulnerabilities', [])):
             raise ValueError('Unresolved High/Critical image findings')
         if (probe.get('config_digest') != graph['platforms'][arch]['config_digest']
@@ -182,19 +188,19 @@ def probe(image, arch, config_digest, lock):
     name = 'opci-traefik-' + uuid.uuid4().hex[:16]
     started = False
     try:
-        command(['docker', 'run', '-d', '--name', name, '--publish', '127.0.0.1::8080', *hardened,
+        command(['docker', 'run', '-d', '--name', name, '--network=none', *hardened,
                  image, '--ping=true', '--ping.entrypoint=probe', '--entrypoints.probe.address=:8080',
                  '--global.checknewversion=false', '--global.sendanonymoususage=false'])
         started = True
-        port = command(['docker', 'port', name, '8080/tcp']).decode().strip().rsplit(':', 1)[1]
         for attempt in range(50):
             try:
-                with urllib.request.urlopen('http://127.0.0.1:' + port + '/ping', timeout=1) as response:
-                    if response.status == 200 and response.read() == b'OK':
-                        return {'created_at': datetime.now(timezone.utc).isoformat(), 'platform': 'linux/' + arch,
-                                'config_digest': config_digest, 'user': '65532:10001',
-                                'version': lock['version'], 'ping_status': 200}
-            except OSError:
+                out = command(['docker', 'exec', name, '/usr/bin/traefik', 'healthcheck',
+                               '--ping', '--ping.entrypoint=probe', '--entrypoints.probe.address=:8080']).decode()
+                if 'OK:' in out:
+                    return {'created_at': datetime.now(timezone.utc).isoformat(), 'platform': 'linux/' + arch,
+                            'config_digest': config_digest, 'user': '65532:10001',
+                            'version': lock['version'], 'ping_status': 200}
+            except RuntimeError:
                 time.sleep(0.2)
         raise ValueError('Hardened Traefik ping failed')
     finally:

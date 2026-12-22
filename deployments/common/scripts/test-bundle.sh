@@ -307,6 +307,11 @@ openssl verify -CAfile "$pki_backup/internal-ca.crt" "$test_root/home/certs/rout
 
 for scenario in local-images home cloud-cloudflare cloud-namecheap; do
     traefik_config="$test_root/$scenario/traefik/traefik.yml"
+    if ! grep -Fq 'Path(`/api/client-compatibility`)' "$traefik_config" || \
+        grep -Fq 'PathPrefix(`/api/client-compatibility`)' "$traefik_config"; then
+        echo "Traefik exposure failure: $scenario must use an exact path for client compatibility" >&2
+        exit 1
+    fi
     for prefix in /api/projects /api/llm /api/invocations /api/workflows /api/jobs /api/runs; do
         grep -F "PathPrefix(\`$prefix\`)" "$traefik_config" >/dev/null
     done

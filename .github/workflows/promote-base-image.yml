@@ -1,0 +1,53 @@
+name: Promote approved base image to public GHCR
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Base image target (dotnet or traefik)'
+        required: true
+        type: choice
+        options:
+          - dotnet
+          - traefik
+      index_digest:
+        description: 'Exact sealed multi-platform OCI index digest (sha256:...)'
+        required: true
+        type: string
+      evidence_digest:
+        description: 'Exact sealed evidence artifact digest (sha256:...)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: public-base-image-promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.repository == 'OpenParrotAi/openparrot-backend-staging' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    environment: public-release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install OCI transport
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Promote sealed base image and evidence by digest
+        env:
+          TARGET: ${{ inputs.target }}
+          INDEX_DIGEST: ${{ inputs.index_digest }}
+          EVIDENCE_DIGEST: ${{ inputs.evidence_digest }}
+          REGISTRY_PUBLISH_USER: ${{ vars.REGISTRY_PUBLISH_USER }}
+          REGISTRY_PUBLISH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
+        run: |
+          set -eu
+          python3 scripts/publication/base_image_handoff.py promote \
+            --target "$TARGET" \
+            --index-digest "$INDEX_DIGEST" \
+            --evidence-digest "$EVIDENCE_DIGEST"

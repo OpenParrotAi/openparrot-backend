@@ -5628,6 +5628,646 @@
           "sha256": "7b6605e48d1a49f43cc4b4cfc59f313d0dd5402fa40b96810bd572e167dfed0f"
         }
       ]
+    },
+    "pkg:deb/ubuntu/ca-certificates@20261130ubuntu0.24.04.1?arch=all&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "ca-certificates",
+      "source_version": "20261130ubuntu0.24.04.1",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/ca-certificates/20261130ubuntu0.24.04.1/ca-certificates_20261130ubuntu0.24.04.1.dsc",
+          "sha256": "e61cd3f29f50fa8d6819f1493640fc363c70242138888a78021289140904e9dd"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/ca-certificates/20261130ubuntu0.24.04.1/ca-certificates_20261130ubuntu0.24.04.1.tar.xz",
+          "sha256": "42e724f31f73046f24b21a225744c4668668e1a1bb17130528ad2731d5f84d83"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/dpkg@1.22.6ubuntu6.7?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "dpkg",
+      "source_version": "1.22.6ubuntu6.7",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dpkg/1.22.6ubuntu6.7/dpkg_1.22.6ubuntu6.7.dsc",
+          "sha256": "64f17a253b955a7e23e6f49acc7abe8723ad3db6ee79a8b2834ef23e0bf4e76c"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dpkg/1.22.6ubuntu6.7/dpkg_1.22.6ubuntu6.7.tar.xz",
+          "sha256": "d1611df661366d870910a943faa1f44eaed770c951be269e8dd7a50127ceed30"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/dpkg@1.22.6ubuntu6.7?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "dpkg",
+      "source_version": "1.22.6ubuntu6.7",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dpkg/1.22.6ubuntu6.7/dpkg_1.22.6ubuntu6.7.dsc",
+          "sha256": "64f17a253b955a7e23e6f49acc7abe8723ad3db6ee79a8b2834ef23e0bf4e76c"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/dpkg/1.22.6ubuntu6.7/dpkg_1.22.6ubuntu6.7.tar.xz",
+          "sha256": "d1611df661366d870910a943faa1f44eaed770c951be269e8dd7a50127ceed30"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/gcc-14-base@14.2.0-4ubuntu2~24.04.2?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.dsc",
+          "sha256": "a9e320890099ff59d9f20deaf2077ef70f33e444dbfb58336212f07577b4b0ad"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.debian.tar.xz",
+          "sha256": "e403415c9a697e50e25ace2a0a0f462a01723bd23825e70e08c31c419564af36"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/gcc-14-base@14.2.0-4ubuntu2~24.04.2?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.dsc",
+          "sha256": "a9e320890099ff59d9f20deaf2077ef70f33e444dbfb58336212f07577b4b0ad"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.debian.tar.xz",
+          "sha256": "e403415c9a697e50e25ace2a0a0f462a01723bd23825e70e08c31c419564af36"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.2?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.dsc",
+          "sha256": "a9e320890099ff59d9f20deaf2077ef70f33e444dbfb58336212f07577b4b0ad"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.debian.tar.xz",
+          "sha256": "e403415c9a697e50e25ace2a0a0f462a01723bd23825e70e08c31c419564af36"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.2?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.dsc",
+          "sha256": "a9e320890099ff59d9f20deaf2077ef70f33e444dbfb58336212f07577b4b0ad"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.debian.tar.xz",
+          "sha256": "e403415c9a697e50e25ace2a0a0f462a01723bd23825e70e08c31c419564af36"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.2?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.dsc",
+          "sha256": "a9e320890099ff59d9f20deaf2077ef70f33e444dbfb58336212f07577b4b0ad"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.debian.tar.xz",
+          "sha256": "e403415c9a697e50e25ace2a0a0f462a01723bd23825e70e08c31c419564af36"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.2?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gcc-14",
+      "source_version": "14.2.0-4ubuntu2~24.04.2",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.dsc",
+          "sha256": "a9e320890099ff59d9f20deaf2077ef70f33e444dbfb58336212f07577b4b0ad"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gcc-14/14.2.0-4ubuntu2~24.04.2/gcc-14_14.2.0-4ubuntu2~24.04.2.debian.tar.xz",
+          "sha256": "e403415c9a697e50e25ace2a0a0f462a01723bd23825e70e08c31c419564af36"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libc-bin@2.39-0ubuntu8.13?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "glibc",
+      "source_version": "2.39-0ubuntu8.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.dsc",
+          "sha256": "94247f84ef4e06270320dfffbc608d7fefa5f3afa5426a1699e87ca9aedbe28b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz",
+          "sha256": "f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz.asc",
+          "sha256": "2cce427ef7933c17379f5514e4f0ccf8dffae5bf8c72f0f7e0bf8b8401f34be5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.debian.tar.xz",
+          "sha256": "55f770650ed35a69b68cb8cf4d3bbc7e6e14d98855c6ff25540a37682c334be8"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libc-bin@2.39-0ubuntu8.13?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "glibc",
+      "source_version": "2.39-0ubuntu8.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.dsc",
+          "sha256": "94247f84ef4e06270320dfffbc608d7fefa5f3afa5426a1699e87ca9aedbe28b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz",
+          "sha256": "f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz.asc",
+          "sha256": "2cce427ef7933c17379f5514e4f0ccf8dffae5bf8c72f0f7e0bf8b8401f34be5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.debian.tar.xz",
+          "sha256": "55f770650ed35a69b68cb8cf4d3bbc7e6e14d98855c6ff25540a37682c334be8"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libc6@2.39-0ubuntu8.13?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "glibc",
+      "source_version": "2.39-0ubuntu8.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.dsc",
+          "sha256": "94247f84ef4e06270320dfffbc608d7fefa5f3afa5426a1699e87ca9aedbe28b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz",
+          "sha256": "f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz.asc",
+          "sha256": "2cce427ef7933c17379f5514e4f0ccf8dffae5bf8c72f0f7e0bf8b8401f34be5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.debian.tar.xz",
+          "sha256": "55f770650ed35a69b68cb8cf4d3bbc7e6e14d98855c6ff25540a37682c334be8"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libc6@2.39-0ubuntu8.13?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "glibc",
+      "source_version": "2.39-0ubuntu8.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.dsc",
+          "sha256": "94247f84ef4e06270320dfffbc608d7fefa5f3afa5426a1699e87ca9aedbe28b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz",
+          "sha256": "f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39.orig.tar.xz.asc",
+          "sha256": "2cce427ef7933c17379f5514e4f0ccf8dffae5bf8c72f0f7e0bf8b8401f34be5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.39-0ubuntu8.13/glibc_2.39-0ubuntu8.13.debian.tar.xz",
+          "sha256": "55f770650ed35a69b68cb8cf4d3bbc7e6e14d98855c6ff25540a37682c334be8"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/gpgv@2.4.4-2ubuntu17.7?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gnupg2",
+      "source_version": "2.4.4-2ubuntu17.7",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.4.4-2ubuntu17.7/gnupg2_2.4.4-2ubuntu17.7.dsc",
+          "sha256": "f9cf5d9917f2944a42a99c5898be8a937e0f88cfa2a4768f5edbab3380c21266"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.4.4-2ubuntu17.7/gnupg2_2.4.4.orig.tar.bz2",
+          "sha256": "67ebe016ca90fa7688ce67a387ebd82c6261e95897db7b23df24ff335be85bc6"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.4.4-2ubuntu17.7/gnupg2_2.4.4-2ubuntu17.7.debian.tar.xz",
+          "sha256": "de9725deac1ed2d14e45a16e5d90d6f4935e41c363e3b16cbb423eb89aec0299"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/gpgv@2.4.4-2ubuntu17.7?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "gnupg2",
+      "source_version": "2.4.4-2ubuntu17.7",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.4.4-2ubuntu17.7/gnupg2_2.4.4-2ubuntu17.7.dsc",
+          "sha256": "f9cf5d9917f2944a42a99c5898be8a937e0f88cfa2a4768f5edbab3380c21266"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.4.4-2ubuntu17.7/gnupg2_2.4.4.orig.tar.bz2",
+          "sha256": "67ebe016ca90fa7688ce67a387ebd82c6261e95897db7b23df24ff335be85bc6"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/gnupg2/2.4.4-2ubuntu17.7/gnupg2_2.4.4-2ubuntu17.7.debian.tar.xz",
+          "sha256": "de9725deac1ed2d14e45a16e5d90d6f4935e41c363e3b16cbb423eb89aec0299"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libicu74@74.2-1ubuntu3.3?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "icu",
+      "source_version": "74.2-1ubuntu3.3",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2-1ubuntu3.3.dsc",
+          "sha256": "36c788f4ab92f46c0fe69ba1e008e1197e81adadc88ac1ba2544b03352224f80"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2.orig.tar.gz",
+          "sha256": "5e4fb11d6a3e6b85afb55de8da8a71538f1d8fd64fce893986b37d60e5bb0091"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2.orig.tar.gz.asc",
+          "sha256": "1ca528b0017bae639fec7e89e3f988d0fa7def3e2436e5f7f5f9ec7dec2d9ece"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2-1ubuntu3.3.debian.tar.xz",
+          "sha256": "6acccdb9a88a8cdd2b54fa9d08a42efb42e485c47b8ce37be81c73e7ee6ca646"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libicu74@74.2-1ubuntu3.3?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "icu",
+      "source_version": "74.2-1ubuntu3.3",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2-1ubuntu3.3.dsc",
+          "sha256": "36c788f4ab92f46c0fe69ba1e008e1197e81adadc88ac1ba2544b03352224f80"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2.orig.tar.gz",
+          "sha256": "5e4fb11d6a3e6b85afb55de8da8a71538f1d8fd64fce893986b37d60e5bb0091"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2.orig.tar.gz.asc",
+          "sha256": "1ca528b0017bae639fec7e89e3f988d0fa7def3e2436e5f7f5f9ec7dec2d9ece"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/icu/74.2-1ubuntu3.3/icu_74.2-1ubuntu3.3.debian.tar.xz",
+          "sha256": "6acccdb9a88a8cdd2b54fa9d08a42efb42e485c47b8ce37be81c73e7ee6ca646"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libzstd1@1.5.5%2Bdfsg2-2ubuntu0.1?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "libzstd",
+      "source_version": "1.5.5+dfsg2-2ubuntu0.1",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.5.5%2Bdfsg2-2ubuntu0.1/libzstd_1.5.5%2Bdfsg2-2ubuntu0.1.dsc",
+          "sha256": "c01ae78b0467ea7153881ba297ca814e9df10852e97cd89778da6ace8557ebdf"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.5.5%2Bdfsg2-2ubuntu0.1/libzstd_1.5.5%2Bdfsg2.orig.tar.xz",
+          "sha256": "d7cf3c10d416fd999cb8fcf7685d9268ba7bec8eb78121fc2d0d916fa393d22b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.5.5%2Bdfsg2-2ubuntu0.1/libzstd_1.5.5%2Bdfsg2-2ubuntu0.1.debian.tar.xz",
+          "sha256": "af93339313c470b4a582490af46dd83098c6529f80c65f86734ec8d104b8d14a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libzstd1@1.5.5%2Bdfsg2-2ubuntu0.1?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "libzstd",
+      "source_version": "1.5.5+dfsg2-2ubuntu0.1",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.5.5%2Bdfsg2-2ubuntu0.1/libzstd_1.5.5%2Bdfsg2-2ubuntu0.1.dsc",
+          "sha256": "c01ae78b0467ea7153881ba297ca814e9df10852e97cd89778da6ace8557ebdf"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.5.5%2Bdfsg2-2ubuntu0.1/libzstd_1.5.5%2Bdfsg2.orig.tar.xz",
+          "sha256": "d7cf3c10d416fd999cb8fcf7685d9268ba7bec8eb78121fc2d0d916fa393d22b"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libzstd/1.5.5%2Bdfsg2-2ubuntu0.1/libzstd_1.5.5%2Bdfsg2-2ubuntu0.1.debian.tar.xz",
+          "sha256": "af93339313c470b4a582490af46dd83098c6529f80c65f86734ec8d104b8d14a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/perl-base@5.38.2-3.2ubuntu0.8?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "perl",
+      "source_version": "5.38.2-3.2ubuntu0.8",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2-3.2ubuntu0.8.dsc",
+          "sha256": "dd7c31dd79603f4818762d082f47a7d4f96dcdf58a7e62c7c69e8135c82c53a7"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2.orig-regen-configure.tar.xz",
+          "sha256": "4d1b34cc058f9963cb89785ecc040d57f6d7725cd83329cfa4ef8b27566454d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2.orig.tar.xz",
+          "sha256": "d91115e90b896520e83d4de6b52f8254ef2b70a8d545ffab33200ea9f1cf29e8"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2-3.2ubuntu0.8.debian.tar.xz",
+          "sha256": "a0aba735faedb4b99ebea026dfa8c05fcc652a0620376eca5b15e6cb8190971a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/perl-base@5.38.2-3.2ubuntu0.9?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "perl",
+      "source_version": "5.38.2-3.2ubuntu0.8",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2-3.2ubuntu0.8.dsc",
+          "sha256": "dd7c31dd79603f4818762d082f47a7d4f96dcdf58a7e62c7c69e8135c82c53a7"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2.orig-regen-configure.tar.xz",
+          "sha256": "4d1b34cc058f9963cb89785ecc040d57f6d7725cd83329cfa4ef8b27566454d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2.orig.tar.xz",
+          "sha256": "d91115e90b896520e83d4de6b52f8254ef2b70a8d545ffab33200ea9f1cf29e8"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2-3.2ubuntu0.8.debian.tar.xz",
+          "sha256": "a0aba735faedb4b99ebea026dfa8c05fcc652a0620376eca5b15e6cb8190971a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/login@4.13%2Bdfsg1-4ubuntu3.4?arch=amd64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "shadow",
+      "source_version": "1:4.13+dfsg1-4ubuntu3.4",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.dsc",
+          "sha256": "af867a3073bf2856e8c9d9c5be1f53f444bf2a72117711a269661f4d32d015b3"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1.orig.tar.xz",
+          "sha256": "a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.debian.tar.xz",
+          "sha256": "b7b59da285be1fe59bfee4783735fa7c549f9313fc7debe2b79dc34c1e1fdc0a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/login@4.13%2Bdfsg1-4ubuntu3.4?arch=arm64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "shadow",
+      "source_version": "1:4.13+dfsg1-4ubuntu3.4",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.dsc",
+          "sha256": "af867a3073bf2856e8c9d9c5be1f53f444bf2a72117711a269661f4d32d015b3"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1.orig.tar.xz",
+          "sha256": "a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.debian.tar.xz",
+          "sha256": "b7b59da285be1fe59bfee4783735fa7c549f9313fc7debe2b79dc34c1e1fdc0a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/passwd@4.13%2Bdfsg1-4ubuntu3.4?arch=amd64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "shadow",
+      "source_version": "1:4.13+dfsg1-4ubuntu3.4",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.dsc",
+          "sha256": "af867a3073bf2856e8c9d9c5be1f53f444bf2a72117711a269661f4d32d015b3"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1.orig.tar.xz",
+          "sha256": "a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.debian.tar.xz",
+          "sha256": "b7b59da285be1fe59bfee4783735fa7c549f9313fc7debe2b79dc34c1e1fdc0a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/passwd@4.13%2Bdfsg1-4ubuntu3.4?arch=arm64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "shadow",
+      "source_version": "1:4.13+dfsg1-4ubuntu3.4",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.dsc",
+          "sha256": "af867a3073bf2856e8c9d9c5be1f53f444bf2a72117711a269661f4d32d015b3"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1.orig.tar.xz",
+          "sha256": "a8bb3a2aceff1cbe39d0f50687dcc1d7e7be0516a9d954d8e2eedb93f5906207"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/shadow/1:4.13%2Bdfsg1-4ubuntu3.4/shadow_4.13%2Bdfsg1-4ubuntu3.4.debian.tar.xz",
+          "sha256": "b7b59da285be1fe59bfee4783735fa7c549f9313fc7debe2b79dc34c1e1fdc0a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libsystemd0@255.4-1ubuntu8.19?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "systemd",
+      "source_version": "255.4-1ubuntu8.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.dsc",
+          "sha256": "4a6620bfc005468d25887e815a9a4396ba9c43c0af0857d47304d2e73f779d3f"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4.orig.tar.gz",
+          "sha256": "96e75bd08c57ad401677456fb88ef54a9f05bb1695693013bc6ecce839640fd5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.debian.tar.xz",
+          "sha256": "4bfea4f297fa948369cba99a371fc104062be1f9145c822a9bc7bcc36b997e96"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libsystemd0@255.4-1ubuntu8.19?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "systemd",
+      "source_version": "255.4-1ubuntu8.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.dsc",
+          "sha256": "4a6620bfc005468d25887e815a9a4396ba9c43c0af0857d47304d2e73f779d3f"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4.orig.tar.gz",
+          "sha256": "96e75bd08c57ad401677456fb88ef54a9f05bb1695693013bc6ecce839640fd5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.debian.tar.xz",
+          "sha256": "4bfea4f297fa948369cba99a371fc104062be1f9145c822a9bc7bcc36b997e96"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libudev1@255.4-1ubuntu8.19?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "systemd",
+      "source_version": "255.4-1ubuntu8.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.dsc",
+          "sha256": "4a6620bfc005468d25887e815a9a4396ba9c43c0af0857d47304d2e73f779d3f"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4.orig.tar.gz",
+          "sha256": "96e75bd08c57ad401677456fb88ef54a9f05bb1695693013bc6ecce839640fd5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.debian.tar.xz",
+          "sha256": "4bfea4f297fa948369cba99a371fc104062be1f9145c822a9bc7bcc36b997e96"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libudev1@255.4-1ubuntu8.19?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "systemd",
+      "source_version": "255.4-1ubuntu8.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.dsc",
+          "sha256": "4a6620bfc005468d25887e815a9a4396ba9c43c0af0857d47304d2e73f779d3f"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4.orig.tar.gz",
+          "sha256": "96e75bd08c57ad401677456fb88ef54a9f05bb1695693013bc6ecce839640fd5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/systemd/255.4-1ubuntu8.19/systemd_255.4-1ubuntu8.19.debian.tar.xz",
+          "sha256": "4bfea4f297fa948369cba99a371fc104062be1f9145c822a9bc7bcc36b997e96"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/tar@1.35%2Bdfsg-3ubuntu0.5?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "tar",
+      "source_version": "1.35+dfsg-3ubuntu0.5",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.35%2Bdfsg-3ubuntu0.5/tar_1.35%2Bdfsg-3ubuntu0.5.dsc",
+          "sha256": "b43a2c353681c734f72a50ff55a853855055375d60145de1e10ab9d41b112ee9"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.35%2Bdfsg-3ubuntu0.5/tar_1.35%2Bdfsg.orig.tar.xz",
+          "sha256": "9ae57e981c1e73c0eebc2b26c9b0c4497fe310ef1d516ea430efb5470b71f7a8"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.35%2Bdfsg-3ubuntu0.5/tar_1.35%2Bdfsg-3ubuntu0.5.debian.tar.xz",
+          "sha256": "a0557cefaa63798347970ee2d8b41a7c7d8d6260946a9a8ff7a619297e4cd6e2"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/tar@1.35%2Bdfsg-3ubuntu0.5?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "tar",
+      "source_version": "1.35+dfsg-3ubuntu0.5",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.35%2Bdfsg-3ubuntu0.5/tar_1.35%2Bdfsg-3ubuntu0.5.dsc",
+          "sha256": "b43a2c353681c734f72a50ff55a853855055375d60145de1e10ab9d41b112ee9"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.35%2Bdfsg-3ubuntu0.5/tar_1.35%2Bdfsg.orig.tar.xz",
+          "sha256": "9ae57e981c1e73c0eebc2b26c9b0c4497fe310ef1d516ea430efb5470b71f7a8"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/tar/1.35%2Bdfsg-3ubuntu0.5/tar_1.35%2Bdfsg-3ubuntu0.5.debian.tar.xz",
+          "sha256": "a0557cefaa63798347970ee2d8b41a7c7d8d6260946a9a8ff7a619297e4cd6e2"
+        }
+      ]
     }
   }
 }

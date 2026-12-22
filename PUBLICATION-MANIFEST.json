@@ -16,6 +16,10 @@
       "executable": false,
       "sha256": "312720d6b821e25ab01e9a04c9a246b55b367bc5a9ab5c1a90de9dab3011d417"
     },
+    ".github/workflows/promote-base-image.yml": {
+      "executable": false,
+      "sha256": "a77b324721f2fa2b5162fe4fa57523c807440511cc369bce3cce2047dac1b51e"
+    },
     ".github/workflows/release.yml": {
       "executable": false,
       "sha256": "4a8033e3ef36b5450a82c06c154489de8ff9a7c68df460aa9c30a3ba049f8f8f"
@@ -30,7 +34,7 @@
     },
     "DOWNLOADS.md": {
       "executable": false,
-      "sha256": "c024aeaad6abf0e1aeadfd8f2538096569b80621e733d334711580d4e69bb56e"
+      "sha256": "70efcd88d7682c136796709fa5592e41286de24a140cbebac76dc7b77f686924"
     },
     "LICENSE": {
       "executable": false,
@@ -42,15 +46,15 @@
     },
     "README.md": {
       "executable": false,
-      "sha256": "9af6010bd4ece565d71307da648e85ea171de6b522b3d9552538258db2dd162a"
+      "sha256": "4da76ab87b4c1a81409ef827690e79a20f08e734bb1769cf5a5a7b14e3cf2659"
     },
     "RELEASE-NOTES-DEPLOYMENT.md": {
       "executable": false,
-      "sha256": "40bc52fa4f114674fb416976b2c3c9268c4bc4ef037b672a6b2ffbbcb49d282b"
+      "sha256": "2e44bd5443fddcac386afbf7ad55c576c707b7b3c74c4faae280c02360c25130"
     },
     "RELEASE-NOTES.md": {
       "executable": false,
-      "sha256": "71cc0b342d350eeb153143ddba42a97b08b379d0efbf51b0a927fb30ca68b1a3"
+      "sha256": "dfa5c07b8770962f1b0733f03242b86b76049d925c4e92ed06c43de27536fd76"
     },
     "deployments/.gitignore": {
       "executable": false,
@@ -66,11 +70,11 @@
     },
     "deployments/cloud-cloudflare/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "388d9dd0a6203b710c5fb47091857aeafabaa2c1592d76a313f41561ffccb096"
+      "sha256": "de37a2d0cd50d8d051efe0c607a07290186122a6ab14a7d9e02889ea4f8e72c4"
     },
     "deployments/cloud-cloudflare/defaults/traefik.yml": {
       "executable": false,
-      "sha256": "b3b30353d0768c6c5fd5e8f990cfb52eecae843a14e55121ca1400688a774dfc"
+      "sha256": "ff22c6c94855b571a8defda210c8cf601aa90b83cbc638e4f84d958080e11502"
     },
     "deployments/cloud-cloudflare/step-by-step.md": {
       "executable": false,
@@ -94,19 +98,15 @@
     },
     "deployments/cloud-namecheap/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "543efd6399b07ad3b507c1223a77d9aecda2b24cac76a4a2bc7714f96338e376"
+      "sha256": "3bfd21a8ae627126e16d4a2ecac63c96f5f6c52493ad2d555162830b7fc13c73"
     },
     "deployments/cloud-namecheap/defaults/traefik.yml": {
       "executable": false,
-      "sha256": "b7f99c5d99d4729ba391ff2afb77f7b2068e1600ef01c4423f4ef3b15e1bdc03"
+      "sha256": "550743be43ceef91fa3b32a7cb1ce16afe29a2d6b353979dded46d39cf0a0e82"
     },
     "deployments/cloud-namecheap/step-by-step.md": {
       "executable": false,
       "sha256": "f084cf77b141ade3d7cf89e620365235489e8d84e6a41b7a51a1a08243f548fd"
-    },
-    "deployments/common/backend-images.lock.json": {
-      "executable": false,
-      "sha256": "a581c493c176f1404a3c4b90ee89763e4d21b3b2d3bb1161a4f5b7cc019dfe25"
     },
     "deployments/common/compose/linux-apparmor.yml": {
       "executable": false,
@@ -114,11 +114,11 @@
     },
     "deployments/common/compose/secure.yml": {
       "executable": false,
-      "sha256": "b9445e9a3e26a207e375ab6abfc8c86f5dfe93eec52b7e69375ffee73bff972a"
+      "sha256": "33d23d60c0d7e42ca17708f4027fd78958c57759a08ee4a8559a1a2fbf9bc429"
     },
     "deployments/common/images.lock.json": {
       "executable": false,
-      "sha256": "95f291d0594aa2d24f49cbc7c54a4cf5228bb765fe4a6082bf69f3b940a8277e"
+      "sha256": "202034cadf9b2b9b70aa15fdbb72c454ced5906f01e6de62951a94af2e4fc45b"
     },
     "deployments/common/operations/backup-and-restore.md": {
       "executable": false,
@@ -266,7 +266,7 @@
     },
     "deployments/common/scripts/test-bundle.sh": {
       "executable": true,
-      "sha256": "2273802298a21ea18babb69a17009ae9a842a522ee312f5d9de977972f1ec269"
+      "sha256": "d4d6b874e7cf1edebbabc9dff8d7f6ed0d7e256fb1872e2fe9829c0089a6572c"
     },
     "deployments/common/scripts/test-postgres-password-synchronization.sh": {
       "executable": true,
@@ -302,27 +302,27 @@
     },
     "deployments/home/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "97e9abef4882a98ae9cc9fa0a77bff31936bea9ccf316a21ff703151465ac9b7"
+      "sha256": "7bdd0b22eb69ea6357adc61e05a7e964ca3c4df677cbf6ba993432ab0a5368b7"
     },
     "deployments/home/defaults/traefik.yml": {
       "executable": false,
-      "sha256": "fdf36ce59b9ffcc43d0015a4805ba97496678fcda84f435d9e3aae48c932f148"
+      "sha256": "97ac17e5eec944c1bcbb31095f37336aa036a3126bda6370ab1205dd01e40b3c"
     },
     "deployments/home/step-by-step.md": {
       "executable": false,
-      "sha256": "46f2c4f8668e6786c903f1d36bc38d2015f24ce5b28dc4269a2516780d44048a"
+      "sha256": "015eb093f3526528e6d222467f1ea4b466e7d3985ef4ba7c371006597ff3f9b5"
     },
     "deployments/local-images/compose.yml": {
       "executable": false,
-      "sha256": "961b6c20acb2cb980408dbfb5407fe9d460d22d45dd14378b4c2e3f02056b415"
+      "sha256": "cf098957d3bcc3eda792fb382e8048bc3de05509a53fe6cba10343a1f3f9019a"
     },
     "deployments/local-images/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "9c6959bf29cd5bb9cd8c5fd2f005e0d5601179478b208a6be6f166a1166bc721"
+      "sha256": "5d25f0e624eb9fa1c5db2d46ba15db79a2c0be55967491f42a8bea439c289797"
     },
     "deployments/local-images/defaults/traefik.yml": {
       "executable": false,
-      "sha256": "8ca8fa519a25eb3ff9e88d6d679950721bc786944e8740f66bb917ad388af842"
+      "sha256": "7f9bd45c55479b38a9ca99605522c8a79f687f04a7269210f6d6fc6d3cf02ea5"
     },
     "deployments/local-images/step-by-step.md": {
       "executable": false,
@@ -334,7 +334,7 @@
     },
     "deployments/release-compatibility.json": {
       "executable": false,
-      "sha256": "d04bbfa2657b4e7feb09a267a137303aad8225ac41790baa578f85e6b11793d5"
+      "sha256": "868d089108a1894d8929541890c006337b295b89192ad247394e344de7f31fcf"
     },
     "deployments/targets.example.json": {
       "executable": false,
@@ -362,7 +362,7 @@
     },
     "docker/Dockerfile.service": {
       "executable": false,
-      "sha256": "149baab82a829336a57668f915de21d6307466107017337b5a871de9a3cbe60a"
+      "sha256": "b244cd8e689a9782537ef2badc8e41b468b477063d1562717249fbfa72894db0"
     },
     "docker/Dockerfile.tool-sandbox": {
       "executable": false,
@@ -378,11 +378,11 @@
     },
     "docker/compose.local-source.yml": {
       "executable": false,
-      "sha256": "7593da2c9d5898f9242370c142f3045372d21f4a18b0fc50eb3daf505c6a4246"
+      "sha256": "479c897b26c6b5e580889f434daaedccc270699bca8cfdf64d2ffcc85b3bcfef"
     },
     "docker/image-specs.sh": {
       "executable": false,
-      "sha256": "6a2ce418c478020d4c8f62ecf2b27d31f86a4d891f7db7bef70580e473424b3a"
+      "sha256": "ff8693a95f744a398635467882ce17ffd4a30fdc612a1e4b6440011661de1533"
     },
     "docker/publish-candidate-images.sh": {
       "executable": true,
@@ -394,11 +394,11 @@
     },
     "docker/runtime-base/Dockerfile": {
       "executable": false,
-      "sha256": "48feacf459019ffaa923092a5c5e6e9df585901b87bc6d9b52e9bebf97a1809f"
+      "sha256": "700e0fb3731ccb98a4957398b82888e187a9c53e2bc5306aa42c93f3188294d4"
     },
     "docker/runtime-base/README.md": {
       "executable": false,
-      "sha256": "cd3f81678914f3375eaa04aacb095f5ab47c3134d1797555f9930148469c417f"
+      "sha256": "ad6f3537f2b195c667a38d5e2a97791000abaf6c0ff6bd6ba1e37b08b9d49c69"
     },
     "docker/runtime-base/checksums.amd64": {
       "executable": false,
@@ -414,11 +414,11 @@
     },
     "docker/runtime-base/inputs.lock.json": {
       "executable": false,
-      "sha256": "1ac071b993b46ec9d69020bbe52231fdf133f44da40236182ea719f497403ed8"
+      "sha256": "3aec0af9222dbdeb2ab50485a71bb7fbb88d1b4e91a8bba46390a839246e6908"
     },
     "docker/runtime-base/package.lock.json": {
       "executable": false,
-      "sha256": "e5052a7416389ee955a411479c0dfdb9d9ef1a9c5c8591dc392112240b398151"
+      "sha256": "c8c53f5946adc989a86d04b52062066257663a1823db28bad179e3d4888c9a16"
     },
     "docker/runtime-base/repair.sh": {
       "executable": false,
@@ -430,7 +430,7 @@
     },
     "docker/tests/build-and-transfer-production-images.test.sh": {
       "executable": true,
-      "sha256": "3de3f01d215e1b347d19c7f99e98f7426f0a3c7e5e21e64df33c1713732c15cb"
+      "sha256": "8af08b733759ad0d872debeb4f10a5f13b1942e5201fbdaf520c34de3c9a71b4"
     },
     "docker/tests/devcontainer-safety.test.py": {
       "executable": false,
@@ -454,7 +454,7 @@
     },
     "docker/traefik-image/Dockerfile": {
       "executable": false,
-      "sha256": "c3698213dc73287bc3dbd255baff9cdbabfeb816d6bfcc9fae57cfdaf8ec122a"
+      "sha256": "65eb09a7b44cd1a515adfdded0bd4914008563ec446d696e44e2f0593bbdc6ff"
     },
     "docker/traefik-image/README.md": {
       "executable": false,
@@ -462,15 +462,15 @@
     },
     "docker/traefik-image/inputs.lock.json": {
       "executable": false,
-      "sha256": "b9e6156906062da2b51db6f71ed41c09f6edd45bc19aaa745be8df0ca1b8d0b1"
+      "sha256": "64be6922926ffec959e2cbab3d10a4a56fed415bab40554ee0b49771c15172fd"
     },
     "docker/traefik-image/package.lock.json": {
       "executable": false,
-      "sha256": "d1f142f1ef7b0e187331792cd810ae9fc8dc1148eba2ec1db4f4e30667d5d09a"
+      "sha256": "be0a02f9b0b6b807de8ac94656929d25098c6f5434bcdd29be76adfd7157b4f7"
     },
     "docker/traefik/traefik.yml": {
       "executable": false,
-      "sha256": "f033417d1cb278532fc6bc9f74c799e4e35b2d45f2d10674649eed145dc603bf"
+      "sha256": "4453a314c7a5609aeb7c84229b65a294ccd0d578781cb11ef67af5d3369c09e5"
     },
     "docs/README.md": {
       "executable": false,
@@ -878,11 +878,15 @@
     },
     "release.json": {
       "executable": false,
-      "sha256": "be408b2777753da5f23baa0efc33b5bb8548b216e2c1383a25b2aa2f45f80ff8"
+      "sha256": "7e9ca3a34f0836defdae8788230c06ed54f1093a9314fa6b9eadd54071eb7d51"
     },
     "scripts/check_markdown_shell_pairs.py": {
       "executable": false,
       "sha256": "60a4ea731269a03d5c696df49f0449e5e01d6057792263ea0f5fa9050f6d405c"
+    },
+    "scripts/publication/base_image_handoff.py": {
+      "executable": false,
+      "sha256": "13a92303ebe2a04f16c9462c24b9ef71b0911f95d11746565eb4a7162bb712f6"
     },
     "scripts/publication/build_images.sh": {
       "executable": false,
@@ -890,7 +894,7 @@
     },
     "scripts/publication/check_image_sources.py": {
       "executable": false,
-      "sha256": "7c6991d8c6726e48e21c7ee461a8e3a857110448545511cdd309609001b947a2"
+      "sha256": "860ba9145feb53ed76e4d841269d43b5f97b4d84057bcfaf8ae98d0583f7fa10"
     },
     "scripts/publication/check_traefik_dependencies.py": {
       "executable": false,
@@ -962,7 +966,7 @@
     },
     "scripts/publication/runtime_base.py": {
       "executable": false,
-      "sha256": "aee5057d6bf5e35f37716401807d21cb3553f31a78f34bf27de43f11fa73ff1a"
+      "sha256": "23969ae999e25b4ee0401622bff322f9bbf741cb3dc2d2287330b4a223c6ee73"
     },
     "scripts/publication/runtime_encoding.py": {
       "executable": false,
@@ -980,9 +984,13 @@
       "executable": false,
       "sha256": "54ca3ee9c2871e2af55f24dcfa911ee69bcb57b78d4144af9546494bcc48b75c"
     },
+    "scripts/publication/tests/test_base_image_handoff.py": {
+      "executable": false,
+      "sha256": "719c87c562c446c8621f1090bc23dc46932f59b66f872742dd579d49035a8901"
+    },
     "scripts/publication/tests/test_deployment_bundle.py": {
       "executable": false,
-      "sha256": "975c2d37b3d9937246d994bc6f6caea516fa99b07c09f341a327451bf703db9d"
+      "sha256": "f5eb9a51034a4728518dbb954284131165d198dbb7757de4700005275e7b3bf5"
     },
     "scripts/publication/tests/test_deployment_update.py": {
       "executable": false,
@@ -1034,7 +1042,7 @@
     },
     "scripts/publication/tests/test_runtime_base_delivery.py": {
       "executable": false,
-      "sha256": "15b3617585bf76d649170c3b127e1180db8bb2b26012b1d4076ea003da644e80"
+      "sha256": "daf81df439f024d9dd8484cad3ad574f0c58c38718021d152c8ed84c3e9c5f5d"
     },
     "scripts/publication/tests/test_runtime_base_materials.py": {
       "executable": false,
@@ -1062,7 +1070,7 @@
     },
     "scripts/publication/tests/test_traefik_runtime.py": {
       "executable": false,
-      "sha256": "a8a2453bc12acc7b05819e68628dc46639bdaa4a9b438797b1be8689b4526974"
+      "sha256": "d148e3489bba82ac0762aa27dd2d31746e17a3531bc2ef55fefedca9305693f9"
     },
     "scripts/publication/tests/test_transfer_images.py": {
       "executable": false,
@@ -1074,19 +1082,19 @@
     },
     "scripts/publication/traefik_image.py": {
       "executable": false,
-      "sha256": "d86b37fb4e45f7a8217543231dccea818b9f915e03e8e1155565ef602ba1967c"
+      "sha256": "e89d0e3c04a37ad78961e6a8cf8c2c0af793f3e267da4f57159d230b5300dbee"
     },
     "scripts/publication/traefik_materials.py": {
       "executable": false,
-      "sha256": "280ea88c80fb415f9d8c556379af2d2883ed58aaa01774383ceecb283cc9c713"
+      "sha256": "fadf6c25aac41976321cc64f385d980223eb9c2b8345da046487b54ea095114e"
     },
     "security/vulnerability-waivers.json": {
       "executable": false,
-      "sha256": "c312bd2f1f4a1ebed86c08b3ccba9814e50ead8ea0e832798ca56f0358532a75"
+      "sha256": "edf38acb3e700922ecc2d97d0b2d257cc831b5ed1569c293761b06d4da740a81"
     },
     "services/Directory.Build.props": {
       "executable": false,
-      "sha256": "c04d40a8ae0230bfd6456c3bdd97a8c46261446d7d66d612341a2b7042963d8a"
+      "sha256": "c7c44da09004153ccbd263a9a9e4491435c4ed80a7ca443c4016e4500463b87b"
     },
     "services/OpenParrot.Connect/ConnectEntryPoint.cs": {
       "executable": false,
@@ -1094,7 +1102,7 @@
     },
     "services/OpenParrot.Connect/Dockerfile": {
       "executable": false,
-      "sha256": "bb934733607013033a36af1fb7ca3a611e99e52948f8ba7bd44b8a69ff4d1686"
+      "sha256": "5a6924216fc98bc024b96b5cab430e3bac5fa55127cdea9ac7dc18b16e107582"
     },
     "services/OpenParrot.Connect/OpenParrot.Connect.csproj": {
       "executable": false,
@@ -1878,7 +1886,7 @@
     },
     "services/OpenParrot.Route/Dockerfile": {
       "executable": false,
-      "sha256": "85590679746a38511a85791a1aae4fb46b2481ee005e1910f678a892388ef62d"
+      "sha256": "efabd1a31dca05ff0dd2b1e4585675861977d1da84257339c60ee4c9d907da96"
     },
     "services/OpenParrot.Route/Llm/EgressProviderClient.cs": {
       "executable": false,
@@ -2570,7 +2578,7 @@
     },
     "services/OpenParrot.Session/Dockerfile": {
       "executable": false,
-      "sha256": "dcda94e04b18a9d50db7d502ca764eb1d50535fceadf3df53639edbdb5def2f5"
+      "sha256": "f1614b50aa1dba3263ca41032412fd3f576338921e832f5f64bf62d0601c49b4"
     },
     "services/OpenParrot.Session/Migrations/20260901154215_InitialV210.Designer.cs": {
       "executable": false,
@@ -3394,7 +3402,7 @@
     },
     "services/OpenParrot.Shared/OpenParrot.Shared.csproj": {
       "executable": false,
-      "sha256": "bce2b358db9c5715613f22b82e871ac42f1adc8de1e85319cca96f40b22550d0"
+      "sha256": "5157a4588707d2c22654ab95131a802635a5bf91bbce8ed914b5daf719ea3e99"
     },
     "services/OpenParrot.Shared/Pricing/BillingCurrencyClient.cs": {
       "executable": false,
@@ -4598,7 +4606,7 @@
     },
     "testing/security-egress/compose.yml": {
       "executable": false,
-      "sha256": "d433581feb877bc2ca7f493479dc978c00a1379d3a1befa0bb6f43657cc93173"
+      "sha256": "1c640d738920b1a117afb34b76507beffd5d7afbbebfa37eeec939c23cfdc5e4"
     },
     "testing/security-egress/fixture.py": {
       "executable": true,
@@ -5312,21 +5320,21 @@
       "executable": false,
       "sha256": "7344ab1592be2d228f3e02c205d5a05b44adc4b0fd409a670f40b917e1fb1737"
     },
-    "third-party/YamlDotNet-16.3.0/LICENSE": {
+    "third-party/YamlDotNet-18.1.2/LICENSE": {
       "executable": false,
       "sha256": "daea8b7f1b2bab48ea12ad50b0ce91634669d99d7dd0cb64aed8dffeeef69ed3"
     },
-    "third-party/YamlDotNet-16.3.0/SOURCE.json": {
+    "third-party/YamlDotNet-18.1.2/SOURCE.json": {
       "executable": false,
-      "sha256": "60173b235fc986052a51e6071d0c0f26fe4352edb7d203a76e16835f272adefc"
+      "sha256": "6a295ee4b5869b9d92b52057d185f03b79e96acd2221a647644eacaac3d14377"
     },
     "third-party/container-sources.json": {
       "executable": false,
-      "sha256": "3caa10cbf287a6202973d779823cbda60f16307e895cb0a1575ed54b9e081601"
+      "sha256": "ef729dc2b98c7376f803deff193fb378245d8c6590d3451613c8f5588414600f"
     },
     "third-party/os-license-supplements.json": {
       "executable": false,
-      "sha256": "9d1f215da4c05e26ad03ba7d813c6e6661f52f37d5f4ac86c9650a0d77276013"
+      "sha256": "ce3cdb912b565d4ec8d8627a17419a53a330173db0556bf168a66b7822641024"
     },
     "third-party/os-notices/110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4.txt": {
       "executable": false,

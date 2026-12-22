@@ -11,7 +11,7 @@ x-backend-common: &backend-common
 
 services:
   traefik:
-    image: ghcr.io/openparrotai/traefik:3.7.19-r1@sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1
+    image: ghcr.io/openparrotai/traefik:3.7.22-r1@sha256:4e800375d402904cda7e89767b4e45dfe6504000ba0bd0cc0e8b17ab55ad9ade
     container_name: openparrotai-traefik
     restart: unless-stopped
     labels:

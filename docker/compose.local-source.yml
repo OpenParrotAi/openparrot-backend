@@ -11,7 +11,7 @@ x-backend-common: &backend-common
 
 services:
   traefik:
-    image: ghcr.io/openparrotai/traefik:3.7.19-r1@sha256:654b6ec02463672f198f41403888d10577be255109c45010da551be823ce71b1
+    image: ghcr.io/openparrotai/traefik:3.7.22-r1@sha256:4e800375d402904cda7e89767b4e45dfe6504000ba0bd0cc0e8b17ab55ad9ade
     container_name: openparrotai-traefik
     restart: unless-stopped
     labels:
@@ -39,8 +39,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_ROUTE_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_ROUTE_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Route/OpenParrot.Route.csproj
         SERVICE_DLL: OpenParrot.Route.dll
     container_name: openparrotai-route
@@ -117,8 +117,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Session/OpenParrot.Session.csproj
         SERVICE_DLL: OpenParrot.Session.dll
     container_name: openparrotai-session
@@ -159,8 +159,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_CONNECT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_CONNECT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Connect/OpenParrot.Connect.csproj
         SERVICE_DLL: OpenParrot.Connect.dll
     container_name: openparrotai-connect
@@ -228,8 +228,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_WORKSPACE_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_WORKSPACE_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Workspace/OpenParrot.Workspace.csproj
         SERVICE_DLL: OpenParrot.Workspace.dll
     container_name: openparrotai-workspace
@@ -273,8 +273,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_SETTINGS_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_SETTINGS_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Settings/OpenParrot.Settings.csproj
         SERVICE_DLL: OpenParrot.Settings.dll
     container_name: openparrotai-settings
@@ -326,8 +326,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_EGRESS_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_EGRESS_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Egress/OpenParrot.Egress.csproj
         SERVICE_DLL: OpenParrot.Egress.dll
     container_name: openparrotai-egress
@@ -379,8 +379,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_IDENTITY_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_IDENTITY_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Identity/OpenParrot.Identity.csproj
         SERVICE_DLL: OpenParrot.Identity.dll
     container_name: openparrotai-identity
@@ -462,8 +462,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Monitor.SocketProxy/OpenParrot.Monitor.SocketProxy.csproj
         SERVICE_DLL: OpenParrot.Monitor.SocketProxy.dll
     container_name: openparrotai-monitor-socket-proxy
@@ -488,8 +488,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.service
       args:
-        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4}
-        RUNTIME_IMAGE: ${OPENPARROT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0}
+        SDK_IMAGE: ${OPENPARROT_DOCKER_SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e}
+        RUNTIME_IMAGE: ${OPENPARROT_DOCKER_RUNTIME_IMAGE:-ghcr.io/openparrotai/openparrot-dotnet-runtime-base@sha256:5e2eca7e8d3de63b71ceac098780ae0016392ab4f3cdc04c7980a62fd6f5abc3}
         SERVICE_PROJECT: services/OpenParrot.Monitor/OpenParrot.Monitor.csproj
         SERVICE_DLL: OpenParrot.Monitor.dll
     container_name: openparrotai-monitor

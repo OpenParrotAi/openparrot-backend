@@ -40,7 +40,7 @@ class RuntimeDeliveryTests(unittest.TestCase):
                 'Results': [{'Class': 'os-pkgs', 'Packages': packages}]}))
             (self.assets / f'runtime-base-{arch}.probe.json').write_text(json.dumps({
                 'architecture': arch, 'config_digest': self.lock['platforms'][arch]['config_digest'],
-                'uid': 1654, 'runtime': '10.0.15', 'aspnet': '10.0.15', 'apt': '2.8.4ubuntu0.1',
+                'uid': 1654, 'runtime': '10.0.16', 'aspnet': '10.0.16', 'apt': '2.8.4ubuntu0.1',
                 'libapt-pkg6.0t64': '2.8.4ubuntu0.1', 'executed': True, 'network': 'none',
                 'read_only': True, 'capabilities': 'none'}))
         self.patches = [patch.object(runtime, 'LOCK_PATH', self.lock_path),
@@ -169,7 +169,7 @@ class RuntimeDeliveryTests(unittest.TestCase):
         lock = runtime.load_lock()
         new_runtime = runtime.REPOSITORY + '@' + lock['index_digest']
         old_runtime = 'mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a4556ed033fa96f984bb7a8d348851cb2d36b1281dd2420070045f664fbb5f94'
-        new_sdk = 'mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4'
+        new_sdk = 'mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e'
         old_sdk = 'chainguard/dotnet-sdk:10.0.303-r2@sha256:3fb4da26165219fa601d4844f02ec061cdb1a143649a382dae48370125ee48e8'
         names = ['docker/Dockerfile.service', 'docker/image-specs.sh',
             *['services/OpenParrot.' + service + '/Dockerfile' for service in ('Connect', 'Route', 'Session')],
@@ -197,8 +197,8 @@ class RuntimeDeliveryTests(unittest.TestCase):
 
     def test_sdk_only_refresh_reports_all_edits_and_rejects_mixed_pins(self):
         lock = runtime.load_lock()
-        previous = 'chainguard/dotnet-sdk@sha256:cea39c5a6f504d98edcf7b192271862be4cb076906cb64b643f089c252fb368b'
-        current = 'mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4'
+        previous = 'mcr.microsoft.com/dotnet/sdk@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4'
+        current = 'mcr.microsoft.com/dotnet/sdk@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e'
         dockerfiles = ['docker/Dockerfile.service',
             *[f'services/OpenParrot.{service}/Dockerfile' for service in ('Connect', 'Route', 'Session')]]
         with tempfile.TemporaryDirectory() as directory:
@@ -220,7 +220,7 @@ class RuntimeDeliveryTests(unittest.TestCase):
     def test_runtime_refresh_reports_exact_edits_and_rejects_every_partial_transition(self):
         lock = runtime.load_lock()
         lock['index_digest'] = 'sha256:' + 'f' * 64
-        previous = runtime.REPOSITORY + '@sha256:79d791f16cbc6536a9cbfd5a5ea53fb4e3daf105db634a064e6059cd3b82d99e'
+        previous = runtime.REPOSITORY + '@sha256:8e227bc5da6d5e220b6fdc48bb32a795cab6e958ee0d521f47189b58852dbae0'
         target = runtime.REPOSITORY + '@' + lock['index_digest']
         names = ['docker/Dockerfile.service', 'docker/image-specs.sh',
             *['services/OpenParrot.' + service + '/Dockerfile' for service in ('Connect', 'Route', 'Session')],

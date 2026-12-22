@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.6]
+
+- Adaption of configuration
+
 ## [0.9.5]
 
 - Backend release preparation can resume using the existing verified download archive.

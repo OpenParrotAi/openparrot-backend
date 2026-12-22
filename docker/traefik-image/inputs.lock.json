@@ -1,34 +1,34 @@
 {
   "schema": 1,
   "repository": "ghcr.io/openparrotai/traefik",
-  "version": "3.7.19",
-  "tag": "3.7.19-r1",
-  "source_revision": "7dafd6dba371bd1aee70c443c2975c229c969711",
-  "source_date_epoch": 1794478446,
-  "go_version": "go1.27.4",
+  "version": "3.7.22",
+  "tag": "3.7.22-r1",
+  "source_revision": "696005eb6e46cebd9067153c2047b1507c401876",
+  "source_date_epoch": 1796925076,
+  "go_version": "go1.27.5",
   "alpine_image": "alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
   "binaries": {
     "amd64": {
-      "url": "https://github.com/traefik/traefik/releases/download/v3.7.19/traefik_v3.7.19_linux_amd64.tar.gz",
-      "sha256": "97534a68335a087137d0f2adecefe37c8216ac10114dc7e5b510f2a8a12f89be",
-      "bytes": 50992064,
-      "name": "traefik_v3.7.19_linux_amd64.tar.gz",
-      "binary_sha256": "7dc2d04f7e57f3ecef058a78a2236390ee4e6ec6db0f92a1660d2abe62f53ac0"
+      "url": "https://github.com/traefik/traefik/releases/download/v3.7.22/traefik_v3.7.22_linux_amd64.tar.gz",
+      "sha256": "f15defb142fb5f2e5d4129942dc9efe01a407dcc5f64469f7a91f473ed24e2f2",
+      "bytes": 51202924,
+      "name": "traefik_v3.7.22_linux_amd64.tar.gz",
+      "binary_sha256": "f4c4a062919ccf5b92b7bb04b7e41c5f4c14c78ee871cd0cac2d2a65dfacee53"
     },
     "arm64": {
-      "url": "https://github.com/traefik/traefik/releases/download/v3.7.19/traefik_v3.7.19_linux_arm64.tar.gz",
-      "sha256": "6d796c41b8d3c8c31bb2faf1bfff1b5fcf603676ad9a773b29ffa7efa678881a",
-      "bytes": 45285235,
-      "name": "traefik_v3.7.19_linux_arm64.tar.gz",
-      "binary_sha256": "6e7923cce0b8a969221063952159abfdd9d6fed09eac0726caf3ccf42c4b158c"
+      "url": "https://github.com/traefik/traefik/releases/download/v3.7.22/traefik_v3.7.22_linux_arm64.tar.gz",
+      "sha256": "8a3a19d8a29da5910b45571577fa766bf63caf21950f5d7b1973ca9996646d31",
+      "bytes": 45486896,
+      "name": "traefik_v3.7.22_linux_arm64.tar.gz",
+      "binary_sha256": "e4635fb8d97e36a50d138eeecc0cf55b6265404457806cca306bbe7009300ae6"
     }
   },
   "sources": [
     {
-      "url": "https://github.com/traefik/traefik/releases/download/v3.7.19/traefik-v3.7.19.src.tar.gz",
-      "sha256": "94212099d79321aa28b8cf44a69dab0e54b008518d65356dc1db294554edabde",
-      "bytes": 14525407,
-      "name": "traefik-v3.7.19.src.tar.gz"
+      "url": "https://github.com/traefik/traefik/releases/download/v3.7.22/traefik-v3.7.22.src.tar.gz",
+      "sha256": "3b22831d5f954e9e59bfddfe13e8a593871da2b67855823a4486f94b37539589",
+      "bytes": 14564203,
+      "name": "traefik-v3.7.22.src.tar.gz"
     },
     {
       "url": "https://distfiles.alpinelinux.org/distfiles/v3.24/ca-certificates-20261020.tar.bz2",
@@ -43,7 +43,7 @@
       "name": "tzdata2026f.tar.gz"
     },
     {
-      "url": "https://raw.githubusercontent.com/golang/go/go1.27.4/LICENSE",
+      "url": "https://raw.githubusercontent.com/golang/go/go1.27.5/LICENSE",
       "bytes": 1453,
       "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
       "name": "LICENSE"
@@ -78,5 +78,49 @@
         "sha256": "e439d40c8fc0bcbe5ccefc7f031e775979596c1a092200faa23136c1cb4c7116"
       }
     ]
+  },
+  "module_notices": {
+    "github.com/alibabacloud-go/alibabacloud-gateway-pop@v0.0.8": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/alibabacloud-gateway-pop/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    },
+    "github.com/alibabacloud-go/darabonba-array@v0.1.0": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/darabonba-array/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    },
+    "github.com/alibabacloud-go/darabonba-encode-util@v0.0.2": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/darabonba-encode-util/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    },
+    "github.com/alibabacloud-go/darabonba-map@v0.0.2": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/darabonba-map/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    },
+    "github.com/alibabacloud-go/darabonba-signature-util@v0.0.7": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/darabonba-signature-util/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    },
+    "github.com/alibabacloud-go/darabonba-string@v1.0.2": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/darabonba-string/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    },
+    "github.com/alibabacloud-go/endpoint-util@v1.1.0": {
+      "name": "LICENSE",
+      "url": "https://raw.githubusercontent.com/alibabacloud-go/endpoint-util/master/LICENSE",
+      "bytes": 11377,
+      "sha256": "aefc84881757b27b42ed6998db23e877b7d630956816f85bc11dd25452de5367"
+    }
   }
 }
