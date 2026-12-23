@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.7]
+
+- Refresh Ubuntu 24.04 OS package source and license evidence for backend release staging.
+
 ## [0.9.6]
 
 - Adaption of configuration

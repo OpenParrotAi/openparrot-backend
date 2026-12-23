@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.7]
+
+- Update the exact Ubuntu 24.04 source and license records required by the backend service image inventories.
+
 ## [0.9.6]
 
 - Adaption of configuration

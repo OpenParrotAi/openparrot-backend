@@ -6268,6 +6268,470 @@
           "sha256": "a0557cefaa63798347970ee2d8b41a7c7d8d6260946a9a8ff7a619297e4cd6e2"
         }
       ]
+    },
+    "pkg:deb/ubuntu/curl@8.5.0-2ubuntu10.17?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.17",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.dsc",
+          "sha256": "03643940753e9a4b20333e41f1499532a34a9e5d16244d3355d7466c610adfb5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.debian.tar.xz",
+          "sha256": "2d80beccb4b99751d53f06a2d1a6e3051a469d58067e1b82433eafa22bbd73f6"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/curl@8.5.0-2ubuntu10.17?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.17",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.dsc",
+          "sha256": "03643940753e9a4b20333e41f1499532a34a9e5d16244d3355d7466c610adfb5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.debian.tar.xz",
+          "sha256": "2d80beccb4b99751d53f06a2d1a6e3051a469d58067e1b82433eafa22bbd73f6"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libcurl4t64@8.5.0-2ubuntu10.17?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.17",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.dsc",
+          "sha256": "03643940753e9a4b20333e41f1499532a34a9e5d16244d3355d7466c610adfb5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.debian.tar.xz",
+          "sha256": "2d80beccb4b99751d53f06a2d1a6e3051a469d58067e1b82433eafa22bbd73f6"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libcurl4t64@8.5.0-2ubuntu10.17?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.17",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.dsc",
+          "sha256": "03643940753e9a4b20333e41f1499532a34a9e5d16244d3355d7466c610adfb5"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.17/curl_8.5.0-2ubuntu10.17.debian.tar.xz",
+          "sha256": "2d80beccb4b99751d53f06a2d1a6e3051a469d58067e1b82433eafa22bbd73f6"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.20.1-6ubuntu2.13?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libgssapi-krb5-2@1.20.1-6ubuntu2.13?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libk5crypto3@1.20.1-6ubuntu2.13?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libk5crypto3@1.20.1-6ubuntu2.13?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libkrb5-3@1.20.1-6ubuntu2.13?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libkrb5-3@1.20.1-6ubuntu2.13?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libkrb5support0@1.20.1-6ubuntu2.13?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libkrb5support0@1.20.1-6ubuntu2.13?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "krb5",
+      "source_version": "1.20.1-6ubuntu2.13",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.dsc",
+          "sha256": "b931304a325de82c7e8d0788f00ef9941a0c12a099b70ff4a9b099b6d24b4930"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1.orig.tar.gz",
+          "sha256": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/krb5/1.20.1-6ubuntu2.13/krb5_1.20.1-6ubuntu2.13.debian.tar.xz",
+          "sha256": "8d54dcdc3b71af8f856c7eebfcde420e9d31eb648f0a5a22eba0ab06717f59ad"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libbpf1@1.3.0-2ubuntu0.1?arch=amd64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "libbpf",
+      "source_version": "1.3.0-2ubuntu0.1",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/1.3.0-2ubuntu0.1/libbpf_1.3.0-2ubuntu0.1.dsc",
+          "sha256": "a797ede25478f1ab1101a0b427f754447e7816086b57ec309f39f8cc8f21b8e9"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/1.3.0-2ubuntu0.1/libbpf_1.3.0.orig.tar.gz",
+          "sha256": "11db86acd627e468bc48b7258c1130aba41a12c4d364f78e184fd2f5a913d861"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/1.3.0-2ubuntu0.1/libbpf_1.3.0-2ubuntu0.1.debian.tar.xz",
+          "sha256": "3e34b87b8d49824bd494428e113c8fe8931f01949e7273627be60baa34001785"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libbpf1@1.3.0-2ubuntu0.1?arch=arm64&distro=ubuntu-24.04&epoch=1": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "libbpf",
+      "source_version": "1.3.0-2ubuntu0.1",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/1.3.0-2ubuntu0.1/libbpf_1.3.0-2ubuntu0.1.dsc",
+          "sha256": "a797ede25478f1ab1101a0b427f754447e7816086b57ec309f39f8cc8f21b8e9"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/1.3.0-2ubuntu0.1/libbpf_1.3.0.orig.tar.gz",
+          "sha256": "11db86acd627e468bc48b7258c1130aba41a12c4d364f78e184fd2f5a913d861"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/libbpf/1.3.0-2ubuntu0.1/libbpf_1.3.0-2ubuntu0.1.debian.tar.xz",
+          "sha256": "3e34b87b8d49824bd494428e113c8fe8931f01949e7273627be60baa34001785"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/perl-base@5.38.2-3.2ubuntu0.8?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "perl",
+      "source_version": "5.38.2-3.2ubuntu0.8",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2-3.2ubuntu0.8.dsc",
+          "sha256": "dd7c31dd79603f4818762d082f47a7d4f96dcdf58a7e62c7c69e8135c82c53a7"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2.orig-regen-configure.tar.xz",
+          "sha256": "4d1b34cc058f9963cb89785ecc040d57f6d7725cd83329cfa4ef8b27566454d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2.orig.tar.xz",
+          "sha256": "d91115e90b896520e83d4de6b52f8254ef2b70a8d545ffab33200ea9f1cf29e8"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/perl/5.38.2-3.2ubuntu0.8/perl_5.38.2-3.2ubuntu0.8.debian.tar.xz",
+          "sha256": "a0aba735faedb4b99ebea026dfa8c05fcc652a0620376eca5b15e6cb8190971a"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libpython3.12-minimal@3.12.3-1ubuntu0.19?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libpython3.12-minimal@3.12.3-1ubuntu0.19?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libpython3.12-stdlib@3.12.3-1ubuntu0.19?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libpython3.12-stdlib@3.12.3-1ubuntu0.19?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/python3.12-minimal@3.12.3-1ubuntu0.19?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/python3.12-minimal@3.12.3-1ubuntu0.19?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/python3.12@3.12.3-1ubuntu0.19?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/python3.12@3.12.3-1ubuntu0.19?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Automated Launchpad .dsc refresh, 2026-12-22",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "python3.12",
+      "source_version": "3.12.3-1ubuntu0.19",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.dsc",
+          "sha256": "878f8d194939779553ed76c96d4147567329e97e8cbda7251696ad1f69fd577a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3.orig.tar.xz",
+          "sha256": "56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/python3.12/3.12.3-1ubuntu0.19/python3.12_3.12.3-1ubuntu0.19.debian.tar.xz",
+          "sha256": "c5d37b4649e585ac1810d4c10afec84815528671bd84f12a80e1553bf7b4d35d"
+        }
+      ]
     }
   }
 }

@@ -50,11 +50,11 @@
     },
     "RELEASE-NOTES-DEPLOYMENT.md": {
       "executable": false,
-      "sha256": "2e44bd5443fddcac386afbf7ad55c576c707b7b3c74c4faae280c02360c25130"
+      "sha256": "af04507fdbba35ac32b937933e71bc056aa35ffe9f40436f8e5cdbfc7beca62f"
     },
     "RELEASE-NOTES.md": {
       "executable": false,
-      "sha256": "dfa5c07b8770962f1b0733f03242b86b76049d925c4e92ed06c43de27536fd76"
+      "sha256": "170e1bf7a0a6d3533ce006dabe32c33ab3a99a64ea7996787cb7b0bcab7d0ca4"
     },
     "deployments/.gitignore": {
       "executable": false,
@@ -334,7 +334,7 @@
     },
     "deployments/release-compatibility.json": {
       "executable": false,
-      "sha256": "868d089108a1894d8929541890c006337b295b89192ad247394e344de7f31fcf"
+      "sha256": "f907dc70a14274eec5ae4aa787dd86e97f8943b1a26aa46040d16f949873a312"
     },
     "deployments/targets.example.json": {
       "executable": false,
@@ -458,7 +458,7 @@
     },
     "docker/traefik-image/README.md": {
       "executable": false,
-      "sha256": "aa1caccd06e5b363a16c0728a7124d87bfc3f3cafb9bf4b23a6acc35a22631be"
+      "sha256": "7820f1149b609d1c4c82f111a3ec6d14d82b3b94b0ef956f8429f3486c40e989"
     },
     "docker/traefik-image/inputs.lock.json": {
       "executable": false,
@@ -878,7 +878,7 @@
     },
     "release.json": {
       "executable": false,
-      "sha256": "7e9ca3a34f0836defdae8788230c06ed54f1093a9314fa6b9eadd54071eb7d51"
+      "sha256": "e70cc8c7dfcd1612458990e230e59437efa14a3c297a7003a77c0adf0e953022"
     },
     "scripts/check_markdown_shell_pairs.py": {
       "executable": false,
@@ -914,7 +914,7 @@
     },
     "scripts/publication/install_tools.py": {
       "executable": false,
-      "sha256": "959945f92a767f3d1c111679edcf9b030a8dfdda1f0d434296bd486a68bd2a06"
+      "sha256": "4f7b606360dd58eddf70f2deddee015b418a17e701a7bfd492bfd63f1e3bfc3e"
     },
     "scripts/publication/local_source.py": {
       "executable": false,
@@ -1094,7 +1094,7 @@
     },
     "services/Directory.Build.props": {
       "executable": false,
-      "sha256": "c7c44da09004153ccbd263a9a9e4491435c4ed80a7ca443c4016e4500463b87b"
+      "sha256": "ecf79fa1991c5598316b7aca1f6f0808dcf29d299667b88e15f119ec1ca9e4ab"
     },
     "services/OpenParrot.Connect/ConnectEntryPoint.cs": {
       "executable": false,
@@ -5330,11 +5330,11 @@
     },
     "third-party/container-sources.json": {
       "executable": false,
-      "sha256": "ef729dc2b98c7376f803deff193fb378245d8c6590d3451613c8f5588414600f"
+      "sha256": "eced28c2ebc3a21c4823289a63345c1d7e6624d16ad7a0ead1bbf9a94062be1f"
     },
     "third-party/os-license-supplements.json": {
       "executable": false,
-      "sha256": "ce3cdb912b565d4ec8d8627a17419a53a330173db0556bf168a66b7822641024"
+      "sha256": "6b7f799e27f757fed7d3ccaec4800c31b7c0d95a3cac822e17c55ef20933a18f"
     },
     "third-party/os-notices/110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4.txt": {
       "executable": false,

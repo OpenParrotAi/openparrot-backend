@@ -10,7 +10,7 @@ import urllib.request
 
 TOOLS={
  'gitleaks':('https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz','551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'),
- 'trivy':('https://github.com/aquasecurity/trivy/releases/download/v0.69.3/trivy_0.69.3_Linux-64bit.tar.gz','1816b632dfe529869c740c0913e36bd1629cb7688bd5634f4a858c1d57c88b75'),
+ 'trivy':('https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz','c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6'),
 }
 
 

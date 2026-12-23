@@ -9,7 +9,7 @@ outside the container. The image runs as UID 65532, GID 10001.
 ## Requirements
 
 Use Python 3.11 or newer, Go 1.26 or newer, OpenSSL, Docker with Buildx and
-Trivy 0.69.3 or newer. The builder must support OCI exports and both Linux
+Trivy 0.77.0 or newer. The builder must support OCI exports and both Linux
 architectures; Docker's containerd image store or an OCI-capable Buildx builder
 is required. Cross-platform execution needs native workers or configured
 emulation. The checks actually execute both binaries; merely advertising a
