@@ -70,7 +70,7 @@
     },
     "deployments/cloud-cloudflare/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "de37a2d0cd50d8d051efe0c607a07290186122a6ab14a7d9e02889ea4f8e72c4"
+      "sha256": "78b62f3c1d24b1db4ce695ed4facda160846c6c147dc16ae68d8e4deb754eba5"
     },
     "deployments/cloud-cloudflare/defaults/traefik.yml": {
       "executable": false,
@@ -98,7 +98,7 @@
     },
     "deployments/cloud-namecheap/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "3bfd21a8ae627126e16d4a2ecac63c96f5f6c52493ad2d555162830b7fc13c73"
+      "sha256": "6095d5238b573bb43e009667de776cecedea2922ece15684d72cd63a26f6c4a3"
     },
     "deployments/cloud-namecheap/defaults/traefik.yml": {
       "executable": false,
@@ -107,6 +107,10 @@
     "deployments/cloud-namecheap/step-by-step.md": {
       "executable": false,
       "sha256": "f084cf77b141ade3d7cf89e620365235489e8d84e6a41b7a51a1a08243f548fd"
+    },
+    "deployments/common/backend-images.lock.json": {
+      "executable": false,
+      "sha256": "57e936f7e0baf3574838c1eda2a6cc219b16c066eea9ac5e92107cb131941793"
     },
     "deployments/common/compose/linux-apparmor.yml": {
       "executable": false,
@@ -302,7 +306,7 @@
     },
     "deployments/home/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "7bdd0b22eb69ea6357adc61e05a7e964ca3c4df677cbf6ba993432ab0a5368b7"
+      "sha256": "d089c5c52d27de5596aee6eb48aeba90a15f273b00e014ca18bbe8727bd877d1"
     },
     "deployments/home/defaults/traefik.yml": {
       "executable": false,
@@ -318,7 +322,7 @@
     },
     "deployments/local-images/defaults/openparrot.env": {
       "executable": false,
-      "sha256": "5d25f0e624eb9fa1c5db2d46ba15db79a2c0be55967491f42a8bea439c289797"
+      "sha256": "fbbaec1cc347d3fc7639a3d76e5a95edbaaabb149e9e9b99e7306c7d97c3adba"
     },
     "deployments/local-images/defaults/traefik.yml": {
       "executable": false,

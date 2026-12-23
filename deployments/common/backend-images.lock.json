@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "7a84eda6b10e444a526917a099da7b7ceea37b9f",
+  "images": {
+    "connect": "ghcr.io/openparrotai/openparrot-connect@sha256:035d4a8513d94d7f558637b319b42bea19eb7eb46b165496ab56ff141362fa16",
+    "egress": "ghcr.io/openparrotai/openparrot-egress@sha256:14486e1fb822d1fadcfc7593f99b207d5ba9fe446c582403955cc907f46c0516",
+    "identity": "ghcr.io/openparrotai/openparrot-identity@sha256:f4a82e56575bfcf9cf3032f1dfd38d0aab5674a72c80d7fef584c3386a3cb38c",
+    "monitor": "ghcr.io/openparrotai/openparrot-monitor@sha256:c0f468d21f09e905beb9f1a09b4988d71dd38512976ab2147d2afe5cf0200ff9",
+    "monitor-socket-proxy": "ghcr.io/openparrotai/openparrot-monitor-socket-proxy@sha256:3073f77425dfab0b08d8ace9d636c98e0c88956987091bb9c78803f80a240522",
+    "route": "ghcr.io/openparrotai/openparrot-route@sha256:5edd0a230d77dbbc66ac00e77b45f96ddb4e75f32ddf5dd7a3178ca2bae72742",
+    "session": "ghcr.io/openparrotai/openparrot-session@sha256:ab0f80a6599ee39bc7da35a6a8398015ade37f44e5cfa3f8492cf67b3ba7d622",
+    "settings": "ghcr.io/openparrotai/openparrot-settings@sha256:0d40c1cc83d5cab589350e513105b0df13b6ae0d7b9fdf9cf5412a89e90a07f4",
+    "workspace": "ghcr.io/openparrotai/openparrot-workspace@sha256:dd5b9a6e1af540b901b542d79f2dc08ffb553bce434685732384714066391330"
+  }
+}
