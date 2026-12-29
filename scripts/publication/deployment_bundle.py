@@ -74,7 +74,9 @@ def environment_schema(stage):
                              + ', '.join(sorted(missing)))
         required = set(REQUIRED)
         required.update(compose_required)
-        required.update(key for key in defaults if key.endswith('_IMAGE'))
+        release_images = {key for key in defaults if key.endswith('_IMAGE') and key != 'OPENPARROT_WEBSITE_IMAGE'}
+        required.update(release_images)
+        required.discard('OPENPARROT_WEBSITE_IMAGE')
         if scenario == 'home':
             required.add('OPENPARROT_HOME_HOSTNAME')
         elif scenario == 'cloud-cloudflare':
@@ -91,7 +93,7 @@ def environment_schema(stage):
                 'type': value_type,
                 'required': key in required,
                 'secret': any(marker in key for marker in SECRET_MARKERS),
-                'updatePolicy': 'release' if key.endswith('_IMAGE') else 'preserve',
+                'updatePolicy': 'release' if key in release_images else 'preserve',
             }
         variables['OPENPARROT_SECURITY_CLIENT_API_KEY'].update({
             'requiredWhen': {'OPENPARROT_SECURITY_CLIENT_API_KEY_ENABLED': 'true'},
@@ -187,7 +189,7 @@ def bundle(root, images, output):
     (output/'backend-images.lock.json').write_text(json.dumps(manifest,indent=2)+'\n')
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)/'openparrot'
-        shutil.copytree(root/'deployments',stage)
+        shutil.copytree(root/'deployments',stage, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
         for scenario in SCENARIOS:
             defaults = stage/scenario/'defaults/openparrot.env'
             content = defaults.read_text()
@@ -207,8 +209,13 @@ def bundle(root, images, output):
         # carries the complete collected application dependency notices.
         shutil.copytree(root/'THIRD-PARTY-LICENSES',stage/'THIRD-PARTY-LICENSES')
         for path in stage.rglob('*'):
-            if path.is_file() and (path.name in ('.env',) or path.suffix in ('.key','.p12','.pfx')):
-                raise ValueError('Runtime credentials must not be bundled')
+            parts = path.relative_to(stage).parts
+            if (path.name in {'.env', 'openparrot-policy.json', 'openparrot-backup.env'}
+                    or path.suffix in {'.key', '.p12', '.pfx'}
+                    or (parts[0] in SCENARIOS and len(parts) > 1 and parts[1] in {
+                        'certs', 'jwt', 'data', 'workspace', 'agent-workspaces', 'route-data',
+                        'traefik', '.deployment-updates'})):
+                raise ValueError('Runtime configuration, credentials and data must not be bundled')
         deployment_manifest = {
             'schemaVersion': 1,
             'releaseVersion': metadata['version'],

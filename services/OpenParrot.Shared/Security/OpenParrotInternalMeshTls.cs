@@ -50,10 +50,11 @@ public static class OpenParrotInternalMeshTls
             return;
         }
 
-        var serverCertificate = LoadRequiredCertificate(
-            ServerCertificatePath(builder.Configuration),
+        X509Certificate2 ServerCertificate() => LoadRequiredCertificate(
+            MeshCertificateGeneration.Resolve(ServerCertificatePath(builder.Configuration)),
             ServerCertificatePassword(builder.Configuration),
             $"{ConfigRoot}:ServerCertificatePath");
+        _ = ServerCertificate(); // Reject a missing or mismatched key at startup.
         var trustedRoots = LoadTrustedRoots(builder.Configuration);
 
         builder.WebHost.ConfigureKestrel((_, options) =>
@@ -65,7 +66,7 @@ public static class OpenParrotInternalMeshTls
                     OnConnection = context => new ValueTask<SslServerAuthenticationOptions>(CreateServerAuthenticationOptions(
                         context.Connection.ConnectionId,
                         context.Connection.ConnectionClosed,
-                        serverCertificate,
+                        ServerCertificate(),
                         trustedRoots,
                         builder.Configuration))
                 });
@@ -90,15 +91,27 @@ public static class OpenParrotInternalMeshTls
 
     public static HttpMessageHandler CreatePrimaryHandler(IConfiguration config)
     {
-        var handler = new HttpClientHandler();
         if (!Enabled(config))
         {
-            return handler;
+            return new HttpClientHandler();
         }
+
+        var path = ClientCertificatePath(config);
+        if (MeshCertificateGeneration.Current(path) is not null)
+        {
+            return new MeshCertificateGeneration(path!, file => CreateClientHandler(config, file));
+        }
+
+        return CreateClientHandler(config, path);
+    }
+
+    private static HttpClientHandler CreateClientHandler(IConfiguration config, string? path)
+    {
+        var handler = new HttpClientHandler();
 
         var trustedRoots = LoadTrustedRoots(config);
         var clientCertificate = LoadRequiredCertificate(
-            ClientCertificatePath(config),
+            path,
             ClientCertificatePassword(config),
             $"{ConfigRoot}:ClientCertificatePath");
 
@@ -912,7 +925,16 @@ public static class OpenParrotInternalMeshTls
         return TrustedRootCache.GetOrAdd(trustedCaPath, path =>
         {
             var collection = new X509Certificate2Collection();
-            collection.Add(LoadCertificate(path, password: null));
+            if (MeshCertificateGeneration.Current(path) is not null)
+            {
+                collection.ImportFromPemFile(path);
+                if (collection.Count is < 1 or > 2)
+                    throw new CryptographicException("Expected a mesh root and optional intermediate.");
+            }
+            else
+            {
+                collection.Add(LoadCertificate(path, password: null));
+            }
             return collection;
         });
     }
@@ -962,7 +984,7 @@ public static class OpenParrotInternalMeshTls
 
     private static string? ResolveCertificateDirectory(IConfiguration config)
     {
-        return GetDirectoryPath(TrustedCaCertificatePath(config))
+        return GetDirectoryPath(MeshCertificateGeneration.Resolve(TrustedCaCertificatePath(config)))
             ?? GetDirectoryPath(ServerCertificatePath(config))
             ?? GetDirectoryPath(ClientCertificatePath(config));
     }
@@ -1069,11 +1091,9 @@ public static class OpenParrotInternalMeshTls
         chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
         chain.ChainPolicy.ApplicationPolicy.Add(new Oid(requiredEnhancedKeyUsageOid));
 
-        foreach (var root in trustedRoots)
-        {
-            chain.ChainPolicy.CustomTrustStore.Add(root);
-            chain.ChainPolicy.ExtraStore.Add(root);
-        }
+        // Only the first certificate is a trust anchor. The issuer must chain to it.
+        chain.ChainPolicy.CustomTrustStore.Add(trustedRoots[0]);
+        chain.ChainPolicy.ExtraStore.AddRange(trustedRoots);
 
         return chain.Build(certificate2);
     }

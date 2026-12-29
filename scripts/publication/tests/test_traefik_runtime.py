@@ -39,20 +39,20 @@ class TraefikRuntimeTests(unittest.TestCase):
         run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
              '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign',
              '-subj', '/CN=Local Traefik Test CA', '-keyout', str(root / 'ca.key'), '-out', str(root / 'ca.crt')])
-        for name in ('upstream', 'gateway', 'traefik-client'):
+        for name in ('upstream', 'gateway', 'traefik-client', 'renewed-client'):
             run(['openssl', 'req', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=' + name,
                  '-keyout', str(root / (name + '.key')), '-out', str(root / (name + '.csr'))])
             extension = root / (name + '.ext')
             extension.write_text('subjectAltName=DNS:' + name + '\n'
                                  'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n'
                                  'authorityKeyIdentifier=keyid,issuer\nextendedKeyUsage='
-                                 + ('clientAuth' if name == 'traefik-client' else 'serverAuth') + '\n')
+                                 + ('clientAuth' if name.endswith('-client') else 'serverAuth') + '\n')
             run(['openssl', 'x509', '-req', '-in', str(root / (name + '.csr')), '-CA', str(root / 'ca.crt'),
                  '-CAkey', str(root / 'ca.key'), '-CAcreateserial', '-days', '1', '-extfile', str(extension),
                  '-out', str(root / (name + '.crt'))])
             (root / (name + '.key')).chmod(0o444)  # Disposable test keys only, inside a private temporary directory.
 
-    def configuration(self, root, prefix, client=True):
+    def configuration(self, root, prefix, client=True, pair='traefik-client'):
         certificate = '''      certificates:
         - certFile: /fixtures/traefik-client.crt
           keyFile: /fixtures/traefik-client.key
@@ -77,7 +77,7 @@ http:
   serversTransports:
     mesh:
       rootCAs: [/fixtures/ca.crt]
-CERTIFICATE'''.replace('PREFIX', prefix).replace('CERTIFICATE', certificate)
+CERTIFICATE'''.replace('PREFIX', prefix).replace('CERTIFICATE', certificate.replace('traefik-client', pair))
         target = root / 'dynamic/config.yml'
         temporary = target.with_suffix('.tmp')
         temporary.write_text(content)
@@ -165,6 +165,9 @@ else: raise SystemExit(str(last))
                          '--certificatesresolvers.fixture.acme.caserver=https://acme.example.invalid/directory',
                          '--certificatesresolvers.fixture.acme.dnschallenge.provider=cloudflare']); containers.append(gateway)
                     self.wait_for(upstream, '/one', 200, b'traefik-client')
+                    # Change only the client pair paths, as in an online mesh renewal.
+                    self.write_volume_config(fixtures_vol, self.configuration(root, '/one', pair='renewed-client'))
+                    self.wait_for(upstream, '/one', 200, b'renewed-client')
                     self.write_volume_config(fixtures_vol, self.configuration(root, '/two'))
                     self.wait_for(upstream, '/two', 200, b'path=/two')
                     self.wait_for(upstream, '/one', 404)

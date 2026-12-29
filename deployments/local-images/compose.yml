@@ -12,6 +12,7 @@ x-backend-common: &backend-common
 services:
   traefik:
     image: ghcr.io/openparrotai/traefik:3.7.22-r1@sha256:4e800375d402904cda7e89767b4e45dfe6504000ba0bd0cc0e8b17ab55ad9ade
+    user: "65532:10001"
     container_name: openparrotai-traefik
     restart: unless-stopped
     labels:
@@ -26,9 +27,7 @@ services:
       - "127.0.0.1:${OPENPARROT_HTTP_PORT:-8080}:8080"
     volumes:
       - ./traefik:/etc/traefik/dynamic:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/traefik-client.crt:/certs/traefik-client.crt:ro
-      - ./certs/traefik-client.key:/certs/traefik-client.key:ro
+      - ./certs/live/traefik-client:/mesh:ro
     depends_on:
       openparrotai-website:
         condition: service_healthy
@@ -67,9 +66,7 @@ services:
       - ./agent-workspaces:/workspace/agents
       - ./route-data:/workspace/data/route
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/route.crt:/certs/route.crt:ro
-      - ./certs/route.key:/certs/route.key:ro
+      - ./certs/live/route:/mesh:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: ${OPENPARROT_ROUTE_ASPNETCORE_URLS:-https://+:8443}
@@ -104,18 +101,18 @@ services:
       OPENPARROT__UserQuestion__MaxPendingPerRun: ${OPENPARROT_USER_QUESTION_MAX_PENDING_PER_RUN:-4}
       OPENPARROT__Security__ClientApiKeyEnabled: "false"
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/route.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/route.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/route.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/route.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
       OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
       OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/route.crt --key /certs/route.key https://openparrotai-route:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/route.crt --key /mesh/current/route.key https://openparrotai-route:8443/healthz" ]
     depends_on:
       openparrotai-postgres:
         condition: service_healthy
@@ -139,9 +136,7 @@ services:
       ai.openparrot.monitor: "true"
     volumes:
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/session.crt:/certs/session.crt:ro
-      - ./certs/session.key:/certs/session.key:ro
+      - ./certs/live/session:/mesh:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: ${OPENPARROT_SESSION_ASPNETCORE_URLS:-https://+:8443}
@@ -153,18 +148,18 @@ services:
       OPENPARROT__IdentityBaseUrl: ${OPENPARROT_IDENTITY_BASE_URL:-https://openparrotai-identity:8443}
       OPENPARROT__Security__ClientApiKeyEnabled: "false"
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/session.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/session.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/session.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/session.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
       OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
       OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/session.crt --key /certs/session.key https://openparrotai-session:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/session.crt --key /mesh/current/session.key https://openparrotai-session:8443/healthz" ]
     depends_on:
       openparrotai-postgres:
         condition: service_healthy
@@ -183,9 +178,7 @@ services:
       - ./data/attachments:/data/attachments
       - ./data/connect:/data/connect
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/connect.crt:/certs/connect.crt:ro
-      - ./certs/connect.key:/certs/connect.key:ro
+      - ./certs/live/connect:/mesh:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: ${OPENPARROT_CONNECT_ASPNETCORE_URLS:-https://+:8443}
@@ -204,11 +197,11 @@ services:
       OPENPARROT__Security__ClientUserId: ${OPENPARROT_SECURITY_CLIENT_USER_ID}
       OPENPARROT__Security__ClientAllowedAgentIds: ${OPENPARROT_SECURITY_CLIENT_ALLOWED_AGENT_IDS}
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/connect.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/connect.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/connect.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/connect.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
       OPENPARROT__Security__ClientScopes: ${OPENPARROT_SECURITY_CLIENT_SCOPES}
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
@@ -235,7 +228,7 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/connect.crt --key /certs/connect.key https://openparrotai-connect:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/connect.crt --key /mesh/current/connect.key https://openparrotai-connect:8443/healthz" ]
     networks:
       - openparrotai-internal
       - openparrotai-public
@@ -258,9 +251,7 @@ services:
       - ./data/workspaces:/data/workspaces
       - ./data/workspace-quarantine:/data/workspace-quarantine
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/workspace.crt:/certs/workspace.crt:ro
-      - ./certs/workspace.key:/certs/workspace.key:ro
+      - ./certs/live/workspace:/mesh:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: ${OPENPARROT_WORKSPACE_ASPNETCORE_URLS:-https://+:8443}
@@ -272,14 +263,14 @@ services:
       OPENPARROT__Security__ClientApiKeyEnabled: "false"
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
       OPENPARROT__Security__InternalMesh__ServiceName: workspace
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/workspace.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/workspace.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/workspace.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/workspace.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
       OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
       OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
     depends_on:
       openparrotai-settings:
         condition: service_healthy
@@ -289,7 +280,7 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/workspace.crt --key /certs/workspace.key https://openparrotai-workspace:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/workspace.crt --key /mesh/current/workspace.key https://openparrotai-workspace:8443/healthz" ]
     networks:
       - openparrotai-internal
 
@@ -301,9 +292,7 @@ services:
       ai.openparrot.monitor: "true"
     volumes:
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/settings.crt:/certs/settings.crt:ro
-      - ./certs/settings.key:/certs/settings.key:ro
+      - ./certs/live/settings:/mesh:ro
       - ./certs/settings-wrapper.pfx:/certs/settings-wrapper.pfx:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
@@ -323,11 +312,11 @@ services:
       OPENPARROT__SettingsProtectionKeysPath: ${OPENPARROT_SETTINGS_PROTECTION_KEYS_PATH:-/data/.aspnet/openparrotai-settings-keys}
       OPENPARROT__Security__ClientApiKeyEnabled: "false"
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/settings.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/settings.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/settings.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/settings.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
       OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
@@ -336,7 +325,7 @@ services:
       OPENPARROT__Settings__WrappingCertificatePassword: ${OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD:?set OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD}
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/settings.crt --key /certs/settings.key https://openparrotai-settings:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/settings.crt --key /mesh/current/settings.key https://openparrotai-settings:8443/healthz" ]
     depends_on:
       openparrotai-postgres:
         condition: service_healthy
@@ -362,9 +351,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/egress.crt:/certs/egress.crt:ro
-      - ./certs/egress.key:/certs/egress.key:ro
+      - ./certs/live/egress:/mesh:ro
       - ./certs/providers:/certs/providers:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
@@ -382,9 +369,9 @@ services:
       OPENPARROT__Security__ClientApiKeyEnabled: "false"
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
       OPENPARROT__Security__InternalMesh__ServiceName: egress
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/egress.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/egress.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/egress.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/egress.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
@@ -392,7 +379,7 @@ services:
       OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/egress.crt --key /certs/egress.key https://openparrotai-egress:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/egress.crt --key /mesh/current/egress.key https://openparrotai-egress:8443/healthz" ]
     depends_on:
       openparrotai-identity:
         condition: service_healthy
@@ -410,9 +397,7 @@ services:
       - ./jwt/public:/jwt/public:ro
       - ./jwt/private:/jwt/private:ro
       - ./jwt/active-kid:/jwt/active-kid:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/identity.crt:/certs/identity.crt:ro
-      - ./certs/identity.key:/certs/identity.key:ro
+      - ./certs/live/identity:/mesh:ro
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: ${OPENPARROT_IDENTITY_ASPNETCORE_URLS:-https://+:8443}
@@ -423,11 +408,11 @@ services:
       OPENPARROT__WorkspaceBaseUrl: ${OPENPARROT_WORKSPACE_BASE_URL:-https://openparrotai-workspace:8443}
       OPENPARROT__Security__ClientApiKeyEnabled: "false"
       OPENPARROT__Security__InternalMesh__Enabled: ${OPENPARROT_SECURITY_INTERNAL_MESH_ENABLED:-true}
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/identity.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/identity.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/identity.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/identity.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
       OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
@@ -445,7 +430,7 @@ services:
       OPENPARROT__Identity__Bootstrap__AdminDisplayName: ${OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_DISPLAY_NAME:-Administrator}
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/identity.crt --key /certs/identity.key https://openparrotai-identity:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/identity.crt --key /mesh/current/identity.key https://openparrotai-identity:8443/healthz" ]
     depends_on:
       openparrotai-postgres:
         condition: service_healthy
@@ -524,18 +509,17 @@ services:
       OPENPARROT__Security__InternalMesh__ServiceName: monitor
       OPENPARROT__Identity__Jwt__VerificationKeySetPath: /jwt/public/jwks.json
       OPENPARROT__Identity__Jwt__Issuer: openparrotai.identity
-      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /certs/internal-ca.crt
-      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /certs/monitor.crt
-      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /certs/monitor.crt
+      OPENPARROT__Security__InternalMesh__TrustedCaCertificatePath: /mesh/current/trust.pem
+      OPENPARROT__Monitoring__MeshExpiryPath: /mesh/current/expiry.json
+      OPENPARROT__Security__InternalMesh__ServerCertificatePath: /mesh/current/monitor.crt
+      OPENPARROT__Security__InternalMesh__ClientCertificatePath: /mesh/current/monitor.crt
       OPENPARROT__Security__InternalMesh__RevokedCertificateThumbprints: ${OPENPARROT_SECURITY_INTERNAL_MESH_REVOKED_CERTIFICATE_THUMBPRINTS:-}
-      SSL_CERT_FILE: /certs/internal-ca.crt
+      SSL_CERT_FILE: /mesh/current/trust.pem
       OPENPARROT__Security__InternalScopes: ${OPENPARROT_SECURITY_INTERNAL_SCOPES}
       OPENPARROT__Security__AllowLegacyInternalApiKey: "false"
     volumes:
       - ./jwt/public:/jwt/public:ro
-      - ./certs/internal-ca.crt:/certs/internal-ca.crt:ro
-      - ./certs/monitor.crt:/certs/monitor.crt:ro
-      - ./certs/monitor.key:/certs/monitor.key:ro
+      - ./certs/live/monitor:/mesh:ro
       - ${OPENPARROT_DOCKER_ROOT_PATH:-/var/lib/docker}:/docker-root:ro
     depends_on:
       openparrotai-monitor-socket-proxy:
@@ -546,7 +530,7 @@ services:
         condition: service_healthy
     healthcheck:
       <<: *backend-healthcheck
-      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /certs/internal-ca.crt --cert /certs/monitor.crt --key /certs/monitor.key https://openparrotai-monitor:8443/healthz" ]
+      test: [ "CMD-SHELL", "curl --fail --silent --show-error --cacert /mesh/current/trust.pem --cert /mesh/current/monitor.crt --key /mesh/current/monitor.key https://openparrotai-monitor:8443/healthz" ]
     networks:
       - openparrotai-monitor-control
       - openparrotai-internal

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace OpenParrot.Monitor.Services;
 
 public sealed record MonitorCollectionHealthSnapshot(
@@ -8,9 +10,38 @@ public sealed record MonitorCollectionHealthSnapshot(
     DateTimeOffset StartedAt,
     DateTimeOffset? LastAttemptAt,
     DateTimeOffset? LastSuccessfulIngestionAt,
-    string? LastError);
+    string? LastError,
+    MeshCertificateStatus? Certificates = null);
 
-public sealed class MonitorCollectionHealth(TimeProvider timeProvider)
+public sealed record MeshCertificateStatus(string Status, DateTimeOffset? EarliestExpiry, DateTimeOffset? IssuerExpiry)
+{
+    internal static MeshCertificateStatus? Read(string? path, DateTimeOffset now)
+    {
+        if (path is null)
+            return null;
+        try
+        {
+            var dates = JsonSerializer.Deserialize<Dictionary<string, DateTimeOffset>>(File.ReadAllText(path));
+            if (dates is null || !dates.ContainsKey("internal-ca") || !dates.ContainsKey("connect"))
+                return new("unknown", null, null);
+
+            var issuer = dates.GetValueOrDefault("intermediate", dates["internal-ca"]);
+            var first = dates.Values.Min();
+            var remaining = (first - now).TotalDays;
+            var status = remaining <= 0 ? "expired"
+                : remaining <= 7 ? "critical"
+                : remaining <= 14 || (issuer - now).TotalDays <= 90 ? "warning"
+                : remaining <= 30 ? "due" : "ok";
+            return new(status, first, issuer);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new("unknown", null, null);
+        }
+    }
+}
+
+public sealed class MonitorCollectionHealth(TimeProvider timeProvider, IConfiguration? configuration = null)
 {
     private readonly object _sync = new();
     private readonly DateTimeOffset _startedAt = timeProvider.GetUtcNow();
@@ -52,6 +83,8 @@ public sealed class MonitorCollectionHealth(TimeProvider timeProvider)
 
     public MonitorCollectionHealthSnapshot Snapshot()
     {
+        var certificates = MeshCertificateStatus.Read(
+            configuration?["OpenParrot:Monitoring:MeshExpiryPath"], timeProvider.GetUtcNow());
         lock (_sync)
         {
             var reference = _lastSuccessfulIngestionAt ?? _startedAt;
@@ -71,7 +104,8 @@ public sealed class MonitorCollectionHealth(TimeProvider timeProvider)
                 _startedAt,
                 _lastAttemptAt,
                 _lastSuccessfulIngestionAt,
-                _lastError);
+                _lastError,
+                certificates);
         }
     }
 }

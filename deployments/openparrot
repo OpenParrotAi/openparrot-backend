@@ -9,7 +9,7 @@ usage() {
 Usage: ./openparrot <scenario> <command> [arguments]
 
 Scenarios: local-images, home, cloud-cloudflare, cloud-namecheap
-Commands:  init, provision-permissions, validate, update, migrate-authorities, migrate-structural-isolation, jwt-prepare, jwt-activate, jwt-retire, pki-issue, pki-rotate, pull, up, down, status, logs, smoke [--health-only], backup
+Commands:  init, provision-permissions, validate, update, migrate-authorities, migrate-structural-isolation, jwt-prepare, jwt-activate, jwt-retire, pki-status, pki-setup, pki-renew [--force], pki-recover, pki-auto-renew enable|disable, pki-issue, pki-rotate, pull, up, down, status, logs, smoke [--health-only], backup
 EOF
 }
 
@@ -42,7 +42,7 @@ env_value() {
 }
 
 validate_release_image_digests() {
-    if [ "$scenario" != "home" ]; then
+    if [ "$scenario" != "home" ] && [ "${OPENPARROT_GUIDED_UPDATE:-}" != 1 ]; then
         require_value OPENPARROT_WEBSITE_IMAGE
         case "$(env_value OPENPARROT_WEBSITE_IMAGE)" in
             *@*) validate_image_digest OPENPARROT_WEBSITE_IMAGE ;;
@@ -350,6 +350,10 @@ generate_secrets() {
     done
 }
 
+mesh_pki() {
+    python3 -I "$root_dir/common/scripts/mesh_pki.py" "$scenario" "$@"
+}
+
 render_traefik() {
     mkdir -p "$scenario_dir/traefik"
     [ ! -L "$scenario_dir/traefik" ] || fail "Traefik configuration directory must not be a symlink"
@@ -386,6 +390,14 @@ render_traefik() {
                 fail "cannot render Traefik configuration"
             }
     fi
+    # Changing the file paths also invalidates Traefik's dynamic configuration cache.
+    if [ -L "$scenario_dir/certs/live/traefik-client/current" ]; then
+        version=$(readlink "$scenario_dir/certs/live/traefik-client/current")
+        [ "${#version}" = 26 ] && printf '%s\n' "$version" | grep -Ex 'g-[a-f0-9]{24}' >/dev/null || fail "unsafe Traefik certificate generation"
+        versioned=$(mktemp "$scenario_dir/.traefik-version.XXXXXX")
+        sed "s|/mesh/current/|/mesh/$version/|g" "$rendered_traefik" >"$versioned"
+        mv "$versioned" "$rendered_traefik"
+    fi
     chmod 644 "$rendered_traefik"
     if cmp -s "$rendered_traefik" "$scenario_dir/traefik/traefik.yml"; then
         rm -f "$rendered_traefik"
@@ -410,6 +422,28 @@ compose() {
             -f "$root_dir/common/compose/secure.yml" \
             -f "$scenario_dir/compose.yml" "$@"
     fi
+}
+
+pull_images() {
+    if [ "${OPENPARROT_GUIDED_UPDATE:-}" != 1 ] || [ "$scenario" = home ]; then
+        compose pull
+        return
+    fi
+
+    services=$(compose config --services) || fail "cannot list Compose services"
+    set --
+    while IFS= read -r service; do
+        case "$service" in
+            openparrotai-website|'') continue ;;
+            -*|*[!A-Za-z0-9._-]*) fail "invalid Compose service name" ;;
+        esac
+        set -- "$@" "$service"
+    done <<EOF
+$services
+EOF
+    # An empty argument list would pull every service, including Website.
+    [ "$#" -gt 0 ] || fail "no release services to pull"
+    compose pull "$@"
 }
 
 acme_storage() {
@@ -459,11 +493,11 @@ initialize() {
     if [ ! -s "$scenario_dir/jwt/active-kid" ]; then
         sh "$root_dir/common/scripts/manage-jwt-keys.sh" prepare "$scenario_dir/jwt" >/dev/null
     fi
-    render_traefik
-
     if is_secure && [ ! -f "$scenario_dir/certs/internal-ca.crt" ]; then
         sh "$root_dir/common/scripts/generate-internal-pki.sh" "$scenario_dir/certs"
     fi
+    mesh_pki sync
+    render_traefik
     if [ ! -f "$scenario_dir/certs/settings-wrapper.pfx" ]; then
         OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD=$(env_value OPENPARROT_SETTINGS_WRAPPING_CERTIFICATE_PASSWORD) \
             sh "$root_dir/common/scripts/migrate-structural-isolation.sh" \
@@ -531,19 +565,7 @@ validate_certificates() {
     [ -f "$scenario_dir/certs/internal-ca.crt" ] || fail "missing internal CA certificate"
     openssl x509 -in "$scenario_dir/certs/internal-ca.crt" -noout -text | \
         grep -F 'CA:TRUE' >/dev/null || fail "internal CA certificate is not a CA"
-    for name in connect route session settings identity monitor egress workspace traefik-client; do
-        [ -f "$scenario_dir/certs/$name.crt" ] || fail "missing certificate: certs/$name.crt"
-        [ -f "$scenario_dir/certs/$name.key" ] || fail "missing private key: certs/$name.key"
-        openssl verify -purpose sslclient -CAfile "$scenario_dir/certs/internal-ca.crt" "$scenario_dir/certs/$name.crt" >/dev/null || \
-            fail "client certificate verification failed: $name"
-        if [ "$name" != "traefik-client" ]; then
-            openssl verify -purpose sslserver -CAfile "$scenario_dir/certs/internal-ca.crt" "$scenario_dir/certs/$name.crt" >/dev/null || \
-                fail "server certificate verification failed: $name"
-            openssl x509 -in "$scenario_dir/certs/$name.crt" -noout -text | \
-                grep -F "DNS:openparrotai-$name" >/dev/null || \
-                fail "$name certificate does not contain its Compose DNS name"
-        fi
-    done
+    mesh_pki validate || fail "internal certificate check failed; run ./openparrot $scenario pki-status and use pki-renew for expired service certificates"
     if [ "$scenario" = "home" ]; then
         openssl verify \
             -CAfile "$scenario_dir/certs/public/openparrot-home-ca.crt" \
@@ -669,6 +691,8 @@ validate() {
             ;;
     esac
 
+    # Older release bundles predate per-service mounts. Build them once on upgrade.
+    if [ ! -e "$scenario_dir/certs/live" ]; then mesh_pki sync; fi
     render_traefik
     validate_traefik_ingress
     validate_certificates
@@ -710,7 +734,7 @@ case "$action" in
         ;;
     update)
         command -v python3 >/dev/null 2>&1 || fail "Python 3 is required for guided updates"
-        exec python3 "$root_dir/common/scripts/deployment_update.py" \
+        exec python3 -I -B "$root_dir/common/scripts/deployment_update.py" \
             --root "$root_dir" --scenario "$scenario" "$@"
         ;;
     migrate-authorities)
@@ -748,6 +772,8 @@ case "$action" in
             "$scenario_dir/agent-workspaces" "$scenario_dir/route-data"
         compose up -d openparrotai-postgres
         compose exec -T openparrotai-postgres sh -s <"$root_dir/common/scripts/migrate-postgres-authorities.sh"
+        mesh_pki sync
+        render_traefik
         validate_certificates
         compose config --quiet
         echo "OP-10 authority migration complete; run migrate-structural-isolation before starting this release"
@@ -787,14 +813,25 @@ case "$action" in
         [ "$#" -eq 1 ] || fail "jwt-retire requires a kid"
         sh "$root_dir/common/scripts/manage-jwt-keys.sh" retire "$scenario_dir/jwt" "$1"
         ;;
+    pki-status|pki-setup|pki-renew|pki-recover)
+        mesh_pki "$action" "$@"
+        if [ "$action" != pki-status ]; then render_traefik; fi
+        ;;
+    pki-auto-renew)
+        [ "$#" -eq 1 ] || fail "pki-auto-renew requires enable or disable"
+        python3 -I "$root_dir/common/scripts/openparrot-host.py" pki-timer --root "$root_dir" --scenario "$scenario" "$1"
+        ;;
     pki-issue)
+        [ ! -e "$scenario_dir/certs/intermediate.crt" ] || fail "use pki-renew --force for managed certificates"
         [ "$#" -eq 0 ] || fail "pki-issue takes no additional arguments"
         [ -f "$scenario_dir/certs/internal-ca.crt" ] || fail "run './openparrot $scenario init' first"
         sh "$root_dir/common/scripts/issue-internal-leaves.sh" \
             "$scenario_dir/certs" egress
+        mesh_pki sync
         echo "Egress leaves are present. Run provision-permissions, then move certs/authority offline again."
         ;;
     pki-rotate)
+        [ ! -e "$scenario_dir/certs/online" ] && [ ! -e "$scenario_dir/certs/intermediate.crt" ] || fail "disable renewal and archive certs/online and certs/intermediate.crt offline before root rotation"
         [ "$#" -eq 1 ] || fail "pki-rotate requires a protected backup directory"
         [ -f "$env_file" ] || fail "run init first"
         if ! running=$(compose ps --services --filter status=running 2>/dev/null); then
@@ -803,13 +840,15 @@ case "$action" in
         [ -z "$running" ] || fail "stop the complete stack before internal PKI rotation: $running"
         OPENPARROT_PKI_ROTATION_BACKUP_CONFIRMED=${OPENPARROT_PKI_ROTATION_BACKUP_CONFIRMED:-} \
             sh "$root_dir/common/scripts/rotate-internal-pki.sh" "$scenario_dir/certs" "$1"
+        mesh_pki sync
+        render_traefik
         validate_certificates
         compose config --quiet
         echo "Internal CA and all service leaves rotated; run provision-permissions, then move certs/authority offline before restart."
         ;;
     pull)
         validate
-        compose pull
+        pull_images
         ;;
     up)
         validate

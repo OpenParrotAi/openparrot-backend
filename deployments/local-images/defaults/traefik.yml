@@ -24,7 +24,7 @@ http:
       loadBalancer: { servers: [{ url: http://openparrotai-website:8080 }] }
   serversTransports:
     openparrot-internal-mtls:
-      rootCAs: [/certs/internal-ca.crt]
+      rootCAs: [/mesh/current/trust.pem]
       certificates:
-        - certFile: /certs/traefik-client.crt
-          keyFile: /certs/traefik-client.key
+        - certFile: /mesh/current/traefik-client.crt
+          keyFile: /mesh/current/traefik-client.key

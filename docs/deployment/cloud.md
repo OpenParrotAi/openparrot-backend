@@ -20,7 +20,7 @@ sudo ./openparrot <scenario> provision-permissions
 ./openparrot <scenario> pull
 ./openparrot <scenario> up --wait --wait-timeout 300
 ./openparrot <scenario> status
-./openparrot <scenario> smoke
+./openparrot <scenario> smoke --health-only
 ```
 
 Fish:
@@ -34,8 +34,12 @@ sudo ./openparrot <scenario> provision-permissions
 ./openparrot <scenario> pull
 ./openparrot <scenario> up --wait --wait-timeout 300
 ./openparrot <scenario> status
-./openparrot <scenario> smoke
+./openparrot <scenario> smoke --health-only
 ```
+
+The startup check expects HTTP 200 from `/healthz`. Once you have assigned a
+chat agent to an active user, [test message access](../../deployments/common/operations/openparrot-cli.md#test-message-access)
+with that user's credentials.
 
 Follow the provider-specific package guide for the exact environment values:
 [Cloudflare](../../deployments/cloud-cloudflare/step-by-step.md) or

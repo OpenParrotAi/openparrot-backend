@@ -174,7 +174,9 @@ message_code=$(printf '%s\n' "$ingress_auth_header" | ingress_curl \
 if [ "$message_code" != "202" ]; then
     if [ "$message_code" = "403" ]; then
         if [ -z "$access_token" ]; then
-            fail "message ingress check failed: expected 202, got 403. Use an authorized user access token (OPENPARROT_SMOKE_ACCESS_TOKEN) or run smoke --health-only for the startup check."
+            fail "message ingress check failed: expected 202, got 403. Connect health passed (200). The message sent with the integration key was denied.
+For startup only, run smoke --health-only.
+For a full test, set OPENPARROT_SMOKE_ACCESS_TOKEN, OPENPARROT_SMOKE_USER_ID and OPENPARROT_SMOKE_AGENT_ID for an active user with access to the agent."
         fi
         fail "message ingress check failed: expected 202, got 403. Check that the user is active and has access to the selected agent."
     fi

@@ -53,12 +53,17 @@ Never paste their values into logs or support requests.
 | Initialize | `init` | Creates missing directories, `.env`, secrets, JWT material, certificates, policies and rendered Traefik configuration. Existing `.env` and policy files are preserved. |
 | Set permissions | `provision-permissions` | Applies all required runtime owners and modes, and synchronizes the detected Docker socket GID in `.env`. Run with `sudo`, then return to the operator account. |
 | Validate | `validate` | Checks required values, image digests, file permissions, certificates, the rendered Compose configuration without starting the stack. |
-| Guided update | `update [options]` | Compares the installation with a verified release. Common options are `--check`, `--details`, `--yes`, `--catalog`, `--catalog-file` and `--fresh-install`. |
+| Guided update | `update [options]` | Updates the CLI, helper scripts, Compose files and backend images. Merges defaults into `.env` and `openparrot-policy.json`. Common options are `--check`, `--details`, `--yes`, `--catalog`, `--catalog-file` and `--fresh-install`. |
 | Authority migration | `migrate-authorities` | One-time release migration. Requires a verified backup, an explicit environment confirmation and all application services stopped. |
 | Isolation migration | `migrate-structural-isolation` | One-time release migration after the authority migration. It has the same backup and maintenance-window requirements. |
 | Prepare JWT key | `jwt-prepare [kid]` | Generates a new signing key and adds its public key to JWKS without making it active. The optional key ID may contain letters, digits, `.`, `_` and `-`. |
 | Activate JWT key | `jwt-activate <kid>` | Makes a prepared key active and records the earliest safe retirement time for the previous key. |
 | Retire JWT key | `jwt-retire <kid>` | Removes a superseded key only after the configured token lifetime and clock-skew interval has elapsed. It refuses to remove the active key. |
+| Inspect the mesh | `pki-status` | Shows UTC expiry dates and warning levels for all internal certificates. |
+| Prepare renewal | `pki-setup` | With the stack stopped, creates a two-year issuer and replaces all nine pairs. Requires the matching root key. |
+| Renew service certificates | `pki-renew [--force]` | Replaces the set at 30 days remaining or immediately with `--force`. |
+| Schedule checks | `pki-auto-renew enable` or `pki-auto-renew disable` | Registers or stops the daily systemd timer. Requires sudo. |
+| Recover publication | `pki-recover` | Restores the previous set after an interrupted switch. |
 | Issue PKI leaves | `pki-issue` | Uses a temporarily restored internal CA authority to issue missing Egress leaf certificates. |
 | Rotate internal PKI | `pki-rotate <protected-backup-directory>` | Replaces the internal CA and every service leaf while the complete stack is stopped. Requires explicit backup confirmation. |
 | Pull images | `pull` | Validates first, pulls the release-pinned service images into the ordinary Docker daemon. |
@@ -188,10 +193,22 @@ Fish:
 bash -c './openparrot home smoke --health-only'
 ```
 
-After configuring an agent, send a message as a signed-in user who has access
-to that agent. To run this check from the command line, run `./openparrot home
-smoke` with these environment variables. The login response from
-`POST /api/auth/login` contains the access token and user ID.
+### Test message access
+
+If `smoke` reports `message ingress check failed: expected 202, got 403`,
+`/healthz` already returned 200. The message was refused. By default the CLI
+uses the integration key, even if you are signed in to the app. For startup
+alone, use `smoke --health-only`. On older bundles without this option, check
+`https://<public-host>/healthz` directly for HTTP 200.
+
+Older scripts may ignore user tokens. If `common/scripts/smoke-test.sh` lacks
+`OPENPARROT_SMOKE_ACCESS_TOKEN`, use the app to test chat until you update the bundle.
+
+For the full CLI test, first confirm that the signed-in user can chat with the
+agent in the app. Get the token and user ID from the same `POST /api/auth/login`
+response. In Bash, replace `cloud-namecheap` with your scenario if needed.
+The prompts keep the token out of shell history and the subshell clears the
+variables on exit.
 
 | Variable | Value |
 |---|---|
@@ -199,9 +216,36 @@ smoke` with these environment variables. The login response from
 | `OPENPARROT_SMOKE_USER_ID` | `user.userId` from the same login response |
 | `OPENPARROT_SMOKE_AGENT_ID` | ID of an existing chat agent the user can access |
 
+```bash
+(
+  set -e
+  read -rsp 'Access token: ' OPENPARROT_SMOKE_ACCESS_TOKEN
+  printf '\n'
+  [ -n "$OPENPARROT_SMOKE_ACCESS_TOKEN" ] || exit 1
+  read -rp 'User ID: ' OPENPARROT_SMOKE_USER_ID
+  read -rp 'Agent ID: ' OPENPARROT_SMOKE_AGENT_ID
+  export OPENPARROT_SMOKE_ACCESS_TOKEN OPENPARROT_SMOKE_USER_ID OPENPARROT_SMOKE_AGENT_ID
+  ./openparrot cloud-namecheap smoke
+)
+```
+
+Fish:
+
+```fish
+begin
+    read -lsxP 'Access token: ' OPENPARROT_SMOKE_ACCESS_TOKEN
+    and test -n "$OPENPARROT_SMOKE_ACCESS_TOKEN"
+    and read -lxP 'User ID: ' OPENPARROT_SMOKE_USER_ID
+    and read -lxP 'Agent ID: ' OPENPARROT_SMOKE_AGENT_ID
+    and ./openparrot cloud-namecheap smoke
+end
+```
+
 The full test checks that Connect accepts the message (`202`) and that Session
 accepts an audit event over internal mTLS. A `403` with the integration key can
 occur because the Settings agent lookup requires a delegated user identity.
+
+### Stop services
 
 For a routine stop, omit volume-removal flags:
 
@@ -244,7 +288,17 @@ successful command is required before relying on a schedule. Follow the
 
 ## Use case: inspect and approve an update
 
-Preview the latest published release without changing files or containers:
+If you have an older update assistant, follow the
+[first update instructions](guided-updates.md#requirements) to use the new
+comparison rules on the first run.
+
+The update skips comparison, digest validation and download of
+`OPENPARROT_WEBSITE_IMAGE`. If your installation runs Website, keep the
+configured image available locally for the [restart](guided-updates.md#approve-and-execute).
+
+Preview changes to the CLI, managed files, backend images and local settings
+in the latest published release. The preview also reports certificate expiry
+and systemd status. It leaves installation files and containers unchanged.
 
 ```bash
 ./openparrot home update --check
@@ -361,6 +415,8 @@ Fish:
 ```
 
 ## Use case: issue or rotate internal certificates
+
+For routine renewal and expired service certificates follow the [internal PKI guide](internal-pki.md). It covers automatic renewal, the one-time maintenance window and recovery. The Egress command below only applies to installations without an intermediate CA.
 
 For missing Egress leaves, temporarily restore the matching
 `certs/authority` from protected offline storage, then run:

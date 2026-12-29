@@ -1,4 +1,6 @@
 import importlib.util
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +18,11 @@ sys.path.insert(0,str(Path(__file__).parents[1]))
 spec=importlib.util.spec_from_file_location('bundle',Path(__file__).parents[1]/'deployment_bundle.py')
 bundle=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bundle)
+
+spec = importlib.util.spec_from_file_location(
+    "deployment_update", Path(__file__).parents[3]/"deployments/common/scripts/deployment_update.py")
+update = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(update)
 
 
 class DeploymentTests(unittest.TestCase):
@@ -45,28 +52,124 @@ class DeploymentTests(unittest.TestCase):
                 path.write_text('\n'.join(invalid))
                 with self.assertRaises(ValueError): bundle.load_images(path)
 
-    def test_bundle_is_self_describing_and_catalog_is_bound_to_bytes(self):
+    def package_fixture(self, directory):
         images={name:f'ghcr.io/openparrotai/openparrot-{name}@sha256:'+('a'*64)
                 for name in bundle.NAMES}
+        fixture=Path(directory)/'source'
+        fixture.mkdir()
+        root=Path(__file__).parents[3]
+        shutil.copytree(root/'deployments',fixture/'deployments')
+        for name in ('release.json','LICENSE','NOTICE','RELEASE-NOTES-DEPLOYMENT.md'):
+            shutil.copyfile(root/name,fixture/name)
+        # Collected dependency notices are generated and ignored by Git.
+        # Structural packaging tests use their own explicit notice fixture.
+        notices=fixture/'THIRD-PARTY-LICENSES'
+        notices.mkdir()
+        notice=b'Synthetic dependency notice for the packaging test only.\n'
+        (notices/'test-notice.txt').write_bytes(notice)
+        output=Path(directory)/'output'
+        with mock.patch.object(bundle.subprocess,'check_output',return_value='b'*40):
+            bundle.bundle(fixture,images,output)
+        return fixture, images, output
+
+    def test_bundle_rejects_operator_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            fixture=Path(directory)/'source'
-            fixture.mkdir()
-            root=Path(__file__).parents[3]
-            shutil.copytree(root/'deployments',fixture/'deployments')
-            for name in ('release.json','LICENSE','NOTICE','RELEASE-NOTES-DEPLOYMENT.md'):
-                shutil.copyfile(root/name,fixture/name)
-            policy_path=fixture/'deployments/release-compatibility.json'
-            policy_bytes=policy_path.read_bytes()
-            source_versions=json.loads(policy_bytes)['inPlaceFromVersions']
-            # Collected dependency notices are generated and ignored by Git.
-            # Structural packaging tests use their own explicit notice fixture.
-            notices=fixture/'THIRD-PARTY-LICENSES'
-            notices.mkdir()
-            notice=b'Synthetic dependency notice for the packaging test only.\n'
-            (notices/'test-notice.txt').write_bytes(notice)
-            output=Path(directory)/'output'
-            with mock.patch.object(bundle.subprocess,'check_output',return_value='b'*40):
-                bundle.bundle(fixture,images,output)
+            fixture, images, _ = self.package_fixture(directory)
+            (fixture/"deployments/home/openparrot-backup.env").write_text("RESTIC_PASSWORD=local")
+            with mock.patch.object(bundle.subprocess, "check_output", return_value="b"*40), \
+                    self.assertRaisesRegex(ValueError, "Runtime configuration"):
+                bundle.bundle(fixture, images, Path(directory)/"unsafe")
+
+    def test_guided_update_from_previous_release_in_every_scenario(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, _, output = self.package_fixture(directory)
+            catalog = output/"openparrot-deployment-release.json"
+            artifact = output/json.loads(catalog.read_bytes())["publishedArtifact"]["name"]
+            update.safe_extract(artifact, Path(directory)/"release", artifact.stat().st_size)
+            stage = Path(directory)/"release/openparrot"
+            for scenario in bundle.SCENARIOS:
+                with self.subTest(scenario=scenario):
+                    root = Path(directory)/scenario
+                    shutil.copytree(stage, root)
+                    receipt = json.loads((root/"deployment-release.json").read_bytes())
+                    receipt["releaseVersion"] = "0.9.6"
+                    defaults = f"{scenario}/defaults/openparrot.env"
+                    helper = "common/scripts/deployment_update.py"
+                    (root/"openparrot").write_text("previous CLI")
+                    (root/helper).write_text("previous assistant")
+                    (root/defaults).write_text((root/defaults).read_text().replace(
+                        "OPENPARROT_POSTGRES_COMMAND_TIMEOUT_SECONDS=30",
+                        "OPENPARROT_POSTGRES_COMMAND_TIMEOUT_SECONDS=20"))
+                    (root/update.POLICY_DEFAULT).write_text(
+                        '{"OpenParrot":{"Postgres":{"CommandTimeoutSeconds":20}}}')
+                    for relative in ("openparrot", helper, defaults, update.POLICY_DEFAULT):
+                        receipt["managedFiles"][relative]["sha256"] = update.sha256(root/relative)
+                    (root/"deployment-release.json").write_text(json.dumps(receipt))
+                    active = root/scenario
+                    policy = active/"openparrot-policy.json"
+                    policy.write_text('{"OpenParrot":{"Postgres":{"CommandTimeoutSeconds":20},'
+                                      '"Local":"private-policy-value"}}')
+                    policy.chmod(0o644)
+                    env = active/".env"
+                    values = update.parse_dotenv((root/defaults).read_bytes(), "defaults")
+                    supplied = {key: "private-test-value"*3 for key, value in values.items()
+                                if any(marker in value for marker in update.PLACEHOLDERS)}
+                    if scenario.startswith("cloud-"):
+                        supplied["OPENPARROT_PUBLIC_HOST"] = "app.operator.test"
+                    if scenario != "home":
+                        supplied[update.WEBSITE_IMAGE] = "local/site:latest"
+                    supplied["LOCAL_EXTENSION"] = "private-extension"
+                    env.write_bytes(update.rewrite_dotenv((root/defaults).read_bytes(), supplied))
+                    env.chmod(0o600)
+                    backup = active/"openparrot-backup.env"
+                    backup.write_text("RESTIC_PASSWORD=private-backup\nRESTIC_REPOSITORY=/test\n")
+                    backup.chmod(0o600)
+                    args = ["--root", str(root), "--scenario", scenario, "--catalog-file", str(catalog)]
+                    def snapshot():
+                        return {p: (p.stat().st_mtime_ns, update.sha256(p))
+                                for p in root.rglob("*") if p.is_file()}
+                    before = snapshot()
+                    output_text = io.StringIO()
+                    with redirect_stdout(output_text), mock.patch.object(update, "postgres_major", return_value=18), \
+                            mock.patch.object(update, "validate_target_compose", return_value=None), \
+                            mock.patch.object(update, "run") as command:
+                        self.assertEqual(0, update.main(args + ["--check", "--details"]))
+                        self.assertEqual(before, snapshot())
+                        command.assert_not_called()
+                        if scenario == "home":
+                            backup.chmod(0o644)
+                            with mock.patch("sys.stderr", new_callable=io.StringIO), self.assertRaises(SystemExit):
+                                update.main(args + ["--yes"])
+                            self.assertIn("BLOCKIERT: openparrot-backup.env", output_text.getvalue())
+                            command.assert_not_called()
+                            backup.chmod(0o600)
+                        self.assertIn("CLI: wird aktualisiert", output_text.getvalue())
+                        self.assertIn("OpenParrot.Postgres.CommandTimeoutSeconds: neuer Standard", output_text.getvalue())
+                        self.assertEqual(0, update.main(args + ["--yes"]))
+                    self.assertNotIn("private-", output_text.getvalue())
+                    self.assertEqual("verified backup", command.call_args_list[0].args[1])
+                    for relative in ("openparrot", helper):
+                        self.assertEqual((stage/relative).read_bytes(), (root/relative).read_bytes())
+                    self.assertEqual(before[backup], (backup.stat().st_mtime_ns, update.sha256(backup)))
+                    after = update.parse_dotenv(env.read_bytes(), "updated")
+                    self.assertEqual("30", after["OPENPARROT_POSTGRES_COMMAND_TIMEOUT_SECONDS"])
+                    for key, value in supplied.items():
+                        self.assertEqual(value, after[key])
+                    merged = json.loads(policy.read_bytes())["OpenParrot"]
+                    self.assertEqual(30, merged["Postgres"]["CommandTimeoutSeconds"])
+                    self.assertEqual("private-policy-value", merged["Local"])
+                    state = next((active/".deployment-updates").glob("*/journal.json"))
+                    self.assertNotIn("private-", state.read_text())
+                    self.assertEqual(before[policy][1], update.sha256(
+                        state.parent/"previous"/scenario/policy.name))
+
+    def test_bundle_is_self_describing_and_catalog_is_bound_to_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture, images, output = self.package_fixture(directory)
+            policy_path = fixture/'deployments/release-compatibility.json'
+            policy_bytes = (Path(__file__).parents[3]/'deployments/release-compatibility.json').read_bytes()
+            source_versions = json.loads(policy_bytes)['inPlaceFromVersions']
+            notice = (fixture/'THIRD-PARTY-LICENSES/test-notice.txt').read_bytes()
             catalog=json.loads((output/'openparrot-deployment-release.json').read_text())
             artifact=output/catalog['publishedArtifact']['name']
             self.assertEqual(catalog['publishedArtifact']['size'],artifact.stat().st_size)
@@ -90,6 +193,14 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(list(dict.fromkeys(source_versions+[release['releaseVersion']])),
                                  release['compatibility']['inPlaceFromVersions'])
                 schema=json.load(archive.extractfile('openparrot/common/environment-schema.json'))
+                for scenario in bundle.SCENARIOS:
+                    variables = schema['scenarios'][scenario]['variables']
+                    self.assertEqual('release', variables['OPENPARROT_CONNECT_IMAGE']['updatePolicy'])
+                    self.assertTrue(variables['OPENPARROT_CONNECT_IMAGE']['required'])
+                    if scenario != 'home':
+                        website = variables['OPENPARROT_WEBSITE_IMAGE']
+                        self.assertEqual('preserve', website['updatePolicy'])
+                        self.assertFalse(website['required'])
                 # Every shipped guide must work from the standalone bundle.
                 names = set(archive.getnames())
                 self.assertIn('openparrot/RELEASE-NOTES-DEPLOYMENT.md', names)

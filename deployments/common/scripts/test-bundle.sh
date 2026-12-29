@@ -5,6 +5,7 @@ set -eu
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 bundle_root=$(CDPATH='' cd -- "$script_dir/../.." && pwd)
 test_root=$(mktemp -d "${TMPDIR:-/tmp}/openparrot deployments.XXXXXX")
+test_root=$(CDPATH='' cd -- "$test_root" && pwd)
 
 cleanup() {
     rm -rf "$test_root"
@@ -185,7 +186,7 @@ mv "$test_root/egress-incomplete.crt" "$test_root/home/certs/egress.crt"
 for scenario in local-images home cloud-cloudflare cloud-namecheap; do
     set_env "$test_root/$scenario/.env" OPENPARROT_IDENTITY_BOOTSTRAP_ADMIN_EMAIL admin@operator.test
     set_env "$test_root/$scenario/.env" OPENPARROT_SECURITY_PROVIDER_ALLOWED_ORIGINS https://models.operator.test
-    set_env "$test_root/$scenario/.env" OPENPARROT_DOCKER_SOCKET_GID "$(stat -c '%g' /var/run/docker.sock)"
+    set_env "$test_root/$scenario/.env" OPENPARROT_DOCKER_SOCKET_GID "$(stat -c '%g' /var/run/docker.sock 2>/dev/null || stat -f '%g' /var/run/docker.sock)"
     for image_key in \
         OPENPARROT_WEBSITE_IMAGE OPENPARROT_CONNECT_IMAGE OPENPARROT_ROUTE_IMAGE \
         OPENPARROT_SESSION_IMAGE OPENPARROT_WORKSPACE_IMAGE OPENPARROT_SETTINGS_IMAGE \
@@ -360,8 +361,8 @@ for config in "$home_config" "$cloudflare_config" "$namecheap_config"; do
     fi
 done
 
-for name in connect route session settings identity monitor egress traefik-client; do
-    [ "$(grep -F -c "./certs/$name.key:/certs/$name.key:ro" "$test_root/common/compose/secure.yml")" = "1" ] || {
+for name in connect route session settings identity monitor egress workspace traefik-client; do
+    [ "$(grep -F -c "./certs/live/$name:/mesh:ro" "$test_root/common/compose/secure.yml")" = "1" ] || {
         echo "PKI mount isolation failure: expected exactly one runtime mount for $name.key" >&2
         exit 1
     }
@@ -464,7 +465,7 @@ for rendered_config in "$local_config" "$home_config" "$cloudflare_config" "$nam
     fi
 done
 grep -F 'rootCAs:' "$test_root/local-images/traefik/traefik.yml" >/dev/null
-grep -F 'certFile: /certs/traefik-client.crt' "$test_root/local-images/traefik/traefik.yml" >/dev/null
+grep -E 'certFile: /mesh/g-[a-f0-9]{24}/traefik-client\.crt' "$test_root/local-images/traefik/traefik.yml" >/dev/null
 [ "$(grep -F -c 'image: openparrot.test/fixture@sha256:2222222222222222222222222222222222222222222222222222222222222222' "$local_config")" -ge 4 ]
 [ "$(grep -F -c 'image: openparrot.test/fixture@sha256:2222222222222222222222222222222222222222222222222222222222222222' "$home_config")" -ge 4 ]
 grep -F 'published: "80"' "$home_config" >/dev/null

@@ -279,6 +279,9 @@ restic_filter_tag=openparrot
 backup_excludes=(
     --exclude "$deployment_root/certs/authority"
     --exclude "$deployment_root/certs/offline"
+    --exclude "$deployment_root/certs/online"
+    --exclude "$deployment_root/certs/previous-*"
+    --exclude "$deployment_root/certs/.issue-*"
 )
 if [[ -n "$backup_set_id" ]]; then
     [[ "$backup_set_id" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$ ]] || fail "OPENPARROT_BACKUP_SET_ID has an invalid format"

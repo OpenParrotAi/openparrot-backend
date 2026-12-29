@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import os
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -45,6 +47,19 @@ class HostAutomationTests(unittest.TestCase):
             config = dict(CONFIG, root=str(ROOT / 'deployments'), scenario=scenario)
             command = host.compose_command(config)
             self.assertIn('openparrot-' + scenario, command)
+
+    def test_install_registers_checksums_of_rendered_stack_units(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory)/"host.json"
+            with patch.object(host, "CONFIG", config), patch.object(host.os, "geteuid", return_value=0), \
+                    patch.object(host, "render_config", return_value=CONFIG.copy()), \
+                    patch.object(host, "install_file") as write, patch.object(host.subprocess, "run"):
+                host.install(SimpleNamespace(**CONFIG))
+            contents = {call.args[0]: call.args[1] for call in write.call_args_list}
+            registration = json.loads(contents[config])
+            unit = Path("/etc/systemd/system/openparrot-stack.service")
+            self.assertEqual({unit.name: hashlib.sha256(contents[unit].encode()).hexdigest()},
+                             registration["unitSha256"])
 
     def test_atomic_registration_is_idempotent_and_rejects_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -36,7 +36,13 @@ registered per host, matching the fixed container names. Registration stores
 `/usr/local/libexec/openparrot`. Compose runs as the registered operator; dotenv
 files are never sourced as root.
 
-When upgrading, rerun this installer from the complete updated bundle with the same root, operator and scenario. The stack starts with the prepared images and preserves existing data and volumes.
+The installer records a checksum for each generated unit in the registration.
+Guided updates compare the installed helper with the target bundle and check
+the stack unit against its recorded checksum. Older registrations need a
+one-time refresh to establish this baseline. Review any local unit changes
+before running the suggested installer command from the updated bundle.
+Use the same root, operator and scenario. Installation restarts the stack with
+the prepared images and preserves existing data and volumes.
 
 ## Start, stop and inspect
 

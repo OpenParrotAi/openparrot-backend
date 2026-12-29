@@ -16,10 +16,10 @@ tls:
 http:
   serversTransports:
     openparrot-internal-mesh:
-      rootCAs: [/certs/internal-ca.crt]
+      rootCAs: [/mesh/current/trust.pem]
       certificates:
-        - certFile: /certs/traefik-client.crt
-          keyFile: /certs/traefik-client.key
+        - certFile: /mesh/current/traefik-client.crt
+          keyFile: /mesh/current/traefik-client.key
   routers:
     connect-health:
       entryPoints: [websecure]

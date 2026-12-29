@@ -6,17 +6,22 @@ The local update assistant compares an existing installation with a published,
 self-describing deployment bundle before it changes anything. It preserves valid
 local settings, checks required environment variables, creates a verified Restic
 recovery set, and starts the selected release only after explicit approval.
+The same update installs the shell command, the Python assistant, the other
+bundled scripts and Compose files. There is no separate CLI package or npm
+dependency. The running assistant finishes the transaction. Validation and
+startup use the newly installed command.
 
 ## Requirements
 
 - An installation made from a deployment bundle that contains
-  `common/scripts/deployment_update.py`. For an older installation, extract the
-  reviewed target bundle separately and run its assistant directly for the first
-  update; it uses the target bundle's verified backup implementation without
-  replacing the installed helper first:
+  `common/scripts/deployment_update.py`. If the installed assistant predates
+  policy merging or Website preservation, use the assistant from a separately
+  extracted, reviewed target bundle for both the first check and the approved
+  run. This keeps the installed templates available for the comparison. For
+  example, check a Home installation with the following command.
 
   ```bash
-  python3 /media/openparrot/common/scripts/deployment_update.py \
+  python3 -I -B /media/openparrot/common/scripts/deployment_update.py \
     --root /opt/openparrot --scenario home \
     --catalog-file /media/openparrot-deployment-release.json --check
   ```
@@ -24,7 +29,7 @@ recovery set, and starts the selected release only after explicit approval.
   Fish:
 
   ```fish
-  bash -c 'python3 /media/openparrot/common/scripts/deployment_update.py \\
+  bash -c 'python3 -I -B /media/openparrot/common/scripts/deployment_update.py \\
     --root /opt/openparrot --scenario home \\
     --catalog-file /media/openparrot-deployment-release.json --check'
   ```
@@ -67,8 +72,12 @@ pull images or restart containers. It reports:
 
 - installed and target release identities;
 - detected and required PostgreSQL major versions;
-- managed files that change or disappear;
-- local modifications to files owned by the installed release;
+- CLI, script, Compose and backend image changes, including managed files to remove;
+- conflicts with local edits, deleted files or a local file at a new release path;
+- changes and retained overrides in the selected scenario's `openparrot-policy.json`;
+- earliest internal mesh certificate expiry and the state of a matching systemd renewal timer, if present;
+- systemd autostart registration and any recommended refresh;
+- backup file permissions and repository configuration, without contacting Restic;
 - environment values that change, while hiding secrets;
 - unknown local variables, which are retained;
 - missing, placeholder, invalid or conditionally required variables; and
@@ -76,11 +85,42 @@ pull images or restart containers. It reports:
 
 Configuration uses a three-way comparison. A local customization remains local.
 A value still equal to the installed release default receives a changed release
-default. Image references are release-owned and move to the published digests.
+default. Backend image references move to the published digests.
 New settings receive the new default. Secrets are not displayed and an existing
 credential is never regenerated merely because the template changed.
 The normal view lists changes and the number of unchanged settings. `--details`
-shows the complete current/proposed comparison while still masking secrets.
+shows the current and proposed known environment values with secrets masked.
+Unknown variables appear by name only.
+
+For `openparrot-policy.json`, the assistant compares nested settings individually
+and treats each array as a single value. It adds new settings and retires a
+removed setting only if its value still matches the previous default. Modified
+or unknown settings stay in place. Incompatible local types and ambiguous JSON
+keys block the update. Details show setting paths and actions without values.
+The active policy must be a regular file with mode `0644`. Changed policies are
+formatted as JSON. Unchanged policies keep their original bytes.
+
+The assistant trusts a previous template only when its checksum matches the
+installed receipt. Without that baseline it retains existing local settings
+and adds missing defaults. Release-managed backend images still advance.
+Only the selected scenario's active configuration is merged. The assistant
+reads `openparrot-backup.env` as data and leaves it, certificates, private keys,
+JWT state and application data outside the managed file inventory. The
+certificate preview reads public mesh certificates. Renewal and timer setup
+remain separate operations.
+
+When a registered autostart helper or unit needs a refresh, review the printed
+`sudo` command and run it separately after the update succeeds. It restarts
+the stack. The updater never installs privileged files itself. See
+[host autostart](host-autostart.md).
+
+Manage the Website image separately. Both `update --check` and `update` leave
+`OPENPARROT_WEBSITE_IMAGE` out of the comparison and digest checks. The update
+keeps your local reference, including a tag such as `:latest`, and skips the
+Website download. On Cloud and Local Images, keep that image available in
+Docker before approving the update. Compose still needs a working Website
+service for Traefik to start. A standalone `pull` still includes Website
+when the service is enabled.
 
 If an installation predates deployment receipts, the assistant permits adoption
 only when the release explicitly allows its installed backend source revision
@@ -105,8 +145,9 @@ bash -c './openparrot home update'
 The assistant first asks for any missing required values and recalculates the
 plan. Type the displayed `UPDATE <version>` phrase only after reviewing it.
 Automation may use `--yes`, but should first retain the output of a successful
-`--check` from the same release catalog. The assistant rechecks the `.env` after
-acquiring its lock; concurrent configuration changes abort the operation.
+`--check` from the same release catalog. The assistant rechecks managed files,
+`.env` and the active policy after acquiring its lock and again after backup.
+Concurrent edits abort the installation.
 
 After approval it:
 
@@ -114,21 +155,28 @@ After approval it:
    `<scenario>/.deployment-updates/<update-id>/`;
 2. stops application writers and creates one Restic recovery set tagged
    `backup-set-<update-id>`;
-3. backs up `.env`, runtime certificates excluding offline authorities, JWT state, application files and four PostgreSQL custom-format dumps;
+3. backs up `.env`, `openparrot-policy.json`, runtime certificates excluding offline authorities, JWT state, application files and four PostgreSQL custom-format dumps;
 4. reads back database streams and runs `restic check --read-data` for the
    repository;
-5. atomically installs managed files and the merged `.env`;
-6. validates configuration, pulls the ordinary service images, and starts Compose
+5. installs managed files and the merged configuration using atomic file replacements;
+6. validates configuration, pulls the service images except Website, and starts Compose
    with health waiting; and
 7. records `verified` only after those checks pass.
 
 Normal retention preserves recovery sets through the `openparrot-update-protected` tag. Release them through an explicit, reviewed retention procedure after the deployment is accepted. Keep offline CA private keys through their separate offline recovery process. Cloud ACME keys are also reprovisioned instead of restored.
 
-If activation fails, the assistant restores the previous deployment files and
-`.env` from its protected transaction copy and starts the previous release. The
-journal ends as `recovered` or `recovery-required`. Supported automatic updates
-do not contain data migrations. If recovery is required, keep services in
-maintenance and use the displayed recovery-set identifier with the documented
+If validation or image download fails before startup, the assistant restores the
+previous deployment files, `.env` and any changed policy from the protected
+transaction copy and tries to restart the previous release. If startup itself
+fails, it tries to stop the candidate and records `recovery-required`. It leaves
+the candidate files in place because services may have written data.
+
+An interrupted or unresolved update blocks the next update. Inspect
+`<scenario>/.deployment-updates/<update-id>/journal.json` and verify the actual
+service state. Keep services in maintenance during recovery. After completing
+and verifying manual recovery, archive the entire unresolved transaction
+directory in protected storage outside `.deployment-updates`. It contains
+secrets. Use the displayed recovery-set identifier with the documented
 [backup and restore procedure](backup-and-restore.md). Do not restore old data
 after new external activity without evaluating data loss and duplicate actions.
 

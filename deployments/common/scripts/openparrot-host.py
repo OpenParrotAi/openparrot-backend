@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install and operate the opt-in systemd bootstrap; never execute dotenv as code."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -174,13 +175,88 @@ def install(args):
         if any(previous.get(key) != config[key] for key in ('root', 'operator', 'scenario')):
             fail('another stack is registered; remove its host registration explicitly first')
     install_file(PROGRAM, Path(__file__).read_text(), 0o755)
-    install_file(CONFIG, json.dumps(config, indent=2) + '\n')  # Non-secret registration only.
-    for name, content in units(config).items():
+    rendered = units(config)
+    for name, content in rendered.items():
         install_file(Path('/etc/systemd/system') / name, content)
+    config['unitSha256'] = {name: hashlib.sha256(content.encode()).hexdigest()
+                            for name, content in rendered.items()}
+    install_file(CONFIG, json.dumps(config, indent=2) + '\n')  # Non-secret registration only.
     subprocess.run(['systemctl', 'daemon-reload'], check=True)
     subprocess.run(['systemctl', 'enable', 'docker.service', 'openparrot-stack.service'], check=True)
     subprocess.run(['systemctl', 'restart', '--no-block', 'openparrot-stack.service'], check=True)
     print('Autostart registered. Check: systemctl status openparrot-stack.service')
+
+
+def renewal_units(root, scenario, uid):
+    if scenario not in SCENARIOS[1:] or not re.fullmatch(r"/[a-zA-Z0-9_./ -]+", str(root)):
+        fail("unsafe scenario or systemd deployment path")
+    name = f"openparrot-pki-{scenario}"
+    return {
+        name + ".service": f"""[Unit]
+Description=Renew OpenParrot internal certificates for {scenario}
+After=docker.service
+
+[Service]
+Type=oneshot
+User={uid}
+SupplementaryGroups=10001
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=15min
+ExecStart="{root}/openparrot" {scenario} pki-renew --scheduled
+""",
+        name + ".timer": f"""[Unit]
+Description=Daily OpenParrot certificate check for {scenario}
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
+"""}
+
+
+def pki_timer(args):
+    if os.geteuid() != 0:
+        fail("timer installation requires sudo")
+    root = Path(args.root).resolve(strict=True)
+    name = f"openparrot-pki-{args.scenario}"
+    unit_dir = Path("/etc/systemd/system")
+    service = unit_dir / (name + ".service")
+    if service.is_symlink() or (service.exists() and f'ExecStart="{root}/openparrot" ' not in service.read_text()):
+        fail("another deployment is already registered for this scenario")
+    if args.mode == "disable":
+        subprocess.run(["systemctl", "disable", "--now", name + ".timer"], check=True)
+        return
+    scenario = root / args.scenario
+    certs = scenario / "certs"
+    uid = (scenario / ".env").lstat().st_uid
+    if uid in (10001, 10002) or (scenario / ".env").is_symlink():
+        fail("unsafe deployment operator")
+    for path in (scenario, certs, certs / "online"):
+        info = path.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o022:
+            fail("unsafe deployment directory")
+    if uid == 0:
+        for path in [*root.parents, root, scenario, root / "common", root / "common/scripts",
+                     root / "openparrot", root / "common/scripts/mesh_pki.py"]:
+            info = path.lstat()
+            if info.st_uid or info.st_mode & 0o022 or stat.S_ISLNK(info.st_mode):
+                fail("root-operated renewal requires protected root-owned deployment paths")
+    if any((certs / path).exists() for path in ("authority", "internal-ca.key")):
+        fail("move the root CA signing directory offline before enabling renewal")
+    key = (certs / "online/intermediate.key").lstat()
+    if (not stat.S_ISREG(key.st_mode) or key.st_mode & 0o077 or key.st_uid != uid
+            or not (certs / "intermediate.crt").is_file()):
+        fail("run pki-setup as the deployment operator first")
+    for filename, content in renewal_units(root, args.scenario, uid).items():
+        install_file(unit_dir / filename, content)
+    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    subprocess.run(["systemctl", "enable", "--now", name + ".timer"], check=True)
+    print(f"Daily renewal enabled. Check journalctl -u {name}.service")
 
 
 def main():
@@ -192,7 +268,14 @@ def main():
     setup.add_argument('--scenario', choices=SCENARIOS, default='source')
     for action in ('start-stack', 'stop-stack'):
         actions.add_parser(action)
+    timer = actions.add_parser("pki-timer")
+    timer.add_argument("--root", required=True)
+    timer.add_argument("--scenario", choices=SCENARIOS[1:], required=True)
+    timer.add_argument("mode", choices=["enable", "disable"])
     args = parser.parse_args()
+    if args.action == "pki-timer":
+        pki_timer(args)
+        return
     if args.action == 'install':
         install(args)
         return

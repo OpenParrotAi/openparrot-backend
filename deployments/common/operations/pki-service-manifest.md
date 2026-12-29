@@ -17,6 +17,8 @@ certs/
   identity.key
   monitor.crt
   monitor.key
+  workspace.crt
+  workspace.key
   egress.crt
   egress.key
   traefik-client.crt
@@ -33,7 +35,9 @@ certs/
     *.csr
 ```
 
-Only `internal-ca.crt` and the relevant service's own `.crt`/`.key` pair are private-credential runtime mounts. Connect additionally receives the public `traefik-client.crt` fingerprint anchor, never its key. Move `authority/` to offline storage after issuance; it must never be mounted into a service or Traefik container.
+The host mounts only `certs/live/<service>` read-only at `/mesh` for each service. The relative link `current` selects a complete generation. The leaf pair uses hard links to the scenario files. Each `trust.pem` starts with the public root and optionally includes the public intermediate. Connect also receives the public Traefik certificate. Monitor receives expiration dates in `expiry.json`. Traefik watches the versioned file paths in its dynamic configuration.
+
+The optional two-year issuer uses `certs/intermediate.crt` and `certs/online/intermediate.key`. Keep the latter at mode 0600 in a private directory. Neither the online issuer key nor the offline root key belongs in a mount. See [renewal and recovery](internal-pki.md).
 
 The home scenario additionally requires:
 

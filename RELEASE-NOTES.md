@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.9.8]
+
+- Guided updates now report CLI and autostart changes, merge verified defaults into nested deployment policies, protect operator-managed Website images and detect incomplete update transactions.
+
+- Add optional daily mesh renewal with a two-year intermediate CA, live certificate reload, service health checks, rollback and expiry reporting for all four deployment scenarios.
+
+- Exclude `OPENPARROT_WEBSITE_IMAGE` from guided update plans, digest checks and image pulls. Preserve local Website tags and digests, including with older release schemas.
+
+- Use `smoke --health-only` in cloud startup guides. List the token, user ID and agent ID variables when the integration key gets a 403.
+
 ## [0.9.7]
 
 - Update the exact Ubuntu 24.04 source and license records required by the backend service image inventories.

@@ -157,7 +157,21 @@ esac
         result = self.run_smoke(SMOKE_MESSAGE_STATUS='403')
         self.assertNotEqual(0, result.returncode)
         self.assertIn('expected 202, got 403', result.stderr)
-        self.assertIn('OPENPARROT_SMOKE_ACCESS_TOKEN', result.stderr)
+        self.assertIn('smoke --health-only', result.stderr)
+        for variable in ('ACCESS_TOKEN', 'USER_ID', 'AGENT_ID'):
+            self.assertIn('OPENPARROT_SMOKE_' + variable, result.stderr)
+        self.assertNotIn('test-only-client', result.stderr)
+
+    def test_user_token_forbidden_reports_access_failure_without_retrying_with_key(self):
+        result = self.run_smoke(
+            SMOKE_MESSAGE_STATUS='403', OPENPARROT_SMOKE_ACCESS_TOKEN='test.user.token',
+            OPENPARROT_SMOKE_USER_ID='test-user', OPENPARROT_SMOKE_AGENT_ID='test-agent',
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn('expected 202, got 403', result.stderr)
+        self.assertIn('access to the selected agent', result.stderr)
+        self.assertNotIn('test.user.token', result.stderr)
+        self.assertEqual('Authorization: Bearer test.user.token', self.captured.read_text().splitlines()[0])
 
     def test_user_token_requires_a_user_and_agent(self):
         result = self.run_smoke(OPENPARROT_SMOKE_ACCESS_TOKEN='test.user.token')

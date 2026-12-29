@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -27,6 +28,14 @@ DEFAULT_CATALOG = "https://github.com/OpenParrotAi/openparrot-backend/releases/l
 MAX_CATALOG_BYTES = 1024 * 1024
 MAX_BUNDLE_BYTES = 512 * 1024 * 1024
 SCENARIOS = ("local-images", "home", "cloud-cloudflare", "cloud-namecheap")
+WEBSITE_IMAGE = "OPENPARROT_WEBSITE_IMAGE"
+CLI_FILES = {"openparrot", "common/scripts/deployment_update.py"}
+POLICY_DEFAULT = "common/operations/openparrot-policy.example.json"
+HOST_HELPER = "common/scripts/openparrot-host.py"
+HOST_CONFIG = Path("/etc/openparrot/host.json")
+HOST_PROGRAM = Path("/usr/local/libexec/openparrot/openparrot-host.py")
+UNITS = Path("/etc/systemd/system")
+MISSING = object()
 PLACEHOLDERS = ("__GENERATE__", "__CONFIGURE", "__SCENARIO", "replace-with-", "example.invalid")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?")
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -67,12 +76,28 @@ def parse_version(value):
 
 
 def validate_relative_path(value):
-    if not isinstance(value, str) or not value or "\\" in value or "\x00" in value:
+    if not isinstance(value, str) or not value or "\\" in value or not value.isprintable():
         raise UpdateError("release contains an invalid file path")
     path = PurePosixPath(value)
-    if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
+    if path.as_posix() != value or not path.parts or path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
         raise UpdateError("release contains an unsafe file path")
     return path
+
+
+def validate_managed_path(relative):
+    path = validate_relative_path(relative)
+    if (path.name in {".env", "openparrot-policy.json", "openparrot-backup.env", "deployment-release.json"}
+            or path.suffix in {".key", ".p12", ".pfx"}
+            or (path.parts[0] in SCENARIOS and len(path.parts) > 1
+                and path.parts[1] in {"certs", "jwt", "data", "workspace", "agent-workspaces",
+                                      "route-data", "traefik", ".deployment-updates"})):
+        raise UpdateError("release inventory may not manage runtime configuration, credentials or data")
+    return path
+
+
+def is_secret(key, metadata):
+    return metadata.get("secret") is True or any(
+        marker in key.upper() for marker in ("PASSWORD", "API_KEY", "TOKEN", "SECRET", "PRIVATE_KEY"))
 
 
 def deployment_path(root, relative, *, create_parents=False):
@@ -261,14 +286,12 @@ def validate_release_tree(stage, catalog, scenario):
     if actual != set(inventory):
         raise UpdateError("deployment bundle contents differ from its manifest")
     for relative, metadata in inventory.items():
-        path = stage.joinpath(*validate_relative_path(relative).parts)
+        path = stage.joinpath(*validate_managed_path(relative).parts)
         if (not isinstance(metadata, dict) or not DIGEST.fullmatch(str(metadata.get("sha256", "")))
                 or metadata.get("mode") not in (0o644, 0o755)):
             raise UpdateError("deployment manifest contains invalid file metadata")
         if sha256(path) != metadata["sha256"]:
             raise UpdateError("deployment bundle file checksum is invalid")
-        if relative.endswith(("/.env", ".key", ".p12", ".pfx")):
-            raise UpdateError("deployment bundle contains runtime credentials")
     schema_path = stage / "common/environment-schema.json"
     schema = load_json(schema_path.read_bytes(), "environment schema")
     try:
@@ -305,6 +328,8 @@ def value_required(metadata, values):
 def validate_values(values, schema):
     errors = []
     for key, metadata in schema.items():
+        if key == WEBSITE_IMAGE:
+            continue
         if not isinstance(metadata, dict):
             raise UpdateError("environment schema contains invalid variable metadata")
         value = values.get(key, "")
@@ -327,7 +352,18 @@ def validate_values(values, schema):
     return errors
 
 
-def build_environment_plan(root, stage, scenario, schema, supplied=None, *, trusted_defaults=True):
+def verified_template(root, receipt, relative):
+    baseline = receipt and receipt["managedFiles"].get(relative)
+    if baseline:
+        template = deployment_path(root, relative)
+        if template.is_file() and template.stat().st_nlink == 1:
+            content = template.read_bytes()
+            if hashlib.sha256(content).hexdigest() == baseline["sha256"]:
+                return content
+    return None
+
+
+def build_environment_plan(root, stage, scenario, schema, supplied=None, *, receipt=None):
     supplied = supplied or {}
     current_path = root / scenario / ".env"
     if not current_path.is_file() or current_path.is_symlink() or current_path.stat().st_nlink != 1:
@@ -337,42 +373,47 @@ def build_environment_plan(root, stage, scenario, schema, supplied=None, *, trus
         raise UpdateError("installed .env must be operator-owned and inaccessible to group or other users")
     current_bytes = current_path.read_bytes()
     current = parse_dotenv(current_bytes, "installed .env")
-    old_defaults_path = deployment_path(root, f"{scenario}/defaults/openparrot.env")
-    if old_defaults_path.is_file() and old_defaults_path.stat().st_nlink == 1:
-        old_defaults = parse_dotenv(old_defaults_path.read_bytes(), "installed defaults")
-    elif trusted_defaults:
-        raise UpdateError("installed release defaults are missing or unsafe")
-    else:
-        old_defaults = {}
+    template = verified_template(root, receipt, f"{scenario}/defaults/openparrot.env")
+    old_defaults = parse_dotenv(template, "installed defaults") if template is not None else {}
     new_defaults = parse_dotenv((stage/scenario/"defaults/openparrot.env").read_bytes(), "release defaults")
     desired = dict(current)
     changes, comparison = [], []
     for key, target in new_defaults.items():
+        # Older bundles mark the operator's Website image as release-owned.
+        if key == WEBSITE_IMAGE:
+            continue
         metadata = schema.get(key)
-        if metadata is None:
-            raise UpdateError(f"environment schema is missing {key}")
+        if not isinstance(metadata, dict):
+            raise UpdateError(f"environment schema lacks valid metadata for {key}")
         before = current.get(key)
-        if metadata.get("updatePolicy") == "release":
+        secret = is_secret(key, metadata)
+        flag = metadata.get("type") == "boolean" and before in ("true", "false")
+        if secret and before and key not in supplied and not flag:
+            after, reason = before, "Zugangsdaten beibehalten"
+        elif metadata.get("updatePolicy") == "release":
             after, reason = target, "Vom Release verwaltet"
         elif key in supplied:
             after, reason = supplied[key], "Benutzereingabe"
         elif before is None:
             after, reason = target, "Neue Einstellung"
-        elif (trusted_defaults and key in old_defaults and before == old_defaults[key]
-              and target != old_defaults[key]):
-            after, reason = target, "Neuer Standardwert"
+        elif key in old_defaults and before == old_defaults[key]:
+            after, reason = target, "Neuer Standardwert" if target != before else "Standardwert unverändert"
         else:
             after, reason = before, "Lokale Einstellung beibehalten"
         desired[key] = after
         entry = {"key": key, "before": before, "after": after,
-                 "secret": metadata.get("secret") is True, "reason": reason}
+                 "secret": secret or key.endswith(("_EMAIL", "_USER", "_USER_ID")) or any(
+                     re.search(r"://[^/]*@|[?&][^=]+=|[\x00-\x1f]", value or "") for value in (before, after)),
+                 "local": before is not None and before == after and before != old_defaults.get(key),
+                 "reason": reason}
         comparison.append(entry)
         if before != after:
             changes.append(entry)
-    unknown = sorted(set(current) - set(new_defaults))
+    unknown = sorted(set(current) - set(new_defaults) - {WEBSITE_IMAGE})
     errors = validate_values(desired, schema)
     updates = {change["key"]: change["after"] for change in changes}
     return {
+        "trustedDefaults": template is not None,
         "currentPath": current_path,
         "currentBytes": current_bytes,
         "currentHash": hashlib.sha256(current_bytes).hexdigest(),
@@ -384,8 +425,95 @@ def build_environment_plan(root, stage, scenario, schema, supplied=None, *, trus
         "comparison": comparison,
         "unknown": unknown,
         "errors": errors,
-        "resultBytes": rewrite_dotenv(current_bytes, updates),
+        "resultBytes": rewrite_dotenv(current_bytes, updates) if updates else current_bytes,
     }
+
+
+def read_policy(data, label):
+    def check(value):
+        if isinstance(value, dict):
+            keys = {key.casefold() for key in value}
+            if len(keys) != len(value) or any(not key or ":" in key or not key.isprintable() for key in keys):
+                raise UpdateError(f"{label} contains ambiguous configuration keys")
+            for child in value.values():
+                check(child)
+        elif isinstance(value, list):
+            for item in value:
+                check(item)
+
+    try:
+        document = load_json(data, label)
+        if not isinstance(document, dict) or not isinstance(document.get("OpenParrot"), dict):
+            raise UpdateError(f"{label} needs an OpenParrot object")
+        check(document)
+        json.dumps(document, allow_nan=False, ensure_ascii=False).encode()
+        return document
+    except (RecursionError, ValueError) as error:
+        raise UpdateError(f"{label} is not valid policy JSON") from error
+
+
+def merge_policy(old, current, target):
+    """Only retire or change settings proven to match the installed release."""
+    changes = []
+    preserved = []
+
+    def same(a, b):
+        # Python considers True == 1, but those settings have different JSON types.
+        return (a is b or (a is not MISSING and b is not MISSING and type(a) is type(b)
+                           and json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)))
+
+    def visit(path, before, local, new):
+        if local is MISSING and isinstance(new, dict) and new:
+            local = {}
+        if isinstance(local, dict) and (isinstance(new, dict) or new is MISSING):
+            previous = before if isinstance(before, dict) else {}
+            incoming = new if isinstance(new, dict) else {}
+            result = {}
+            for key in dict.fromkeys([*local, *incoming]):
+                merged = visit(path + (key,), previous.get(key, MISSING),
+                               local.get(key, MISSING), incoming.get(key, MISSING))
+                if merged is not MISSING:
+                    result[key] = merged
+            if new is MISSING and not result and isinstance(before, dict):
+                return MISSING
+            return result
+        if same(local, new):
+            return local
+        if local is MISSING or same(local, before):
+            reason = "neu" if local is MISSING else "entfernt" if new is MISSING else "neuer Standard"
+            changes.append((".".join(path), reason))
+            return new
+        if new is not MISSING and type(local) is not type(new):
+            raise UpdateError("local policy type conflicts with release at " + ".".join(path))
+        preserved.append(".".join(path))
+        return local
+
+    result = visit((), old, current, target)
+    return result, changes, preserved
+
+
+def plan_policy(root, stage, scenario, receipt, files):
+    relative = f"{scenario}/openparrot-policy.json"
+    active = deployment_path(root, relative)
+    if not active.is_file() or active.stat().st_nlink != 1:
+        raise UpdateError(f"missing or unsafe {relative}; restore the active policy first")
+    info = active.stat()
+    if stat.S_IMODE(info.st_mode) != 0o644:
+        raise UpdateError(f"{relative} must have mode 0644")
+    data = active.read_bytes()
+    files["observed"][relative] = {"sha256": hashlib.sha256(data).hexdigest(),
+                                   "mode": 0o644, "uid": info.st_uid, "gid": info.st_gid}
+    current = read_policy(data, "active policy")
+    target = read_policy((stage/POLICY_DEFAULT).read_bytes(), "release policy")
+    template = verified_template(root, receipt, POLICY_DEFAULT)
+    previous = read_policy(template, "installed policy defaults") if template is not None else {}
+    merged, changes, preserved = merge_policy(previous, current, target)
+    result = data
+    if merged != current or changes:
+        result = (json.dumps(merged, ensure_ascii=False, indent=2) + "\n").encode()
+        read_policy(result, "merged policy")
+    files["policy"] = {"path": relative, "changes": changes, "preserved": preserved,
+                       "trustedDefaults": bool(previous), "resultBytes": result if result != data else None}
 
 
 def validate_target_compose(stage, scenario, env_bytes):
@@ -412,16 +540,17 @@ def validate_target_compose(stage, scenario, env_bytes):
 
 def load_receipt(root):
     path = root / "deployment-release.json"
-    if not path.exists():
+    if not path.exists() and not path.is_symlink():
         return None
     if not path.is_file() or path.is_symlink() or path.stat().st_nlink != 1:
         raise UpdateError("installed release receipt is unsafe")
     receipt = load_json(path.read_bytes(), "installed release receipt")
-    if receipt.get("schemaVersion") != 1 or not isinstance(receipt.get("managedFiles"), dict):
+    if (not isinstance(receipt, dict) or receipt.get("schemaVersion") != 1
+            or not isinstance(receipt.get("managedFiles"), dict)):
         raise UpdateError("installed release receipt is unsupported")
     parse_version(receipt.get("releaseVersion"))
     for relative, metadata in receipt["managedFiles"].items():
-        validate_relative_path(relative)
+        validate_managed_path(relative)
         if (not isinstance(metadata, dict) or not DIGEST.fullmatch(str(metadata.get("sha256", "")))
                 or metadata.get("mode") not in (0o644, 0o755)):
             raise UpdateError("installed release receipt has invalid file metadata")
@@ -446,6 +575,7 @@ def managed_plan(root, stage, target_manifest, receipt):
     }
     target = target_manifest["managedFiles"]
     for relative, metadata in target.items():
+        validate_managed_path(relative)
         destination = deployment_path(root, relative)
         if (destination.is_symlink() or (destination.exists() and not destination.is_file())
                 or (destination.exists() and destination.stat().st_nlink != 1)):
@@ -455,10 +585,12 @@ def managed_plan(root, stage, target_manifest, receipt):
         observed[relative] = {"sha256": actual, "mode": actual_mode}
         if actual != metadata["sha256"] or actual_mode != metadata["mode"]:
             changed.append(relative)
+            if actual is not None and receipt and relative not in receipt["managedFiles"]:
+                local_changes.append(relative)
     if receipt:
         previous = receipt["managedFiles"]
         for relative, metadata in previous.items():
-            validate_relative_path(relative)
+            validate_managed_path(relative)
             destination = deployment_path(root, relative)
             actual = sha256(destination) if destination.is_file() and not destination.is_symlink() else None
             actual_mode = stat.S_IMODE(destination.stat().st_mode) if destination.is_file() else None
@@ -504,7 +636,7 @@ def run(command, label, *, environment=None, timeout=7200):
         raise UpdateError(f"{label} failed; inspect the local service logs")
 
 
-def recovery_environment(root, scenario, identifier):
+def backup_settings(root, scenario):
     path = root/scenario/"openparrot-backup.env"
     if (not path.is_file() or path.is_symlink() or path.stat().st_nlink != 1
             or stat.S_IMODE(path.stat().st_mode) != 0o600
@@ -514,6 +646,11 @@ def recovery_environment(root, scenario, identifier):
     for key in configured:
         if not key.startswith(("RESTIC_", "AWS_", "OPENPARROT_BACKUP_")):
             raise UpdateError(f"backup environment contains unsupported variable {key}")
+    return configured
+
+
+def recovery_environment(root, scenario, identifier):
+    configured = backup_settings(root, scenario)
     environment = {key: value for key, value in os.environ.items()
                    if not key.startswith(("RESTIC_", "AWS_", "OPENPARROT_BACKUP_"))}
     environment.update(configured)
@@ -549,8 +686,12 @@ def verify_inspected_state(root, env_plan, file_plan):
         raise UpdateError("configuration changed after inspection; check the update again")
     for relative, expected in file_plan["observed"].items():
         path = deployment_path(root, relative)
+        if path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
+            raise UpdateError("deployment path changed after inspection; check the update again")
         actual = {"sha256": sha256(path) if path.is_file() else None,
                   "mode": stat.S_IMODE(path.stat().st_mode) if path.is_file() else None}
+        if "uid" in expected and path.is_file():
+            actual.update(uid=path.stat().st_uid, gid=path.stat().st_gid)
         if actual != expected:
             raise UpdateError("deployment files changed after inspection; check the update again")
 
@@ -584,7 +725,12 @@ def install_release(root, stage, manifest, env_plan, file_plan):
     atomic_write(receipt, (stage/"deployment-release.json").read_bytes(), 0o644,
                  receipt.stat() if receipt.exists() else None)
     env_path = env_plan["currentPath"]
-    atomic_write(env_path, env_plan["resultBytes"], 0o600, env_path.stat(), preserve_mode=True)
+    if env_plan["currentBytes"] != env_plan["resultBytes"]:
+        atomic_write(env_path, env_plan["resultBytes"], 0o600, env_path.stat(), preserve_mode=True)
+    policy = file_plan.get("policy")
+    if policy and policy["resultBytes"] is not None:
+        path = deployment_path(root, policy["path"])
+        atomic_write(path, policy["resultBytes"], 0o644, path.stat(), preserve_mode=True)
 
 
 def restore_transaction(root, state, changed, env_path):
@@ -601,10 +747,115 @@ def restore_transaction(root, state, changed, env_path):
     atomic_write(env_path, saved_env.read_bytes(), 0o600, env_path.stat(), preserve_mode=True)
 
 
+def host_update(root, scenario, stage):
+    """Inspect registration and target bytes without running code from the download."""
+    try:
+        if not HOST_CONFIG.exists():
+            return "nicht registriert", None
+        if not HOST_CONFIG.is_file() or HOST_CONFIG.is_symlink():
+            return "Registrierung prüfen", None
+        registration = load_json(HOST_CONFIG.read_bytes(), "host registration")
+        if not isinstance(registration, dict):
+            return "Registrierung prüfen", None
+        if registration.get("root") != str(root) or registration.get("scenario") != scenario:
+            return "andere Installation", None
+        operator = registration.get("operator")
+        if not isinstance(operator, str) or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_.-]*", operator):
+            return "Betreiberkonto prüfen", None
+        unit = UNITS/"openparrot-stack.service"
+        hashes = registration.get("unitSha256")
+        if (HOST_PROGRAM.is_file() and not HOST_PROGRAM.is_symlink()
+                and sha256(HOST_PROGRAM) == sha256(stage/HOST_HELPER)
+                and isinstance(hashes, dict) and unit.is_file() and not unit.is_symlink()
+                and hashes.get(unit.name) == sha256(unit)):
+            return "aktuell", None
+        command = shlex.join(["sudo", "python3", "-I", "-B", str(root/HOST_HELPER), "install",
+                              "--root", str(root), "--operator", operator, "--scenario", scenario])
+        return "Aktualisierung empfohlen", command
+    except (OSError, UpdateError):
+        return "nicht prüfbar", None
+
+
+def certificate_status(root, scenario):
+    certs = root/scenario/"certs"
+    names = "internal-ca connect route session settings identity monitor egress workspace traefik-client".split()
+    if (certs/"intermediate.crt").exists():
+        names.append("intermediate")
+    try:
+        if certs.is_symlink():
+            return "nicht prüfbar"
+        ends = []
+        for name in names:
+            path = certs/(name+".crt")
+            if not path.is_file() or path.is_symlink():
+                return f"fehlt oder unsicher ({name})"
+            value = subprocess.check_output(["openssl", "x509", "-in", str(path), "-noout", "-enddate"],
+                                            stderr=subprocess.DEVNULL, timeout=5, text=True)
+            end = datetime.strptime(value.strip(), "notAfter=%b %d %H:%M:%S %Y GMT")
+            ends.append((end.replace(tzinfo=timezone.utc), name))
+        end, name = min(ends)
+        days = (end - datetime.now(timezone.utc)).days
+        return f"abgelaufen ({name})" if days < 0 else f"{days} Tage bis zum ersten Ablauf ({name})"
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "nicht prüfbar"
+
+
+def renewal_status(root, scenario):
+    name = f"openparrot-pki-{scenario}"
+    service = UNITS/(name+".service")
+    try:
+        if not service.is_file() or not (UNITS/(name+".timer")).is_file():
+            return "nicht eingerichtet"
+        if f'ExecStart="{root}/openparrot" {scenario} pki-renew --scheduled' not in service.read_text().splitlines():
+            return "Zuordnung prüfen"
+        result = subprocess.run(["systemctl", "is-active", name+".timer"], timeout=5, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        return {"active": "aktiv", "inactive": "inaktiv", "failed": "Fehler"}.get(
+            result.stdout.strip(), "nicht prüfbar")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "nicht prüfbar"
+
+
+def display_summary(environment, files, details):
+    affected = set(files["changed"] + files["remove"])
+    scripts = sum(path.startswith("common/scripts/") for path in affected - CLI_FILES)
+    compose = sum(path.endswith("/compose.yml") or path.startswith("common/compose/") for path in affected)
+    images = sum(change["key"].endswith("_IMAGE") for change in environment["changes"])
+    settings = [item for item in environment["comparison"] if not item["key"].endswith("_IMAGE")]
+    added = sum(item["before"] is None for item in settings)
+    updated = sum(item["before"] is not None and item["after"] != item["before"] for item in settings)
+    local = sum(item["local"] for item in settings)
+    secrets = sum(item["secret"] and bool(item["before"]) and item["before"] == item["after"]
+                  for item in settings)
+    print(f"CLI: {'wird aktualisiert' if CLI_FILES & affected else 'unverändert'}")
+    print(f"Skripte: {scripts} Änderungen | Compose: {compose} Änderungen | Backend-Images: {images} Änderungen")
+    print(f".env: {added} neu, {updated} geändert, {len(settings)-added-updated} unverändert "
+          f"(davon {local} lokal beibehalten, {secrets} geschützte Werte)")
+    if not environment["trustedDefaults"]:
+        print("Keine bestätigte alte .env-Vorlage. Vorhandene lokale Werte bleiben erhalten.")
+    policy = files["policy"]
+    print(f"openparrot-policy.json: {len(policy['changes'])} Änderungen, "
+          f"{len(policy['preserved'])} lokale Einstellungen beibehalten")
+    if not policy["trustedDefaults"]:
+        print("Keine bestätigte alte Policy-Vorlage. Vorhandene Einstellungen bleiben erhalten.")
+    if details:
+        for path, reason in policy["changes"]:
+            print(f"  {path}: {reason}")
+        for path in policy["preserved"]:
+            print(f"  {path}: lokal beibehalten")
+    print(f"Zertifikate: {files['certificates']} | Erneuerung: {files['renewal']}")
+    status, command = files["host"]
+    print(f"systemd-Autostart: {status}")
+    if command:
+        print(f"  Erst nach erfolgreichem Update separat ausführen: {command}")
+    print("Geprüftes Restic-Backup vor der Installation: erforderlich")
+
+
 def display_plan(catalog, environment, files, compatibility, receipt, details=False):
     print(f"\nZielversion: {catalog['releaseVersion']} ({catalog['sourceRevision'][:12]})")
     print(f"Installationsstand: {receipt.get('releaseVersion') if receipt else 'ältere Installation ohne Versionsnachweis'}")
     print(f"PostgreSQL: {compatibility['detectedPostgres'] or 'nicht ermittelbar'}; benötigt: {compatibility['requiredPostgres']}")
+    display_summary(environment, files, details)
     print(f"Deployment-Dateien: {len(files['changed'])} Änderungen, {len(files['remove'])} Entfernungen")
     file_differences = [("ändern", path) for path in files["changed"]] + [
         ("entfernen", path) for path in files["remove"]]
@@ -615,9 +866,16 @@ def display_plan(catalog, environment, files, compatibility, receipt, details=Fa
         if len(shown_files) < len(file_differences):
             print(f"  ... {len(file_differences) - len(shown_files)} weitere (mit --details anzeigen)")
     if files["localChanges"]:
-        print("Lokal geänderte verwaltete Dateien:")
-        for path in files["localChanges"][:20]:
-            print(f"  - {path}")
+        print("Konflikte mit lokalen Dateien:")
+        for path in files["localChanges"]:
+            if path not in receipt["managedFiles"]:
+                reason = "lokale Datei am neuen Release-Pfad"
+            elif files["observed"][path]["sha256"] is None:
+                reason = "lokal entfernt"
+            else:
+                reason = "Inhalt oder Rechte geändert"
+            print(f"  - {path}: {reason}")
+        print("Lokale Anpassungen sichern, mit der installierten Version abgleichen und erneut prüfen.")
     shown = environment["comparison"] if details else environment["changes"]
     if shown:
         print("\nKonfigurationsvergleich:")
@@ -644,7 +902,7 @@ def collect_missing(environment, schema):
         if metadata.get("updatePolicy") == "release":
             continue
         prompt = f"Wert für {key}: "
-        supplied[key] = getpass.getpass(prompt) if metadata.get("secret") else input(prompt)
+        supplied[key] = getpass.getpass(prompt) if is_secret(key, metadata) else input(prompt)
     return supplied
 
 
@@ -681,7 +939,29 @@ def compatibility_plan(catalog, receipt, detected_postgres, installed_revision=N
             "errors": errors, "warnings": warnings}
 
 
+def check_previous_updates(root, scenario):
+    directory = deployment_path(root, f"{scenario}/.deployment-updates")
+    if not directory.exists():
+        return
+    if not directory.is_dir():
+        raise UpdateError("deployment update state directory is unsafe")
+    for transaction in directory.iterdir():
+        if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}", transaction.name):
+            continue
+        path = deployment_path(root, f"{scenario}/.deployment-updates/{transaction.name}/journal.json")
+        if not path.exists():
+            continue  # The journal is created before the backup or any deployment changes.
+        if not path.is_file() or path.stat().st_nlink != 1:
+            raise UpdateError("unsafe deployment update journal")
+        journal = load_json(path.read_bytes(), "deployment update journal")
+        if not isinstance(journal, dict) or journal.get("status") not in {"verified", "recovered", "failed"}:
+            raise UpdateError(f"BLOCKIERT: Update {transaction.name} ist nicht abgeschlossen. "
+                              "Journal prüfen und Wiederherstellung vor dem nächsten Update abschließen.")
+
+
 def execute_update(root, stage, scenario, catalog, manifest, env_plan, file_plan):
+    if file_plan["localChanges"]:
+        raise UpdateError("local changes must be reconciled before updating")
     identifier = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
     scenario_root = root/scenario
     if not scenario_root.is_dir() or scenario_root.is_symlink():
@@ -698,10 +978,14 @@ def execute_update(root, stage, scenario, catalog, manifest, env_plan, file_plan
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
             raise UpdateError("another deployment update is already running") from error
+        check_previous_updates(root, scenario)
         verify_inspected_state(root, env_plan, file_plan)
         state = state_root/identifier
         state.mkdir(mode=0o700)
         all_paths = set(file_plan["changed"] + file_plan["remove"] + ["deployment-release.json"])
+        policy = file_plan.get("policy")
+        if policy and policy["resultBytes"] is not None:
+            all_paths.add(policy["path"])
         snapshot_transaction(root, state, all_paths, env_plan)
         journal_path = state/"journal.json"
         journal = {"schemaVersion": 1, "updateId": identifier, "status": "approved",
@@ -709,6 +993,11 @@ def execute_update(root, stage, scenario, catalog, manifest, env_plan, file_plan
                    "changedFiles": sorted(all_paths), "recoverySet": identifier}
         save_journal(journal_path, journal)
         environment = recovery_environment(root, scenario, identifier)
+        cli_environment = dict(os.environ, OPENPARROT_GUIDED_UPDATE="1")
+        start = [str(root/"openparrot"), scenario, "up", "--wait", "--wait-timeout", "300"]
+        if scenario != "home":
+            # Avoid an implicit registry lookup for a locally supplied :latest tag.
+            start.extend(["--pull", "never"])
         backup_succeeded = False
         files_mutated = False
         services_started = False
@@ -724,13 +1013,14 @@ def execute_update(root, stage, scenario, catalog, manifest, env_plan, file_plan
             install_release(root, stage, manifest, env_plan, file_plan)
             journal["status"] = "activating"
             save_journal(journal_path, journal)
-            run([str(root/"openparrot"), scenario, "validate"], "new configuration validation")
-            run([str(root/"openparrot"), scenario, "pull"], "release image download")
+            run([str(root/"openparrot"), scenario, "validate"], "new configuration validation",
+                environment=cli_environment)
+            run([str(root/"openparrot"), scenario, "pull"], "release image download",
+                environment=cli_environment)
             journal["status"] = "starting-services"
             save_journal(journal_path, journal)
             services_started = True
-            run([str(root/"openparrot"), scenario, "up", "--wait", "--wait-timeout", "300"],
-                "service activation", timeout=600)
+            run(start, "service activation", environment=cli_environment, timeout=600)
             journal["status"] = "verified"
             save_journal(journal_path, journal)
             print(f"Update auf {catalog['releaseVersion']} erfolgreich. Wiederherstellungssatz: {identifier}")
@@ -758,8 +1048,7 @@ def execute_update(root, stage, scenario, catalog, manifest, env_plan, file_plan
             try:
                 if files_mutated:
                     restore_transaction(root, state, all_paths, env_plan["currentPath"])
-                run([str(root/"openparrot"), scenario, "up", "--wait", "--wait-timeout", "300"],
-                    "recovery activation", timeout=600)
+                run(start, "recovery activation", environment=cli_environment, timeout=600)
                 journal["status"] = "recovered"
                 save_journal(journal_path, journal)
                 raise UpdateError(f"update failed and the previous deployment configuration was restored; recovery set: {identifier}") from update_error
@@ -867,30 +1156,49 @@ def main(argv=None):
             safe_extract(bundle_path, work/"extracted", artifact["size"])
             stage = work/"extracted/openparrot"
             manifest, schema = validate_release_tree(stage, catalog, args.scenario)
+            inventory = manifest["managedFiles"]
+            if not CLI_FILES.issubset(inventory) or inventory["openparrot"]["mode"] != 0o755:
+                raise UpdateError("release is missing the executable CLI or its update assistant")
             if args.fresh_install:
                 fresh_install(stage, args.fresh_install, args.scenario, catalog, args.yes, args.check)
                 return 0
+            check_previous_updates(root, args.scenario)
             receipt = load_receipt(root)
             environment = build_environment_plan(
-                root, stage, args.scenario, schema, trusted_defaults=receipt is not None)
+                root, stage, args.scenario, schema, receipt=receipt)
             if environment["errors"] and not args.check:
                 supplied = collect_missing(environment, schema)
                 if supplied:
                     environment = build_environment_plan(
                         root, stage, args.scenario, schema, supplied,
-                        trusted_defaults=receipt is not None)
+                        receipt=receipt)
             compose_error = validate_target_compose(stage, args.scenario, environment["resultBytes"])
             if compose_error:
                 environment["errors"].append(("Compose", compose_error))
             files = managed_plan(root, stage, manifest, receipt)
+            try:
+                plan_policy(root, stage, args.scenario, receipt, files)
+            except UpdateError as error:
+                raise UpdateError(f"BLOCKIERT: openparrot-policy.json prüfen. {error}") from error
+            files["host"] = host_update(root, args.scenario, stage)
+            files["certificates"] = certificate_status(root, args.scenario)
+            files["renewal"] = renewal_status(root, args.scenario)
             compatibility = compatibility_plan(catalog, receipt, postgres_major(),
                                                installed_source_revision(root))
+            try:
+                backup = backup_settings(root, args.scenario)
+            except UpdateError:
+                environment["errors"].append(("openparrot-backup.env", "fehlt, ist unzulässig oder hat unsichere Dateirechte"))
+            else:
+                if not (backup.get("RESTIC_REPOSITORY") or backup.get("OPENPARROT_BACKUP_RESTIC_REPOSITORY")):
+                    environment["errors"].append(("openparrot-backup.env", "Restic-Repository fehlt"))
             if files["localChanges"]:
                 compatibility["errors"].append("Lokal geänderte verwaltete Dateien verhindern ein automatisches Überschreiben")
             display_plan(catalog, environment, files, compatibility, receipt, args.details)
             blocked = compatibility["errors"] or environment["errors"]
             if blocked:
-                print(f"Neuinstallation auf einem separaten Host vorbereiten: ./openparrot {args.scenario} update --fresh-install /opt/openparrot")
+                if not files["localChanges"] and compatibility["errors"]:
+                    print(f"Neuinstallation auf einem separaten Host vorbereiten: ./openparrot {args.scenario} update --fresh-install /opt/openparrot")
                 raise UpdateError("Update kann nicht sicher ausgeführt werden. Die vorhandene Installation bleibt unverändert.")
             if args.check:
                 print("\nPrüfung abgeschlossen; es wurden keine Installationsdateien verändert.")
@@ -903,6 +1211,9 @@ def main(argv=None):
                     print("Update abgebrochen; es wurden keine Installationsdateien verändert.")
                     return 0
             execute_update(root, stage, args.scenario, catalog, manifest, environment, files)
+            if files["host"][1]:
+                print("systemd-Autostart separat aktualisieren (startet den Stack neu):")
+                print(files["host"][1])
             return 0
     except UpdateError as error:
         parser.exit(1, f"openparrot update: {error}\n")

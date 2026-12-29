@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.9.8]
+
+- Use `./openparrot <scenario> update --check --details` to review CLI, Compose, backend images, configuration, mesh expiry and systemd status. Updates preserve local policy overrides and the Website image. For the first upgrade from an older assistant, run the reviewed target bundle’s assistant as described in the guided update instructions.
+
+- You can now check internal certificate expiry and enable automatic renewal. Install the matching bundle and backend images, then follow the internal PKI guide for one-time setup during a maintenance window.
+
+- Backend updates keep your Website image and skip its download. Keep a local copy available for restart.
+
+- Cloud installation guides now check HTTPS before you set up a chat agent. If the full smoke test returns 403, the CLI explains how to retry with an authorized user.
+
 ## [0.9.7]
 
 - Refresh Ubuntu 24.04 OS package source and license evidence for backend release staging.

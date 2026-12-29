@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -23,7 +24,7 @@ public sealed class InternalServiceAuthorizationHandler : DelegatingHandler
     private readonly HttpClient _identityClient;
 
     private readonly SemaphoreSlim _tokenLock = new(1, 1);
-    private readonly Dictionary<string, CachedServiceToken> _cachedTokens = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, CachedServiceToken> _cachedTokens = new(StringComparer.OrdinalIgnoreCase);
 
     public InternalServiceAuthorizationHandler(IConfiguration config, IHostEnvironment hostEnvironment)
         : this(config, hostEnvironment, null)
@@ -46,6 +47,9 @@ public sealed class InternalServiceAuthorizationHandler : DelegatingHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        // Both HTTP requests and the token cache must use the same certificate,
+        // even if the host publishes a new generation during token exchange.
+        using var generation = MeshCertificateGeneration.Pin(_config);
         if (request.Headers.Authorization is null
             && !request.Headers.Contains(OpenParrotSecurity.ApiKeyHeader))
         {
@@ -86,7 +90,7 @@ public sealed class InternalServiceAuthorizationHandler : DelegatingHandler
                     {
                         throw new InvalidOperationException($"Internal request destination '{request.RequestUri}' is not a configured OpenParrot service origin.");
                     }
-                    token = await TryGetAccessTokenAsync(target.Service, target.Origin, authenticationBudget.Token);
+                    token = await TryGetAccessTokenAsync(target.Service, target.Origin + generation?.Version, authenticationBudget.Token);
                 }
                 if (!string.IsNullOrWhiteSpace(token))
                 {
