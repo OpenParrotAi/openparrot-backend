@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.10]
+
+- Backend downloads include the matching Ubuntu SQLite sources for both supported server architectures.
+
 ## [0.9.9]
 
 - Backend downloads include the matching Ubuntu curl sources for both supported server architectures.

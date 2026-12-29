@@ -50,11 +50,11 @@
     },
     "RELEASE-NOTES-DEPLOYMENT.md": {
       "executable": false,
-      "sha256": "219fb9d8b29dddb6f16315f80222549a4fa867f52855e621cfcdbc8ddf9f3889"
+      "sha256": "b670574d6a91de3d0f920b6f8fa4787ae155ffd2833fe0b36435d88e9f6ef00e"
     },
     "RELEASE-NOTES.md": {
       "executable": false,
-      "sha256": "37f53bb80cd86ea3606c713a92eaea97ce2acc553887dce48e6aa72e176662a5"
+      "sha256": "8a1ad46a9b254c612306f2273a89f8842f83a94e30d162aa41e45650807c9713"
     },
     "deployments/.gitignore": {
       "executable": false,
@@ -342,7 +342,7 @@
     },
     "deployments/release-compatibility.json": {
       "executable": false,
-      "sha256": "22f6dafae8ce9e7468835204c160ef3c84c1c7fd3c499166468198ad1834b653"
+      "sha256": "f6c1d93eb65429f4c793e078fb1f56ed3ad4aff464121dec48a4573c60bf638a"
     },
     "deployments/targets.example.json": {
       "executable": false,
@@ -886,7 +886,7 @@
     },
     "release.json": {
       "executable": false,
-      "sha256": "c53439b76ef454b54104c0bd62eea8ffe54e91c60c55a4e9e2bcb7fe9cf000a4"
+      "sha256": "c49bd95b13078047da5dca93c9a384b7e2f68a6688ca7d9a329785354b0a915e"
     },
     "scripts/check_markdown_shell_pairs.py": {
       "executable": false,
@@ -1102,7 +1102,7 @@
     },
     "services/Directory.Build.props": {
       "executable": false,
-      "sha256": "918ea23ed7b69ca258b20f9d6fd77c14163da03f101eeb0052994b9169acd7b9"
+      "sha256": "242cc9e262fd67a061fce911abf174eba8910c48401547b29d0270b48a449715"
     },
     "services/OpenParrot.Connect/ConnectEntryPoint.cs": {
       "executable": false,
@@ -5350,7 +5350,7 @@
     },
     "third-party/container-sources.json": {
       "executable": false,
-      "sha256": "a4e33a285be5f6181abaf23cc517b232dd1e3eba0bb9187873999f3463918de2"
+      "sha256": "307607cd874416941d211072afe7496151805b8d5af77a2bfe661d9e0eff0552"
     },
     "third-party/os-license-supplements.json": {
       "executable": false,

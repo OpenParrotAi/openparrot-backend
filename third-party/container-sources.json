@@ -4025,6 +4025,54 @@
         }
       ]
     },
+    "pkg:deb/ubuntu/libsqlite3-0@3.45.1-1ubuntu2.15?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-29",
+      "review_scope": "Exact Ubuntu package and source version verified against signed Ubuntu indexes and the descriptor SHA-256 checksums.",
+      "source_name": "sqlite3",
+      "source_version": "3.45.1-1ubuntu2.15",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1-1ubuntu2.15.dsc",
+          "sha256": "e69d5d82bd83a8b2c957c84ca1e331a226976ad078b27e258fa3aba35adc9e95"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1-1ubuntu2.15.debian.tar.xz",
+          "sha256": "a90c73bd8f06b8cb167b7d5391635a32c003e960d29f5e5fa41c2be1fed4ba5a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1.orig-www.tar.xz",
+          "sha256": "79b60798195a024d447e661e5bbc1eb40af50387ebf840e6f581190cc02064b6"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1.orig.tar.xz",
+          "sha256": "e32e817f7b4166a301f60b14a711871bfab7d35c1d7e29b585dfc479ae150aa4"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libsqlite3-0@3.45.1-1ubuntu2.15?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-29",
+      "review_scope": "Exact Ubuntu package and source version verified against signed Ubuntu indexes and the descriptor SHA-256 checksums.",
+      "source_name": "sqlite3",
+      "source_version": "3.45.1-1ubuntu2.15",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1-1ubuntu2.15.dsc",
+          "sha256": "e69d5d82bd83a8b2c957c84ca1e331a226976ad078b27e258fa3aba35adc9e95"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1-1ubuntu2.15.debian.tar.xz",
+          "sha256": "a90c73bd8f06b8cb167b7d5391635a32c003e960d29f5e5fa41c2be1fed4ba5a"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1.orig-www.tar.xz",
+          "sha256": "79b60798195a024d447e661e5bbc1eb40af50387ebf840e6f581190cc02064b6"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/sqlite3/3.45.1-1ubuntu2.15/sqlite3_3.45.1.orig.tar.xz",
+          "sha256": "e32e817f7b4166a301f60b14a711871bfab7d35c1d7e29b585dfc479ae150aa4"
+        }
+      ]
+    },
     "pkg:deb/ubuntu/libsqlite3-0@3.45.1-1ubuntu2.12?arch=amd64&distro=ubuntu-24.04": {
       "reviewed_by": "Codex technical evidence review, 2026-12-03",
       "review_scope": "Exact Ubuntu package and source version verified against signed Ubuntu indexes and the descriptor SHA-256 checksums.",

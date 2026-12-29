@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.10]
+
+- Add verified Ubuntu 24.04 source archives for `libsqlite3-0` version `3.45.1-1ubuntu2.15` on AMD64 and ARM64.
+
 ## [0.9.9]
 
 - Add verified Ubuntu 24.04 source archives for `curl` and `libcurl4t64` version `8.5.0-2ubuntu10.18` on AMD64 and ARM64.
