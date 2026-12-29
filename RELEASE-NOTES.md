@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.9]
+
+- Add verified Ubuntu 24.04 source archives for `curl` and `libcurl4t64` version `8.5.0-2ubuntu10.18` on AMD64 and ARM64.
+
 ## [0.9.8]
 
 - Guided updates now report CLI and autostart changes, merge verified defaults into nested deployment policies, protect operator-managed Website images and detect incomplete update transactions.

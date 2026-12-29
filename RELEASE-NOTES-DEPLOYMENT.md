@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.9.9]
+
+- Backend downloads include the matching Ubuntu curl sources for both supported server architectures.
+
 ## [0.9.8]
 
 - Use `./openparrot <scenario> update --check --details` to review CLI, Compose, backend images, configuration, mesh expiry and systemd status. Updates preserve local policy overrides and the Website image. For the first upgrade from an older assistant, run the reviewed target bundle’s assistant as described in the guided update instructions.

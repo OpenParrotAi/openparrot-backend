@@ -313,6 +313,46 @@
         }
       ]
     },
+    "pkg:deb/ubuntu/curl@8.5.0-2ubuntu10.18?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-29",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.18",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.dsc",
+          "sha256": "14478d20929b3e3869220a722340de378dd1c4b30ee98634efb2ce2b33ba59d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.debian.tar.xz",
+          "sha256": "752fe110d5ccf258b8054ad87e2c2f33ee03e1b4133eb323ed04af77a713cb92"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/curl@8.5.0-2ubuntu10.18?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-29",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.18",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.dsc",
+          "sha256": "14478d20929b3e3869220a722340de378dd1c4b30ee98634efb2ce2b33ba59d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.debian.tar.xz",
+          "sha256": "752fe110d5ccf258b8054ad87e2c2f33ee03e1b4133eb323ed04af77a713cb92"
+        }
+      ]
+    },
     "pkg:deb/ubuntu/dash@0.5.12-6ubuntu5?arch=amd64&distro=ubuntu-24.04": {
       "reviewed_by": "Codex technical evidence review, 2026-11-08",
       "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
@@ -1562,6 +1602,46 @@
         {
           "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.16/curl_8.5.0-2ubuntu10.16.debian.tar.xz",
           "sha256": "4ccc6c6a0c4b41c4d753d60c2991541c7f2a41d81c0000f582cf6b4901c746a4"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libcurl4t64@8.5.0-2ubuntu10.18?arch=amd64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-29",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.18",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.dsc",
+          "sha256": "14478d20929b3e3869220a722340de378dd1c4b30ee98634efb2ce2b33ba59d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.debian.tar.xz",
+          "sha256": "752fe110d5ccf258b8054ad87e2c2f33ee03e1b4133eb323ed04af77a713cb92"
+        }
+      ]
+    },
+    "pkg:deb/ubuntu/libcurl4t64@8.5.0-2ubuntu10.18?arch=arm64&distro=ubuntu-24.04": {
+      "reviewed_by": "Codex technical evidence review, 2026-12-29",
+      "review_scope": "Exact dpkg source version; signed Ubuntu source index; complete descriptor archive list and hashes. Product release approval remains separate.",
+      "source_name": "curl",
+      "source_version": "8.5.0-2ubuntu10.18",
+      "archives": [
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.dsc",
+          "sha256": "14478d20929b3e3869220a722340de378dd1c4b30ee98634efb2ce2b33ba59d2"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0.orig.tar.gz",
+          "sha256": "05fc17ff25b793a437a0906e0484b82172a9f4de02be5ed447e0cab8c3475add"
+        },
+        {
+          "url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/curl/8.5.0-2ubuntu10.18/curl_8.5.0-2ubuntu10.18.debian.tar.xz",
+          "sha256": "752fe110d5ccf258b8054ad87e2c2f33ee03e1b4133eb323ed04af77a713cb92"
         }
       ]
     },
